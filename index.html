@@ -3037,6 +3037,7 @@ html[data-bg="dawn"] body::after {
   window.gpNow = function () { var d = new Date(), m = /[?&]bgtime=(\d{1,2}):(\d{2})/.exec(location.search); if (m) d.setHours(+m[1], +m[2], 0, 0); return d; };
   /* 영업시간: 오전 7:30 ~ 오후 11:00 (상점은 주말 ~ 오후 11:30). 이 밖의 시간에는 닫혀요 */
   window.gpHoursClosed = function (kind) {
+    if (window.gpAdminHoursOn && window.gpAdminHoursOn()) return false;
     var d = window.gpNow(), m = d.getHours() * 60 + d.getMinutes(), wk = d.getDay() === 0 || d.getDay() === 6;
     return m < 450 || m >= ((kind === 'shop' && wk) ? 1410 : 1380);
   };
@@ -3320,21 +3321,50 @@ html[data-bg="dawn"] body::after {
 .gp-stamp-btn{padding:8px 14px;border-radius:999px;border:3px solid #fff;background:#ff8fbb;color:#fff;font-size:12px;font-weight:800;font-family:inherit;box-shadow:0 3px 0 #e0649a;cursor:pointer}
 .floating-audio.open ~ .gp-stamp-dock{display:none}
 @media (max-width:720px){.gp-stamp-dock{right:8px;bottom:70px}}
-.rankup-banner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 14px;padding:10px 16px;border-radius:999px;border:3px solid #fff;background:linear-gradient(90deg,#ff8fbb,#c4a1ff);color:#fff;font-weight:800;font-size:14px;line-height:1.5;text-align:center;box-shadow:0 4px 0 #e0649a,0 8px 18px rgba(232,67,147,.25)}
+.rankup-banner{position:relative;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 14px;padding:16px 18px 14px;border-radius:26px;border:3px dashed #ffb6d3;background:#fff0f6 radial-gradient(#ffd6e7 2.5px,transparent 3px) 0 0/20px 20px;color:#9d3568;box-shadow:0 4px 0 #ffc2dd,0 10px 22px rgba(232,67,147,.14)}
 .rankup-banner.hidden{display:none}
-.rankup-ico{font-size:20px}
-.rankup-banner b{background:#fff;color:#c2255c;border-radius:999px;padding:1px 10px}
-.rankup-banner .rk{background:rgba(255,255,255,.28);border-radius:999px;padding:1px 9px;white-space:nowrap}
-.rankup-banner small{font-size:11px;opacity:.9;font-weight:700}
+.ru-ribbon{flex:0 0 auto;padding:4px 14px;border-radius:999px;background:#ff8fbb;color:#fff;font-weight:900;font-size:12px;letter-spacing:1.5px;border:2px dashed #fff;box-shadow:0 0 0 3px #ff8fbb}
+.ru-main{flex:1 1 240px;min-width:0}
+.ru-line{margin:0;font-size:14.5px;font-weight:800;line-height:1.9;word-break:keep-all}
+.rankup-banner b{color:#c2255c;font-size:16px;background:linear-gradient(transparent 62%,#ffd1e4 62%);padding:0 3px}
+.ru-chip{display:inline-block;margin:0 2px;padding:1px 11px;border-radius:999px;font-size:13px;white-space:nowrap;border:2px solid #d8b4fe;background:#fff;color:#8b5cf6}
+.ru-chip.to{border-color:#ff8fbb;background:#ff8fbb;color:#fff;box-shadow:0 2px 0 #e0649a}
+.ru-meta{display:flex;gap:10px;align-items:center;font-size:11.5px;font-weight:800;color:#c2759a}
+.ru-cheer{flex:0 0 auto;padding:8px 16px;border-radius:999px;border:3px solid #fff;background:#ff8fbb;color:#fff;font-size:13px;font-weight:800;font-family:inherit;box-shadow:0 3px 0 #e0649a;cursor:pointer}
+.ru-cheer:disabled{background:#f3b6cf;box-shadow:none;cursor:default}
+.ru-cheer.hidden{display:none}
+.ru-spark{position:absolute;font-size:14px;pointer-events:none;animation:ruTw 2.4s ease-in-out infinite}
+.ru-spark.s1{top:8px;right:16px}.ru-spark.s2{bottom:8px;right:110px;animation-delay:.8s}.ru-spark.s3{top:10px;left:46%;animation-delay:1.5s}
+@keyframes ruTw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15) rotate(12deg)}}
 .rankup-banner.pop{animation:rankupPop .6s ease}
 @keyframes rankupPop{0%{transform:translateY(-14px) scale(.96);opacity:0}60%{transform:translateY(2px) scale(1.02);opacity:1}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){.rankup-banner.pop{animation:none}}
-@media(max-width:560px){.rankup-banner{border-radius:20px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.rankup-banner.pop,.ru-spark{animation:none}}
+@media(max-width:560px){.rankup-banner{padding:14px 12px 12px;border-radius:20px}.ru-line{font-size:13.5px}.ru-cheer{width:100%}}
+.rankweek{margin:0 0 16px;padding:14px 16px 12px;border-radius:24px;border:3px solid #ffd0e3;background:#fff;box-shadow:0 4px 0 #ffe1ee}
+.rankweek h3{margin:0;font-size:16px;color:#4a154b}.rankweek h3 small{display:block;font-size:11px;font-weight:700;color:#c2759a;margin-top:2px}
+.rankweek ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rw-row{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:16px;background:#fff7fb;border:2px dashed #f9c9de;font-size:13px;font-weight:800;color:#6b3f4f;flex-wrap:wrap}
+.rw-row.r1{background:#fff6d9;border-color:#f5b94a}.rw-row.r2{background:#f4f4fb;border-color:#cfd0e8}.rw-row.r3{background:#fff0e6;border-color:#f0b48e}
+.rw-medal{width:26px;text-align:center;font-size:18px}
+.rw-name{flex:1 1 90px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4a154b}
+.rw-gain{padding:1px 9px;border-radius:999px;background:#ff8fbb;color:#fff;font-size:12px;white-space:nowrap}
+.rw-to{font-size:11.5px;color:#8b5cf6;white-space:nowrap}
+.rw-empty{padding:12px;text-align:center;font-size:12.5px;font-weight:700;color:#c2759a}
+#gp-admin-toggle{position:static;display:flex;flex-direction:column;align-items:flex-start;padding:7px 14px;border-radius:999px;border:3px solid #fff;background:#a78bfa;color:#fff;font-size:12px;line-height:1.3;font-weight:800;font-family:inherit;box-shadow:0 3px 0 #7c5ccf;cursor:pointer}
+#gp-admin-toggle.on{background:#ff8fbb;box-shadow:0 3px 0 #e0649a}
+#gp-admin-toggle small{font-size:10px;font-weight:700;opacity:.95}
 </style>
           <div id="rankup-banner" class="rankup-banner hidden" role="status" aria-live="polite">
-            <span class="rankup-ico" aria-hidden="true">🎉</span>
-            <span><b id="rankup-name"></b>님의 랭크가 <span class="rk" id="rankup-from"></span>에서 <span class="rk" id="rankup-to"></span>로 상승했습니다!</span>
-            <small id="rankup-time"></small>
+            <span class="ru-ribbon">RANK UP!</span>
+            <div class="ru-main">
+              <p class="ru-line"><b id="rankup-name"></b>님의 랭크가 <span class="ru-chip from" id="rankup-from"></span>에서 <span class="ru-chip to" id="rankup-to"></span>로 상승했습니다!</p>
+              <div class="ru-meta"><span id="rankup-time"></span><span id="rankup-cheer-count"></span></div>
+            </div>
+            <button type="button" id="rankup-cheer" class="ru-cheer" onclick="window.gpRankUpCheer()">응원하기</button>
+          </div>
+          <div id="rankweek-panel" class="rankweek">
+            <h3 class="font-title">🏆 이번 주 랭크 상승 TOP 5<small>월요일 0시부터 집계 · 랭크가 많이 오른 순서예요</small></h3>
+            <ol id="rankweek-list"></ol>
           </div>
           <div class="hero-banner">
             <span class="badge-pill" style="background:#fff; color:#e84393;">WELCOME TO DREAM THEME PARK</span>
@@ -4502,6 +4532,10 @@ html[data-bg="dawn"] body::after {
               </div>
             </div>
             <p class="me-hint">생일·좋아하는 것·목표는 입력하면 자동으로 저장돼요.</p>
+            <div id="gp-admin-slot" style="display:none; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1.5px dashed #e9d5ff;">
+              <span style="font-size:12px; font-weight:800; color:#7c5ccf;">관리자 전용</span>
+              <span style="font-size:11.5px; color:#8a7a99;">켜면 영업시간·영업종료와 상관없이 상점과 가게를 이용할 수 있어요.</span>
+            </div>
           </div>
 
           <div class="panel me-stats" data-fold-id="stats">
@@ -5671,7 +5705,7 @@ html[data-bg="dawn"] body::after {
     const BACHIKA_RAGE_AT = 15;
     const BACHIKA_RAGE_LINE = '하... 진짜 적당히 좀 하라고!';
     const SHOP_CLOSED_TEXT = '-영업종료-';
-    function isShopClosedNow() { return document.body.dataset.shopClosed === '1' || window.gpHoursClosed('shop'); }
+    function isShopClosedNow() { if (window.gpAdminHoursOn && window.gpAdminHoursOn()) return false; return document.body.dataset.shopClosed === '1' || window.gpHoursClosed('shop'); }
     function applyShopClosedToButtons(closed) {
       document.body.dataset.shopClosed = closed ? '1' : '0';
       document.querySelectorAll('#page-shop button[onclick*="buyShopItem"], #page-shop #wrg-b1').forEach(b => {
@@ -5690,7 +5724,7 @@ html[data-bg="dawn"] body::after {
       if (!closed && typeof renderGymPassStatus === 'function') renderGymPassStatus();
     }
     function setShopClosed(closed) {
-      closed = closed || window.gpHoursClosed('shop');
+      closed = (closed || window.gpHoursClosed('shop')) && !(window.gpAdminHoursOn && window.gpAdminHoursOn());
       applyShopClosedToButtons(closed);
       const intro = document.getElementById('shop-intro-text');
       const hours = document.getElementById('shop-hours-chip');
@@ -5849,6 +5883,33 @@ html[data-bg="dawn"] body::after {
       if (!user || !user.email) return false;
       return ADMIN_EMAILS.includes(user.email.trim().toLowerCase());
     }
+
+    // ---- 관리자 모드: 켜면 영업시간·영업종료와 상관없이 상점과 가게(카페·도넛가게·거리 가게)를 이용할 수 있어요 ----
+    let adminModeOn = false;
+    try { adminModeOn = localStorage.getItem('gp_admin_mode') === '1'; } catch (_) {}
+    window.gpAdminHoursOn = () => Boolean(isAdminUser && adminModeOn);
+    function gpApplyAdminMode() {
+      let btn = document.getElementById('gp-admin-toggle');
+      const slot = document.getElementById('gp-admin-slot');
+      if (slot) slot.style.display = isAdminUser ? 'flex' : 'none';
+      if (!isAdminUser) { if (btn) btn.remove(); }
+      else {
+        if (!btn) { btn = document.createElement('button'); btn.id = 'gp-admin-toggle'; btn.type = 'button'; btn.onclick = () => window.gpToggleAdminMode(); }
+        if (slot && btn.parentNode !== slot) slot.appendChild(btn);
+        else if (!slot && !btn.parentNode) document.body.appendChild(btn);
+        btn.classList.toggle('on', adminModeOn);
+        btn.innerHTML = adminModeOn ? '🛠️ 관리자 모드 <b>ON</b><small>영업시간 무시 중</small>' : '🛠️ 관리자 모드 <b>OFF</b>';
+      }
+      if (window.gpAdminHoursOn()) { window.__gpShopAuto = 0; setShopClosed(false); document.querySelectorAll('.gp-panel-close').forEach(e => e.remove()); }
+      else { syncShopHours(); }
+      window.gpCafeSync?.(); window.gpSpotBadges?.();
+    }
+    window.gpToggleAdminMode = () => {
+      if (!isAdminUser) return;
+      adminModeOn = !adminModeOn;
+      try { localStorage.setItem('gp_admin_mode', adminModeOn ? '1' : '0'); } catch (_) {}
+      playClick(); gpApplyAdminMode();
+    };
 
     function renderAdminBadge() {
       const label = document.getElementById('auth-user-label');
@@ -9253,6 +9314,7 @@ html[data-bg="dawn"] body::after {
         flowerGiftsSynced = true;
         if (currentUser && fresh.some(g => g.toUid === currentUser.uid)) window.playTestBell?.();
         window.renderHomeAlerts?.();
+        window.gpRankUpRefresh?.();
       }, err => console.error('꽃 배달 수신 오류:', err));
     }
 
@@ -16863,7 +16925,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
         const pts = Number(m.points) || 0;
         return `
           <div class="info-card" style="display:flex; gap:12px; align-items:center; background:linear-gradient(135deg,#fff,#fdf2f8); ${isMine ? 'border-color:#ff7eb3;' : ''}">
-            <div class="avatar-frame" style="width:64px; height:64px; margin:0; font-size:28px; flex-shrink:0;">
+            <div class="avatar-frame" style="width:76px; height:76px; margin:0; font-size:32px; flex-shrink:0;">
               ${m.avatar ? `<img src="${m.avatar}" />` : '🎀'}
             </div>
             <div style="min-width:0; flex:1;">
@@ -17716,7 +17778,12 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
         updatedAt: Date.now()
       };
       if (myRegisteredIdol && rankLevel(profile.likes, profile.isGod) > rankLevel(myRegisteredIdol.likes, myRegisteredIdol.isGod)) {
-        payload.lastRankUp = { from: getRank(myRegisteredIdol.likes, myRegisteredIdol.isGod), to: getRank(profile.likes, profile.isGod), at: Date.now() };
+        const ruEntry = { from: getRank(myRegisteredIdol.likes, myRegisteredIdol.isGod), to: getRank(profile.likes, profile.isGod), at: Date.now() };
+        const ruOld = Array.isArray(myRegisteredIdol.rankUps) ? myRegisteredIdol.rankUps.slice() : [];
+        const ruLast = myRegisteredIdol.lastRankUp;
+        if (ruLast && ruLast.at && !ruOld.some(r => r && r.at === ruLast.at)) ruOld.push(ruLast);
+        payload.lastRankUp = ruEntry;
+        payload.rankUps = [...ruOld, ruEntry].filter(r => r && r.at > Date.now() - 14 * 86400000).slice(-30);
       }
 
       if (isFirebaseReady && db) {
@@ -17986,22 +18053,79 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       }
     }
 
-    // ---- 공식 홈 상단 랭크 상승 알림: 가장 최근에 랭크가 오른 아이돌을 보여주고, 다른 사람이 오르면 실시간으로 바뀌어요 ----
-    const ruPrev = new Map(); let ruInit = false, ruShownAt = 0;
+    // ---- 공식 홈 상단: 랭크 상승 알림 + 이번 주 랭크 상승 TOP + 응원 버튼 ----
+    const ruPrev = new Map(); let ruInit = false, ruShownAt = 0, ruItems = [], ruCur = null;
+    const RU_LV = (() => { const m = {}; RANK_STEPS.forEach((t, i) => { m[getRank(t, false)] = i; }); m[getRank(0, true)] = RANK_STEPS.length; return m; })();
+    const ruLv = (name) => (name in RU_LV ? RU_LV[name] : 0);
     function ruAgo(at) {
       const m = Math.floor((Date.now() - at) / 60000);
       return m < 1 ? '방금 전' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`;
     }
+    function ruWeekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
+    function ruCheered(ev) {
+      if (!currentUser) return false;
+      try { if (JSON.parse(localStorage.getItem('gp_cheered') || '[]').includes(ev.id + ':' + ev.at)) return true; } catch (_) {}
+      return flowerGiftDocs.some(g => g.giftKind === 'cheer' && g.fromUid === currentUser.uid && g.toUid === ev.id && g.rankAt === ev.at);
+    }
+    function ruRenderCheer() {
+      const btn = document.getElementById('rankup-cheer'), cnt = document.getElementById('rankup-cheer-count');
+      if (!btn || !cnt || !ruCur) return;
+      const n = flowerGiftDocs.filter(g => g.giftKind === 'cheer' && g.toUid === ruCur.id && g.rankAt === ruCur.at).length;
+      const done = ruCheered(ruCur);
+      cnt.textContent = n ? `응원 ${n}` : '';
+      btn.classList.toggle('hidden', Boolean(currentUser && ruCur.id === currentUser.uid));
+      btn.disabled = done; btn.textContent = done ? '응원 완료' : '응원하기';
+    }
+    function ruRenderWeek() {
+      const box = document.getElementById('rankweek-list'); if (!box) return;
+      const ws = ruWeekStart(), rows = [];
+      ruItems.forEach(it => {
+        const arr = Array.isArray(it.rankUps) ? it.rankUps.slice() : [];
+        if (it.lastRankUp && it.lastRankUp.at && !arr.some(r => r && r.at === it.lastRankUp.at)) arr.push(it.lastRankUp);
+        const wk = arr.filter(r => r && r.at >= ws && r.to);
+        const gain = wk.reduce((s, r) => s + Math.max(0, ruLv(r.to) - ruLv(r.from)), 0);
+        if (gain > 0) { const last = wk.reduce((x, y) => (y.at > x.at ? y : x)); rows.push({ name: it.name, gain, to: last.to, at: last.at }); }
+      });
+      rows.sort((x, y) => y.gain - x.gain || y.at - x.at);
+      const medals = ['🥇', '🥈', '🥉', '4', '5'];
+      box.innerHTML = rows.length
+        ? rows.slice(0, 5).map((r, i) => `<li class="rw-row r${i + 1}"><span class="rw-medal">${medals[i]}</span><span class="rw-name">${escapeHtml(r.name || '아이돌')}</span><span class="rw-gain">▲ ${r.gain}단계</span><span class="rw-to">${escapeHtml(r.to)}</span></li>`).join('')
+        : '<li class="rw-empty">이번 주에는 아직 랭크가 오른 아이돌이 없어요. 첫 번째 주인공이 되어 볼까요? 🌸</li>';
+    }
     function ruShow(ev, animate) {
       const el = document.getElementById('rankup-banner'); if (!el) return;
+      ruCur = ev;
       document.getElementById('rankup-name').textContent = ev.name || '아이돌';
       document.getElementById('rankup-from').textContent = ev.from || '';
       document.getElementById('rankup-to').textContent = ev.to || '';
       document.getElementById('rankup-time').textContent = ruAgo(ev.at);
       el.classList.remove('hidden');
       if (animate) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+      ruRenderCheer();
     }
+    window.gpRankUpCheer = async () => {
+      const ev = ruCur; if (!ev) return;
+      if (!(isFirebaseReady && db && currentUser)) { alert('로그인하면 응원을 보낼 수 있어요! 💌'); return; }
+      if (ev.id === currentUser.uid || ruCheered(ev)) return;
+      const btn = document.getElementById('rankup-cheer'); if (btn) btn.disabled = true;
+      try {
+        await addDoc(collection(db, 'flower_gifts'), {
+          toUid: ev.id, toName: ev.name || '', fromUid: currentUser.uid,
+          fromName: (myRegisteredIdol && myRegisteredIdol.name) || profile.name || '익명의 팬',
+          giftKind: 'cheer', flowerId: 'cheer:rankup', flowerName: '응원', emoji: '👏',
+          message: '랭크 상승 축하해요! 계속 반짝여 주세요 ✨', rankAt: ev.at, createdAt: Date.now(), serverTime: serverTimestamp()
+        });
+        try { const a = JSON.parse(localStorage.getItem('gp_cheered') || '[]'); a.push(ev.id + ':' + ev.at); localStorage.setItem('gp_cheered', JSON.stringify(a.slice(-50))); } catch (_) {}
+        playClick(); ruRenderCheer();
+      } catch (err) {
+        console.error('응원 전송 오류:', err);
+        if (btn) btn.disabled = false;
+        alert('응원을 보내지 못했어요. 로그인 상태와 Firestore 규칙(flower_gifts)을 확인해 주세요.');
+      }
+    };
+    window.gpRankUpRefresh = () => { ruRenderCheer(); ruRenderWeek(); };
     window.gpRankUpFeed = (snap, items) => {
+      ruItems = items;
       const now = Date.now(); let best = null;
       items.forEach(it => { const r = it.lastRankUp; if (r && r.at && r.to && (!best || r.at > best.at)) best = { id: it.id, name: it.name, from: r.from, to: r.to, at: r.at }; });
       if (ruInit) {
@@ -18010,11 +18134,12 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
           const d = ch.doc.data(), pv = ruPrev.get(ch.doc.id);
           if (!pv || rankLevel(d.likes, d.isGod) <= rankLevel(pv.likes, pv.isGod)) return;
           if (best && best.id === ch.doc.id && best.at > now - 60000) return; // 저장된 승급 기록이 이미 있어요
-          best = { id: ch.doc.id, name: d.name, from: getRank(pv.likes, pv.isGod), to: getRank(d.likes, d.isGod), at: now };
+          best = { id: ch.doc.id, name: d.name, from: getRank(pv.likes, pv.isGod), to: getRank(d.likes, d.isGod), at: d.updatedAt || now };
         });
       }
       items.forEach(it => ruPrev.set(it.id, { likes: it.likes, isGod: it.isGod }));
       const live = ruInit; ruInit = true;
+      ruRenderWeek();
       if (!best || now - best.at > 7 * 86400000) return;   // 일주일이 지난 승급은 띄우지 않아요
       if (best.at > ruShownAt) {
         ruShownAt = best.at;
@@ -18024,7 +18149,8 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
     };
     setInterval(() => {
       const el = document.getElementById('rankup-banner');
-      if (el && !el.classList.contains('hidden') && ruShownAt) document.getElementById('rankup-time').textContent = ruAgo(ruShownAt);
+      if (el && !el.classList.contains('hidden') && ruCur) { document.getElementById('rankup-time').textContent = ruAgo(ruCur.at); ruRenderCheer(); }
+      ruRenderWeek();
     }, 60000);
 
     function startRealtimeListeners() {
@@ -18084,6 +18210,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
             localStorage.removeItem('gp_admin_uid');
           }
           renderAdminBadge();
+          gpApplyAdminMode();
           btnLogout.classList.remove('hidden');
           profile.uid = user.uid;
           loadPurchaseHistory();
@@ -18096,6 +18223,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
           isAdminUser = false;
           localStorage.removeItem('gp_admin_uid');
           renderAdminBadge();
+          gpApplyAdminMode();
           btnLogout.classList.add('hidden');
           profile.uid = '';
           myRegisteredIdol = null;
@@ -18480,8 +18608,8 @@ const academyFloors = [
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
         .map(g => ({
           key: `flower:${g.id}`, kind: 'flower', refId: g.id, icon: g.emoji || '💐',
-          title: g.giftKind ? `선물 도착! ${gpClip(g.fromName, 12)}님이 보낸 ${g.flowerName || '선물'}` : `꽃 배달 도착! ${gpClip(g.fromName, 12)}님이 보낸 ${g.flowerName || '꽃'}`,
-          sub: g.giftKind ? (g.message ? `"${gpClip(g.message, 40)}"` : (g.giftKind === 'donut' ? '슈가링 도넛가게에서 보낸 선물이에요 🍩' : '걸즈파라 상점에서 보낸 선물이에요 🎁')) : g.message ? `"${gpClip(g.message, 40)}"` : ((FLOWERS.find(f => f.id === g.flowerId) || {}).meaning ? `꽃말 · ${FLOWERS.find(f => f.id === g.flowerId).meaning} 💐` : '플로럴 하모니 꽃집에서 배달됐어요 💐')
+          title: g.giftKind === 'cheer' ? `👏 ${gpClip(g.fromName, 12)}님이 랭크 상승을 응원했어요!` : g.giftKind ? `선물 도착! ${gpClip(g.fromName, 12)}님이 보낸 ${g.flowerName || '선물'}` : `꽃 배달 도착! ${gpClip(g.fromName, 12)}님이 보낸 ${g.flowerName || '꽃'}`,
+          sub: g.giftKind === 'cheer' ? (g.message ? `"${gpClip(g.message, 40)}"` : '랭크 상승 축하 응원이 도착했어요 🎉') : g.giftKind ? (g.message ? `"${gpClip(g.message, 40)}"` : (g.giftKind === 'donut' ? '슈가링 도넛가게에서 보낸 선물이에요 🍩' : '걸즈파라 상점에서 보낸 선물이에요 🎁')) : g.message ? `"${gpClip(g.message, 40)}"` : ((FLOWERS.find(f => f.id === g.flowerId) || {}).meaning ? `꽃말 · ${FLOWERS.find(f => f.id === g.flowerId).meaning} 💐` : '플로럴 하모니 꽃집에서 배달됐어요 💐')
         }));
     }
 
@@ -23034,7 +23162,7 @@ window.addEventListener('load', function () {
     if (window.gpHoursClosed('cafe')) { sync(); var el = document.getElementById('cafe-purchase-msg'); if (el) { el.textContent = MSG; el.className = 'purchase-feedback warn'; } return; }
     return buy0.apply(this, arguments);
   };
-  sync(); setInterval(sync, 30000);
+  window.gpCafeSync = sync; sync(); setInterval(sync, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
 });
 </script>
@@ -23087,7 +23215,8 @@ window.addEventListener('load', function () {
     window[n] = function () { if (closed()) { say('⛔ 지금은 영업이 끝나서 이용할 수 없어요 (오전 7:30 오픈)'); return; } return f.apply(this, arguments); };
   });
 
-  setInterval(function () { badges('fashion-street-modal', 'fashion'); badges('udong-street-modal', 'udong'); }, 30000);
+  window.gpSpotBadges = function () { badges('fashion-street-modal', 'fashion'); badges('udong-street-modal', 'udong'); };
+  setInterval(window.gpSpotBadges, 30000);
 });
 </script>
 <style>
@@ -23344,9 +23473,9 @@ window.addEventListener('load',function(){setTimeout(init,500)})
 #roster-list .gpu-h{padding:3px 12px;margin-bottom:6px;border-radius:10px;font-size:12.5px;gap:6px;box-shadow:none;min-height:0}
 #roster-list .gpu-h span,#roster-list .gpu-h small{font-size:11px}
 #roster-list .gpu-eb{min-height:24px!important;padding:1px 10px!important;font-size:11px!important;border-radius:8px}
-#roster-list .gpu-g{gap:8px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+#roster-list .gpu-g{gap:8px;grid-template-columns:repeat(auto-fill,minmax(285px,1fr))}
 #roster-list .info-card{padding:7px 10px!important;gap:8px!important;border-radius:14px!important}
-#roster-list .avatar-frame{width:42px!important;height:42px!important;font-size:19px!important}
+#roster-list .avatar-frame{width:76px!important;height:76px!important;font-size:32px!important}
 #roster-list .info-card strong{font-size:13.5px!important}
 #roster-list .info-card p{font-size:10.5px!important;margin-top:0!important;line-height:1.35!important}
 #roster-list .info-card p:nth-of-type(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
