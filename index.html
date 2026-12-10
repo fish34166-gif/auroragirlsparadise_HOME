@@ -19047,6 +19047,7 @@ const academyFloors = [
       el.textContent = text; // 글씨색은 모두 흰색(CSS)
       el.style.top = (30 + (glJudgeRow++ % 4) * 14) + '%'; // 4줄로 번갈아 지나가서 겹치지 않게
       el.addEventListener('animationend', () => el.remove());
+      setTimeout(() => el.remove(), 3600);
       box.appendChild(el);
       while (box.children.length > 24) box.firstChild.remove();
     }
@@ -19450,9 +19451,12 @@ const academyFloors = [
       const tg = laneEl && laneEl.querySelector('.gp-lesson-target');
       if (!laneEl || !tg) return;
       const top = tg.offsetTop + tg.offsetHeight / 2 + 'px';
+      const stale = laneEl.querySelectorAll('.gp-spark, .gp-spark-ring'); // 혹시 남은 반짝이가 쌓이지 않게 상한을 둬요
+      for (let i = 0; i < stale.length - 30; i++) stale[i].remove();
       const ring = document.createElement('i');
       ring.className = 'gp-spark-ring'; ring.style.top = top;
       ring.addEventListener('animationend', () => ring.remove());
+      setTimeout(() => ring.remove(), 800); // 애니메이션이 안 끝나도(동작 줄이기 설정·백그라운드 탭) 반드시 지워요
       laneEl.appendChild(ring);
       const n = tier === 'perfect' ? 12 : tier === 'great' ? 9 : 6;
       for (let i = 0; i < n; i++) {
@@ -19465,6 +19469,7 @@ const academyFloors = [
         sp.style.setProperty('--s', (0.7 + Math.random() * 0.8).toFixed(2));
         sp.style.setProperty('--rot', (Math.random() > 0.5 ? 120 : -120) + 'deg');
         sp.addEventListener('animationend', () => sp.remove());
+        setTimeout(() => sp.remove(), 900);
         laneEl.appendChild(sp);
       }
     }
