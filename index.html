@@ -4530,8 +4530,13 @@ html[data-bg="dawn"] body::after {
                 <label for="me-goal">이번 달 목표</label>
                 <input id="me-goal" type="text" maxlength="40" placeholder="예: 랭크 한 단계 올리기" />
               </div>
+              <div class="field" style="grid-column:1/-1;">
+                <label for="me-link">프로필 링크</label>
+                <input id="me-link" type="url" maxlength="200" placeholder="예: https://… (내 프로필 페이지 주소)" />
+              </div>
             </div>
-            <p class="me-hint">생일·좋아하는 것·목표는 입력하면 자동으로 저장돼요.</p>
+            <p class="me-hint">입력하면 자동으로 저장돼요. 생일·좋아하는 것·프로필 링크는 아이돌 명부에서 다른 사람도 볼 수 있어요.</p>
+            <p class="me-hint" id="me-sync-msg" role="status"></p>
             <div id="gp-admin-slot" style="display:none; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1.5px dashed #e9d5ff;">
               <span style="font-size:12px; font-weight:800; color:#7c5ccf;">관리자 전용</span>
               <span style="font-size:11.5px; color:#8a7a99;">켜면 영업시간·영업종료와 상관없이 상점과 가게를 이용할 수 있어요.</span>
@@ -16917,28 +16922,29 @@ function renderRosterUI(list) {
 
       const merged = [...seedRoster, ...list.filter(x => x.uid !== 'npc_monocle')];
       merged.sort((a, b) => (Number(b.isGod) - Number(a.isGod)) || (Number(b.likes) - Number(a.likes)));
-      window.__rosterData = merged; setTimeout(() => { window.filterRoster(); window.renderStamps(); }, 0);
+      window.__rosterData = merged; setTimeout(() => { window.filterRoster(); window.renderStamps(); window.dispatchEvent(new Event('gp-roster')); }, 0);
 const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:700; grid-column:1/-1; text-align:center; padding:14px 0;">아직 등록된 아이돌이 없어요. 첫 번째 프리티켓을 등록해 보세요! 🎀</p>';
       document.getElementById('roster-list').innerHTML = !merged.length ? rosterEmptyNote : merged.map(m => {
         const isMine = Boolean(currentUser && m.uid === currentUser.uid);
         const canDeleteRoster = Boolean(currentUser && m.uid !== 'npc_monocle' && (isMine || isAdminUser));
         const pts = Number(m.points) || 0;
         return `
-          <div class="info-card" style="display:flex; gap:12px; align-items:center; background:linear-gradient(135deg,#fff,#fdf2f8); ${isMine ? 'border-color:#ff7eb3;' : ''}">
-            <div class="avatar-frame" style="width:76px; height:76px; margin:0; font-size:32px; flex-shrink:0;">
-              ${m.avatar ? `<img src="${m.avatar}" />` : '🎀'}
+          <div class="info-card rc-card" style="background:linear-gradient(135deg,#fff,#fdf2f8); ${isMine ? 'border-color:#ff7eb3;' : ''}">
+            <div class="rc-photo">
+              ${m.avatar ? `<img src="${m.avatar}" alt="${escapeHtml(m.name)}" loading="lazy" />` : '<span aria-hidden="true">🎀</span>'}
             </div>
-            <div style="min-width:0; flex:1;">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <strong style="font-size:15px; color:#4a154b;">${escapeHtml(m.name)}</strong>
-                  <span class="rank-tag">${getRank(m.likes, m.isGod)}</span>
-                </div>
+            <div class="rc-body">
+              <div class="rc-top">
+                <span class="rank-tag">${getRank(m.likes, m.isGod)}</span>
                 ${canDeleteRoster ? `<button class="btn btn-danger" style="padding:3px 9px; font-size:11px;" onclick="window.deleteRosterById('${escapeHtml(m.id || m.uid)}', '${escapeHtml(m.name)}')">${isMine ? '삭제' : '🛡️ 관리자 삭제'}</button>` : ''}
               </div>
-              <p style="font-size:11.5px; color:#6c5ce7; font-weight:700;">${escapeHtml(m.grade)} · ${escapeHtml(stripEmojiText(m.brand))}</p>
-              <p style="font-size:12px; color:#555; margin-top:2px;">“${escapeHtml(m.catchphrase)}”</p>
-              <p style="font-size:11.5px; color:#e84393; font-weight:700; margin-top:2px;">❤️ ${Number(m.likes).toLocaleString()} LIKE · 💎 ${pts.toLocaleString()} P</p>
+              <strong class="rc-name">${escapeHtml(m.name)}</strong>
+              <dl class="rc-info">
+                <div><dt>나이</dt><dd>${escapeHtml(m.grade || '-')}</dd></div>
+                <div><dt>타입</dt><dd>${escapeHtml(stripEmojiText(m.brand || '').replace(/\s*\([A-Za-z][^)]*\)/g, '') || '-')}</dd></div>
+              </dl>
+              <p class="rc-catch">“${escapeHtml(m.catchphrase)}”</p>
+              <p class="rc-stat">❤️ ${Number(m.likes).toLocaleString()} LIKE · 💎 ${pts.toLocaleString()} P</p>
             </div>
           </div>
         `;
@@ -17785,6 +17791,17 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
         payload.lastRankUp = ruEntry;
         payload.rankUps = [...ruOld, ruEntry].filter(r => r && r.at > Date.now() - 14 * 86400000).slice(-30);
       }
+      if (myRegisteredIdol) {   // 자유라이브 기록 삭제 등으로 랭크가 되돌아갔다면, 더 높은 랭크로의 상승 기록은 지워요
+        const curLv = ruLv(getRank(profile.likes, profile.isGod));
+        const all = Array.isArray(payload.rankUps) ? payload.rankUps.slice() : (Array.isArray(myRegisteredIdol.rankUps) ? myRegisteredIdol.rankUps.slice() : []);
+        const lastR = payload.lastRankUp || myRegisteredIdol.lastRankUp;
+        if (lastR && lastR.at && !all.some(r => r && r.at === lastR.at)) all.push(lastR);
+        const kept = all.filter(r => r && r.at && r.to && ruLv(r.to) <= curLv);
+        if (kept.length !== all.length) {
+          payload.rankUps = kept.slice(-30);
+          payload.lastRankUp = kept.length ? kept.reduce((x, y) => (y.at > x.at ? y : x)) : null;
+        }
+      }
 
       if (isFirebaseReady && db) {
         try {
@@ -18061,6 +18078,13 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       const m = Math.floor((Date.now() - at) / 60000);
       return m < 1 ? '방금 전' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`;
     }
+    // 지금 랭크가 기록된 '상승 후 랭크'보다 낮으면(= 자유라이브 기록 삭제 등으로 되돌아감) 그 기록은 무효예요
+    function ruEntries(it) {
+      const arr = Array.isArray(it.rankUps) ? it.rankUps.slice() : [];
+      if (it.lastRankUp && it.lastRankUp.at && !arr.some(r => r && r.at === it.lastRankUp.at)) arr.push(it.lastRankUp);
+      const cur = ruLv(getRank(it.likes, it.isGod));
+      return arr.filter(r => r && r.at && r.to && ruLv(r.to) <= cur);
+    }
     function ruWeekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
     function ruCheered(ev) {
       if (!currentUser) return false;
@@ -18080,9 +18104,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       const box = document.getElementById('rankweek-list'); if (!box) return;
       const ws = ruWeekStart(), rows = [];
       ruItems.forEach(it => {
-        const arr = Array.isArray(it.rankUps) ? it.rankUps.slice() : [];
-        if (it.lastRankUp && it.lastRankUp.at && !arr.some(r => r && r.at === it.lastRankUp.at)) arr.push(it.lastRankUp);
-        const wk = arr.filter(r => r && r.at >= ws && r.to);
+        const wk = ruEntries(it).filter(r => r.at >= ws);
         const gain = wk.reduce((s, r) => s + Math.max(0, ruLv(r.to) - ruLv(r.from)), 0);
         if (gain > 0) { const last = wk.reduce((x, y) => (y.at > x.at ? y : x)); rows.push({ name: it.name, gain, to: last.to, at: last.at }); }
       });
@@ -18127,7 +18149,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
     window.gpRankUpFeed = (snap, items) => {
       ruItems = items;
       const now = Date.now(); let best = null;
-      items.forEach(it => { const r = it.lastRankUp; if (r && r.at && r.to && (!best || r.at > best.at)) best = { id: it.id, name: it.name, from: r.from, to: r.to, at: r.at }; });
+      items.forEach(it => { const es = ruEntries(it); const r = es.length ? es.reduce((x, y) => (y.at > x.at ? y : x)) : null; if (r && (!best || r.at > best.at)) best = { id: it.id, name: it.name, from: r.from, to: r.to, at: r.at }; });
       if (ruInit) {
         snap.docChanges().forEach(ch => {
           if (ch.type !== 'modified') return;
@@ -18140,11 +18162,16 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       items.forEach(it => ruPrev.set(it.id, { likes: it.likes, isGod: it.isGod }));
       const live = ruInit; ruInit = true;
       ruRenderWeek();
-      if (!best || now - best.at > 7 * 86400000) return;   // 일주일이 지난 승급은 띄우지 않아요
-      if (best.at > ruShownAt) {
-        ruShownAt = best.at;
-        ruShow(best, true);
-        if (live && now - best.at < 60000) window.playTestBell?.();
+      if (!best || now - best.at > 7 * 86400000) {   // 일주일이 지났거나, 랭크가 되돌아가서 유효한 승급이 없으면 배너를 내려요
+        const bn = document.getElementById('rankup-banner'); if (bn) bn.classList.add('hidden');
+        ruCur = null;
+        return;
+      }
+      if (!ruCur || ruCur.id !== best.id || ruCur.at !== best.at) {
+        const fresh = best.at > ruShownAt;
+        ruShownAt = Math.max(ruShownAt, best.at);
+        ruShow(best, fresh);
+        if (fresh && live && now - best.at < 60000) window.playTestBell?.();
       }
     };
     setInterval(() => {
@@ -21073,7 +21100,7 @@ const academyFloors = [
   var EV_COLORS = ['#ffb8d9', '#d3bdfa', '#ff9fc0', '#b9c4fb', '#ffd2bd'];
   var MEMO_COLORS = ['#ffe3f1', '#efe4ff', '#ffe8ee', '#e6eaff', '#fff0e6'];
 
-  function emptyData() { return { events: [], memos: [], coordis: [], extra: { birthday: '', favorite: '', goal: '' } }; }
+  function emptyData() { return { events: [], memos: [], coordis: [], extra: { birthday: '', favorite: '', goal: '', link: '' } }; }
   var data = emptyData();
   var loadedKey = null;
   var today = new Date();
@@ -21113,6 +21140,37 @@ const academyFloors = [
     catch (e) { return false; }
   }
 
+/* ---------- 명부에 공개하는 인적사항 (idols 문서의 profileExtra) ---------- */
+  var shareTimer = null;
+  function myRosterDoc() {
+    var fs = window.__gpFS, u = fs && fs.user();
+    if (!u) return null;
+    return (window.__rosterData || []).filter(function (m) { return m.uid === u.uid; })[0] || null;
+  }
+  function pushShare() {
+    shareTimer = null;
+    var fs = window.__gpFS, m = myRosterDoc();
+    if (!m || !fs.db) return;
+    load();
+    var x = { birthday: data.extra.birthday || '', favorite: data.extra.favorite || '', link: data.extra.link || '' };
+    fs.setDoc(fs.doc(fs.db, 'idols', fs.user().uid), { profileExtra: x }, { merge: true })
+      .then(function () { say('me-sync-msg', '명부에 반영했어요.'); })
+      .catch(function () { $('me-sync-msg').textContent = '명부에 저장하지 못했어요. 로그인 상태와 Firestore 규칙을 확인해 주세요.'; });
+  }
+  function queueShare() { clearTimeout(shareTimer); shareTimer = setTimeout(pushShare, 700); }
+  function syncShare() {
+    var m = myRosterDoc();
+    if (!m || shareTimer) return;
+    load();
+    var c = m.profileExtra;
+    if (!c) { if (data.extra.birthday || data.extra.favorite || data.extra.link) queueShare(); return; }
+    var changed = false;
+    ['birthday', 'favorite', 'link'].forEach(function (k) {
+      if ((c[k] || '') !== (data.extra[k] || '')) { data.extra[k] = c[k] || ''; changed = true; $('me-' + k).value = data.extra[k]; }
+    });
+    if (changed) save();
+  }
+
   /* ---------- 프로필 ---------- */
   function renderProfile() {
     var txt = function (id) { var n = $(id); return n ? n.textContent : ''; };
@@ -21131,6 +21189,7 @@ const academyFloors = [
     $('me-birthday').value = data.extra.birthday || '';
     $('me-favorite').value = data.extra.favorite || '';
     $('me-goal').value = data.extra.goal || '';
+    $('me-link').value = data.extra.link || '';
   }
 
   /* ---------- 색상 선택 ---------- */
@@ -21545,9 +21604,10 @@ const academyFloors = [
         function () { say('me-cd-msg', '사진을 불러오지 못했어요. 다른 이미지로 시도해 주세요.'); });
     });
     $('me-memo-text').addEventListener('input', function () { $('me-memo-count').textContent = this.value.length + ' / 600'; });
-    [['me-birthday', 'birthday'], ['me-favorite', 'favorite'], ['me-goal', 'goal']].forEach(function (p) {
-      $(p[0]).addEventListener('input', function () { data.extra[p[1]] = this.value; save(); });
+    [['me-birthday', 'birthday'], ['me-favorite', 'favorite'], ['me-goal', 'goal'], ['me-link', 'link']].forEach(function (p) {
+      $(p[0]).addEventListener('input', function () { load(); data.extra[p[1]] = this.value; save(); if (p[1] !== 'goal') queueShare(); });
     });
+    window.addEventListener('gp-roster', syncShare);
   }
 
   window.refreshMyDiary = function () {
@@ -23363,7 +23423,7 @@ function ink(c){var n=parseInt(String(c).slice(1),16)||0;return(((n>>16)*299+((n
 /* 명부 카드를 유닛별 접이식 섹션으로 묶기 (카드는 data-gpi = 명부 데이터 순번) */
 function group(){
  var l=$('#roster-list');if(!l)return;var d=roster(),cs=Array.prototype.slice.call(l.querySelectorAll('.info-card'));if(!cs.length)return;
- if(cs[0].dataset.gpi==null)cs.forEach(function(c,i){c.dataset.gpi=i});else cs.sort(function(a,b){return a.dataset.gpi-b.dataset.gpi});
+ if(cs[0].dataset.gpi==null)cs.forEach(function(c,i){c.dataset.gpi=i;c.tabIndex=0});else cs.sort(function(a,b){return a.dataset.gpi-b.dataset.gpi});
  var op={};l.querySelectorAll('.gpu-sec').forEach(function(s){op[s.dataset.n]=s.open});
  var us=units(),adm=isAdm(),by={},none=[],fr=document.createDocumentFragment();us.forEach(function(u){by[u.id]=[]});
  cs.forEach(function(c){var m=d[c.dataset.gpi];if(!m)return;var o=c.querySelector('.gpu-x');if(o)o.remove();var t=c.lastElementChild;
@@ -23415,7 +23475,7 @@ function draw(m,rank,us,img){
  x.restore();x.lineWidth=7;x.strokeStyle=c;x.beginPath();x.arc(300,200,103,0,7);x.stroke();
  x.fillStyle='#4a154b';x.font='700 38px '+F;x.fillText(String(m.name).slice(0,14),300,350);
  x.font='700 17px '+F;var rw=x.measureText(rank).width+36;x.fillStyle=c;rr(x,300-rw/2,370,rw,32,16);x.fill();x.fillStyle='#fff';x.fillText(rank,300,392);
- x.fillStyle='#6c5ce7';x.font='700 18px '+F;x.fillText((m.grade||'')+' · '+String(m.brand||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,'').trim(),300,440);
+ x.fillStyle='#6c5ce7';x.font='700 18px '+F;x.fillText((m.grade||'')+' · '+String(m.brand||'').replace(/\s*\([A-Za-z][^)]*\)/g,'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,'').trim(),300,440);
  x.fillStyle='#555';x.font='400 19px '+F;wrap(x,'“'+(m.catchphrase||'')+'”',440,300,490,28,3);
  x.fillStyle='#fff0f8';rr(x,70,600,460,70,18);x.fill();x.fillStyle='#e84393';x.font='700 24px '+F;
  x.fillText(Number(m.likes||0).toLocaleString()+' LIKE',185,645);x.fillStyle='#6c5ce7';x.fillText(Number(m.points||0).toLocaleString()+' P',415,645);
@@ -23473,10 +23533,23 @@ window.addEventListener('load',function(){setTimeout(init,500)})
 #roster-list .gpu-h{padding:3px 12px;margin-bottom:6px;border-radius:10px;font-size:12.5px;gap:6px;box-shadow:none;min-height:0}
 #roster-list .gpu-h span,#roster-list .gpu-h small{font-size:11px}
 #roster-list .gpu-eb{min-height:24px!important;padding:1px 10px!important;font-size:11px!important;border-radius:8px}
-#roster-list .gpu-g{gap:8px;grid-template-columns:repeat(auto-fill,minmax(285px,1fr))}
-#roster-list .info-card{padding:7px 10px!important;gap:8px!important;border-radius:14px!important}
-#roster-list .avatar-frame{width:76px!important;height:76px!important;font-size:32px!important}
-#roster-list .info-card strong{font-size:13.5px!important}
+#roster-list .gpu-g{gap:10px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+#roster-list .info-card{padding:8px!important;gap:12px!important;border-radius:16px!important}
+#roster-list .info-card.rc-card{display:flex;align-items:stretch}
+#roster-list .rc-photo{position:relative;box-sizing:border-box;flex:0 0 133px;width:133px;height:133px;aspect-ratio:1/1;padding:4px;border:3px solid var(--uc,#f2a7c6);border-radius:22px;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--uc,#f2a7c6) 25%,#fff),0 4px 10px color-mix(in srgb,var(--uc,#f2a7c6) 35%,transparent);display:flex;align-items:center;justify-content:center;align-self:center;font-size:38px;margin:4px 0 4px 3px}
+#roster-list .rc-photo::before{content:"";position:absolute;left:-15px;top:-10px;width:42px;height:38px;transform-origin:50% 42%;transform:rotate(-45deg);pointer-events:none;z-index:2;background:var(--uc,#f2a7c6);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2060%2054%27%20stroke%3D%27%23000%27%20stroke-width%3D%271%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M26%2026L12%2047L19%2046L22%2052L32%2028Z%27/%3E%3Cpath%20d%3D%27M34%2026L48%2047L41%2046L38%2052L28%2028Z%27/%3E%3Cpath%20d%3D%27M27%2020C21%209%208%203%204%209C0%2015%202%2027%207%2029C13%2031%2022%2027%2027%2024Z%27/%3E%3Cpath%20d%3D%27M33%2020C39%209%2052%203%2056%209C60%2015%2058%2027%2053%2029C47%2031%2038%2027%2033%2024Z%27/%3E%3Crect%20x%3D%2724%27%20y%3D%2715%27%20width%3D%2712%27%20height%3D%2715%27%20rx%3D%275%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2060%2054%27%20stroke%3D%27%23000%27%20stroke-width%3D%271%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M26%2026L12%2047L19%2046L22%2052L32%2028Z%27/%3E%3Cpath%20d%3D%27M34%2026L48%2047L41%2046L38%2052L28%2028Z%27/%3E%3Cpath%20d%3D%27M27%2020C21%209%208%203%204%209C0%2015%202%2027%207%2029C13%2031%2022%2027%2027%2024Z%27/%3E%3Cpath%20d%3D%27M33%2020C39%209%2052%203%2056%209C60%2015%2058%2027%2053%2029C47%2031%2038%2027%2033%2024Z%27/%3E%3Crect%20x%3D%2724%27%20y%3D%2715%27%20width%3D%2712%27%20height%3D%2715%27%20rx%3D%275%27/%3E%3C/svg%3E") center/contain no-repeat}
+#roster-list .rc-photo::after{content:"";position:absolute;left:-15px;top:-10px;width:42px;height:38px;transform-origin:50% 42%;transform:rotate(-45deg);pointer-events:none;z-index:2;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2060%2054%27%20%3E%3Cg%20fill%3D%27%234a154b%27%20fill-opacity%3D%27.12%27%3E%3Cpath%20d%3D%27M25%2021C19%2017%2012%2015%209%2017C13%2021%2019%2023%2025%2023Z%27/%3E%3Cpath%20d%3D%27M35%2021C41%2017%2048%2015%2051%2017C47%2021%2041%2023%2035%2023Z%27/%3E%3Cpath%20d%3D%27M26%2029L31%2029L27%2037Z%27/%3E%3Cpath%20d%3D%27M34%2029L29%2029L33%2037Z%27/%3E%3C/g%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.65%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M7%2014C8%2010%2013%2010%2017%2012M53%2014C52%2010%2047%2010%2043%2012%27/%3E%3C/g%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%234a154b%27%20stroke-opacity%3D%27.18%27%20stroke-width%3D%271%27%3E%3Crect%20x%3D%2724%27%20y%3D%2715%27%20width%3D%2712%27%20height%3D%2715%27%20rx%3D%275%27/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#roster-list .rc-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:15px}
+#roster-list .rc-photo span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#fdeaf4;border-radius:15px}
+#roster-list .rc-body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+#roster-list .rc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#roster-list .info-card .rc-name{font-size:16px!important;color:#4a154b;line-height:1.25;word-break:keep-all}
+#roster-list .rc-info{margin:0;display:flex;flex-wrap:wrap;gap:4px 10px}
+#roster-list .rc-info div{display:flex;align-items:center;gap:4px;font-size:11.5px}
+#roster-list .rc-info dt{margin:0;font-weight:800;color:#fff;background:#b79cff;border-radius:999px;padding:0 8px;font-size:10px;line-height:17px}
+#roster-list .rc-info dd{margin:0;font-weight:700;color:#6c5ce7}
+#roster-list .info-card .rc-catch{font-size:11.5px!important;color:#555;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+@media (max-width:380px){#roster-list .rc-photo{flex-basis:108px;width:108px;height:108px;padding:3px}}
 #roster-list .info-card p{font-size:10.5px!important;margin-top:0!important;line-height:1.35!important}
 #roster-list .info-card p:nth-of-type(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #roster-list .gpu-x{margin-top:1px}
@@ -23506,5 +23579,127 @@ window.addEventListener('load',function(){setTimeout(init,500)})
 #roster-list .gpu-sec .info-card{background:#fff!important}
 @media (max-width:680px){#roster-list .gpu-sec{padding:6px 8px 8px;border-radius:16px}}
 </style>
+<style>
+#roster-list .info-card{cursor:pointer}
+#roster-list .info-card:focus-visible{outline:3px solid #6c5ce7;outline-offset:2px}
+#gpi-ov{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(74,21,75,.35)}
+#gpi-ov.on{display:flex}
+#gpi-box{width:min(340px,100%);max-height:90vh;overflow:auto;background:#fff;border:3px solid #d8b4fe;border-radius:22px;padding:18px;text-align:center;color:#4a154b}
+#gpi-box img,#gpi-box .gpi-ph{width:104px;height:104px;border-radius:20px;object-fit:cover;object-position:50% 30%;margin:0 auto;display:block;font-size:40px;line-height:104px;background:#fdeaf4}
+#gpi-box h3{margin:10px 0;font-size:19px}
+#gpi-box dl{margin:0 0 14px;text-align:left}
+#gpi-box dt{font-size:11.5px;font-weight:800;color:#8b5cf6;margin-top:10px}
+#gpi-box dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+#gpi-box a{color:#c026d3;font-weight:700}
+</style>
+<div id="gpi-ov"><div id="gpi-box" role="dialog" aria-modal="true" aria-labelledby="gpi-name"><div id="gpi-body"></div><button type="button" class="btn btn-soft" id="gpi-close">닫기</button></div></div>
+<script>
+(function(){
+  var ov=document.getElementById('gpi-ov'),body=document.getElementById('gpi-body'),back=null;
+  function node(tag,text,cls){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+  function safeUrl(v){v=String(v||'').trim();if(!v)return'';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;try{var u=new URL(v);return /^https?:$/.test(u.protocol)?u.href:''}catch(_){return''}}
+  function open(card){
+    var m=(window.__rosterData||[])[card.dataset.gpi];if(!m)return;
+    var x=m.profileExtra||{},url=safeUrl(x.link),dl=node('dl');
+    body.textContent='';
+    if(m.avatar){var im=node('img');im.src=m.avatar;im.alt='';body.appendChild(im)}else body.appendChild(node('div','🎀','gpi-ph'));
+    var h=node('h3',m.name);h.id='gpi-name';body.appendChild(h);
+    function row(k,v){dl.appendChild(node('dt',k));var d=node('dd',v);dl.appendChild(d);return d}
+    row('생일',x.birthday||'아직 적지 않았어요');
+    row('좋아하는 것',x.favorite||'아직 적지 않았어요');
+    var d=row('프로필 링크',url?'':'아직 적지 않았어요');
+    if(url){var a=node('a','프로필 보러 가기');a.href=url;a.target='_blank';a.rel='noopener noreferrer';d.appendChild(a)}
+    body.appendChild(dl);back=card;ov.classList.add('on');document.getElementById('gpi-close').focus();
+  }
+  function close(){ov.classList.remove('on');if(back&&back.isConnected)back.focus()}
+  function hit(e){if(e.target.closest('button,a,input,select'))return null;return e.target.closest('#roster-list .info-card')}
+  document.addEventListener('click',function(e){if(e.target===ov||e.target.id==='gpi-close')return close();var c=hit(e);if(c)open(c)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on'))return close();if(e.key==='Enter'){var c=hit(e);if(c){e.preventDefault();open(c)}}});
+})();
+</script>
+<style>
+#gp-admin-toggle{flex-direction:row;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
+#gp-admin-toggle b,#gp-admin-toggle small{white-space:nowrap}
+/* ===== 모바일: 가게 메뉴판 한눈에 보기 ===== */
+@media (max-width:600px){
+ #town-cafe-modal,#omurice-menu-modal,#academy-cafeteria-modal,#donut-modal{padding:6px}
+ #town-cafe-modal .cafe-menu-sheet,#omurice-menu-modal .cafe-menu-sheet,#academy-cafeteria-modal .cafe-menu-sheet,#donut-modal .cafe-menu-sheet{padding:10px!important;border-radius:18px}
+ :is(#town-cafe-modal,#omurice-menu-modal) .cafe-menu-sheet>div:has(h2){align-items:center!important;padding-bottom:4px!important}
+ :is(#town-cafe-modal,#omurice-menu-modal) .cafe-menu-sheet>div:has(h2) :is(.badge-pill,p){display:none}
+ :is(#town-cafe-modal,#omurice-menu-modal) .cafe-menu-sheet>div:has(h2) .btn{white-space:nowrap;flex-shrink:0;padding:4px 10px!important}
+ #town-cafe-modal h2,#omurice-menu-modal h2{font-size:15px!important;margin:0}
+ #gp-cafe-sign{transform:none!important;margin:0 auto 6px!important;padding:5px 12px!important}
+ #gp-cafe-sign::before,#gp-cafe-sign::after{display:none!important}
+ #gp-cafe-sign b{font-size:15px!important}
+ #gp-cafe-sign small{font-size:10.5px!important}
+ .cafe-menu-modal .cafe-board-wrap{margin-top:6px}
+ .cafe-menu-modal .cafe-board{padding:6px 6px 8px;border-width:2px;box-shadow:none}
+ #town-cafe-modal :is(.cafe-awning,.cafe-board-head,.cafe-board-foot),#omurice-menu-modal :is(.cafe-awning,.cafe-board-head,.cafe-board-foot){display:none}
+ #town-cafe-modal .cafe-board-cols,#omurice-menu-modal .cafe-board-cols{display:block;margin:0}
+ #town-cafe-modal .cafe-board section,#omurice-menu-modal .cafe-board section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .cafe-menu-modal .cafe-board .cafe-sec-title{grid-column:1/-1;margin:5px 0 0;font-size:12px}
+ .cafe-menu-modal .cafe-board .cafe-sig-box{margin-top:4px;padding:2px 4px 6px}
+ #town-cafe-modal .cafe-row,#omurice-menu-modal .cafe-row{flex-direction:column;align-items:center;gap:2px;padding:4px 2px;background:#fff;border:1px solid #f6d5e4;border-radius:12px;cursor:pointer;min-width:0}
+ #town-cafe-modal .cafe-row-ico,#omurice-menu-modal .cafe-row-ico{flex:0 0 40px;width:40px;height:40px;border-width:1px;box-shadow:none}
+ #town-cafe-modal .cafe-row-ico svg,#omurice-menu-modal .cafe-row-ico svg{width:35px;height:35px}
+ #town-cafe-modal .cafe-row-main,#omurice-menu-modal .cafe-row-main{display:flex;flex-direction:column;align-items:center;width:100%;flex:1;text-align:center}
+ #town-cafe-modal .cafe-row-line,#omurice-menu-modal .cafe-row-line{flex-direction:column;align-items:center;gap:1px;flex:1;width:100%}
+ #town-cafe-modal .cafe-row-name,#omurice-menu-modal .cafe-row-name{font-size:10.5px;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+ #town-cafe-modal :is(.cafe-row-dots,.cafe-row-en,.cafe-row-badge,.cafe-row-desc),#omurice-menu-modal :is(.cafe-row-dots,.cafe-row-en,.cafe-row-badge,.cafe-row-desc){display:none}
+ #town-cafe-modal .cafe-row-price,#omurice-menu-modal .cafe-row-price{font-size:12px;margin-top:auto}
+ #town-cafe-modal .cafe-row-order,#omurice-menu-modal .cafe-row-order{margin-top:2px;width:100%;min-height:28px;padding:2px 0;font-size:10px;border-width:1.5px;white-space:nowrap}
+ #town-cafe-modal .cafe-row.open,#omurice-menu-modal .cafe-row.open{grid-column:1/-1}
+ #town-cafe-modal .cafe-row.open .cafe-row-desc,#omurice-menu-modal .cafe-row.open .cafe-row-desc{display:block;margin:2px 8px}
+ .gp-menu-tip{display:block!important}
+ #donut-modal .cafe-menu-sheet>div:first-child{padding-bottom:4px!important;align-items:center!important}
+ #donut-modal .cafe-menu-sheet>div:first-child .badge-pill{display:none}
+ #donut-modal h2{font-size:15px!important;margin:0}
+ #donut-modal .donut-scene{width:58%;margin:6px auto 0}
+ #donut-modal .donut-nametag{font-size:9px;padding:0 8px}
+ #donut-modal .donut-dialog{margin-top:12px;padding:10px 10px 6px}
+ #donut-modal .donut-text{min-height:36px;font-size:12px;line-height:1.5}
+ #donut-modal .dn-board{margin-top:6px;padding:0 6px 6px}
+ #donut-modal :is(.dn-drip,.dn-head){display:none}
+ #donut-modal .dn-sec{margin:6px 0 4px}
+ #donut-modal :is(.dn-row,.dn-card,.dn-drink) .dn-side,#donut-modal :is(.dn-row,.dn-card,.dn-drink) .dn-foot{gap:2px;margin-top:1px;flex-direction:column;align-items:center}
+ #donut-modal .dn-buy{font-size:9.5px;padding:4px 5px;white-space:nowrap}
+ #donut-modal :is(.dn-rows,.dn-sig) .dn-buy{margin:0}
+ #donut-modal :is(.dn-rows,.dn-sig) :is(.dn-side,.dn-foot) span:has(.dn-buy){gap:2px!important}
+ #donut-modal :is(.dn-row,.dn-card){justify-content:flex-start}
+ #donut-modal .dn-price{font-size:11px;padding:1px 6px 1px 11px}
+ #donut-modal :is(.dn-row,.dn-card) .dn-ico{width:38px!important;height:38px!important}
+ #donut-modal .dn-drink .dn-ico{width:32px;height:32px}
+ :is(#town-cafe-modal,#omurice-menu-modal) .cafe-board-cols>div:last-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:stretch}
+ :is(#town-cafe-modal,#omurice-menu-modal) .cafe-board-cols>div:last-child section{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+ :is(#town-cafe-modal,#omurice-menu-modal) .cafe-board-cols>div:last-child .cafe-sig-box{margin:0;padding:0 3px 3px;border-width:2px}
+ :is(#town-cafe-modal,#omurice-menu-modal) .cafe-board-cols>div:last-child .cafe-sec-title{letter-spacing:0;gap:4px;font-size:11px;white-space:nowrap}
+ :is(#town-cafe-modal,#omurice-menu-modal) .cafe-board-cols>div:last-child .cafe-sec-title small{display:none}
+ :is(#town-cafe-modal,#omurice-menu-modal) .cafe-menu-sheet>div:has(#cafe-my-points),:is(#town-cafe-modal,#omurice-menu-modal) .menu-chip{margin-top:3px!important}
+ #donut-modal :is(.dn-rows,.dn-sig){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ #donut-modal :is(.dn-row,.dn-card){padding:6px 2px;min-width:0}
+ #donut-modal .dn-card :is(.dn-no,.dn-star){display:none}
+ #donut-modal :is(.dn-row,.dn-card) .dn-ico{width:46px;height:46px;flex:none}
+ #donut-modal :is(.dn-row,.dn-card) .dn-ico svg{max-width:100%;max-height:100%}
+ #donut-modal :is(.dn-row,.dn-card) .dn-name{font-size:11px;word-break:keep-all}
+ #donut-modal .dn-row{flex-direction:column;text-align:center;gap:3px}
+ #donut-modal .dn-row .dn-side{align-items:center}
+ #donut-modal .dn-row :is(.dn-no,.dn-en,.dn-desc),#donut-modal .dn-card :is(.dn-en,.dn-desc){display:none}
+}
+.gp-menu-tip{display:none;margin:4px 0 0;text-align:center;font-size:10.5px;color:#8a7a99}
+</style>
+<script>
+(function(){
+  /* 모바일 메뉴판: 메뉴 칸을 누르면 설명이 펼쳐져요 */
+  document.addEventListener('click',function(e){
+    if(e.target.closest('button'))return;
+    var r=e.target.closest('#town-cafe-modal .cafe-row,#omurice-menu-modal .cafe-row');
+    if(r&&window.matchMedia('(max-width:600px)').matches)r.classList.toggle('open');
+  });
+  ['cafe-menu-cards','omurice-menu-cards'].forEach(function(id){
+    var w=document.getElementById(id);if(!w)return;
+    var p=document.createElement('p');p.className='gp-menu-tip';p.textContent='메뉴를 누르면 설명이 보여요';w.parentNode.insertBefore(p,w);
+  });
+})();
+</script>
 </body>
 </html>
