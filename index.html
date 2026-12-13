@@ -3918,7 +3918,7 @@ html[data-bg="dawn"] body::after {
             <span class="badge-pill" style="background:#ffe3ec; color:#d6336c;">FREE LIVE STAGE</span>
             <h2 class="font-title" style="font-size:22px; color:#4a154b; margin-bottom:6px;">🎤 자유라이브 결과 산출</h2>
             <p style="font-size:12.5px; color:#555; margin-bottom:14px;">
-              시트에 저장된 스탯을 자동으로 불러와 자유라이브 점수를 산출하고, 획득한 좋아요를 스프레드시트 <strong>G열</strong>에 바로 합산합니다.
+              시트에 저장된 스탯을 자동으로 불러와 자유라이브 점수를 산출하고, 획득한 좋아요를 스프레드시트 <strong>H열</strong>에 바로 합산합니다.
             </p>
             <div style="display:flex; gap:6px; margin-bottom:12px;">
               <button type="button" id="freelive-mode-solo" class="btn btn-primary" onclick="window.setFreeLiveMode('solo')">개인</button>
@@ -3979,7 +3979,7 @@ html[data-bg="dawn"] body::after {
                 </div>
               </div>
               <div style="margin-top:8px; font-size:11.5px; color:#574b60; display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px;">
-                <span>시트 현재 누적(G열): <strong id="freelive-sheet-g-likes-view">-</strong> LIKE</span>
+                <span>시트 현재 누적(H열): <strong id="freelive-sheet-g-likes-view">-</strong> LIKE</span>
                 <span>연결 대상 시트 행: <strong id="freelive-sheet-matched-name-view">-</strong></span>
               </div>
             </div>
@@ -16889,7 +16889,7 @@ html[data-bg="dawn"] body::after {
 
     // 🔒 자동 업적: 나의 라이브 내역(live_history)과, 그랑프리 결과를 저장할 때 함께 남는 메이킹 드라마 기록(live_history 안의 kind:'gp_drama')을 보고 판단해요. ('실패 후 같은 곡 재도전 성공'만 직접 체크)
     const ACH_AUTO_IDS = ['l5', 'l10', 'l20', 'l30', 'ls', 'ld', 'lu1', 'lu3', 'lu5', 'm1', 'm2', 'm3', 'mg1', 'mg3', 'p100', 'p300', 'p500', 'p2000', 'o30', 'o50', 'o100', 'o200'];
-    const ACH_MANUAL_IDS = ['mr']; // 직접 체크하지만 체크하면 시트 매력(M열)에도 반영되는 업적
+    const ACH_MANUAL_IDS = ['mr']; // 직접 체크하지만 체크하면 시트 매력(N열)에도 반영되는 업적
     let achAuto = {};   // 지금 로그인한 계정의 자동 달성 업적 { id: true }
     let achMine = null; // 내 집계 결과 (횟수·좋아요 등)
     let achSyncMsg = '';
@@ -16971,7 +16971,7 @@ html[data-bg="dawn"] body::after {
       window.achApplyMine();
     };
 
-    // 직접 체크한 업적을 내 live_history에 남겨요 (그래야 시트 매력(M열)에 반영되고, 다른 기기·관리자 화면에서도 같은 값으로 계산돼요)
+    // 직접 체크한 업적을 내 live_history에 남겨요 (그래야 시트 매력(N열)에 반영되고, 다른 기기·관리자 화면에서도 같은 값으로 계산돼요)
     window.achManualSave = async (id, checked) => {
       if (!currentUser || !isFirebaseReady || !db) return;
       const ref = doc(db, LIVE_HISTORY_COLLECTION, `achmanual__${currentUser.uid}__${id}`);
@@ -17037,21 +17037,21 @@ html[data-bg="dawn"] body::after {
       achRenderStatus();
     };
 
-    // ---- 시트 M열(업적 점수) 반영 ----
+    // ---- 시트 N열(업적 점수) 반영 ----
     //  · 점수는 '더하기'가 아니라 계산한 합계 그대로 덮어써요 (내역을 삭제하면 점수도 같이 내려가요).
     //  · 일반 멤버는 본인 것만, 관리자는 팀 라이브에 참여한 멤버 전원 것까지 맞춰 줘요.
     const ACH_WRITTEN_KEY = 'gp_ach_m_v1';
     let achTimer = null, achBusy = false, achAgain = false;
     function achLoadWritten() { try { return JSON.parse(localStorage.getItem(ACH_WRITTEN_KEY) || '{}') || {}; } catch (_) { return {}; } }
     function achSaveWritten(m) { try { localStorage.setItem(ACH_WRITTEN_KEY, JSON.stringify(m)); } catch (_) {} }
-    // 시트 웹앱(Apps Script)의 setAchievementPoints: 업적 점수 합계를 보내면, 이전에 반영한 값(O열)과의 차이만큼만 M열(매력)에 더하고 빼요.
+    // 시트 웹앱(Apps Script)의 setAchievementPoints: 업적 점수 합계를 보내면, 이전에 반영한 값(P열)과의 차이만큼만 N열(매력)에 더하고 빼요.
     async function flPostColumnM(name, rowNumber, points) {
       const payload = { action: 'setAchievementPoints', characterName: name, achievementPoints: points };
       const res = await fetch(LIVE_SHEET_WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-      if (!res.ok) throw new Error(`스프레드시트 M열 반영 실패 (HTTP ${res.status})`);
+      if (!res.ok) throw new Error(`스프레드시트 N열 반영 실패 (HTTP ${res.status})`);
       let data = {};
       try { data = JSON.parse(await res.text()); } catch (_) { throw new Error('웹앱 응답이 올바른 JSON 형식이 아닙니다.'); }
-      if (data && data.ok === false) throw new Error(data.error || '시트 M열 업데이트에 실패했습니다.');
+      if (data && data.ok === false) throw new Error(data.error || '시트 N열 업데이트에 실패했습니다.');
       if (typeof data.achievementPoints !== 'number' || Math.round(data.achievementPoints) !== points) {
         throw new Error('시트 웹앱이 업적 점수 기능이 없는 예전 버전이에요 (새 스크립트로 바꾸고 "새 버전"으로 배포해 주세요)');
       }
@@ -17095,11 +17095,11 @@ html[data-bg="dawn"] body::after {
         byOwner.forEach((recs, uid) => { const pts = achCompute(recs, dramaOf.get(uid), manualOf.get(uid)).points; if (force || written[uid] !== pts) jobs.push({ uid, pts, recs }); });
         if (!jobs.length) {
           const mine = achMine ? achMine.points : 0;
-          achSyncMsg = (written[currentUser.uid] === mine && byOwner.has(currentUser.uid)) ? '시트 매력(M열) ✅ 반영됨' : '';
+          achSyncMsg = (written[currentUser.uid] === mine && byOwner.has(currentUser.uid)) ? '시트 매력(N열) ✅ 반영됨' : '';
           achRenderStatus();
           return;
         }
-        achSyncMsg = '⏳ 시트 매력(M열)에 반영하는 중…'; achRenderStatus();
+        achSyncMsg = '⏳ 시트 매력(N열)에 반영하는 중…'; achRenderStatus();
         const rows = await flFetchRows();
         const results = []; let fail = '';
         for (const j of jobs) {
@@ -17116,14 +17116,14 @@ html[data-bg="dawn"] body::after {
         results.forEach(r => { written[r.uid] = r.pts; });
         if (results.length) achSaveWritten(written);
         if (fail) {
-          achSyncMsg = `⚠️ 시트 매력(M열) 반영 실패: ${fail}`;
+          achSyncMsg = `⚠️ 시트 매력(N열) 반영 실패: ${fail}`;
         } else {
-          achSyncMsg = `시트 매력(M열) ✅ 반영됨${results.length > 1 ? ` (${results.length}명)` : ''}`;
+          achSyncMsg = `시트 매력(N열) ✅ 반영됨${results.length > 1 ? ` (${results.length}명)` : ''}`;
         }
         achRenderStatus();
       } catch (err) {
-        console.warn('업적 M열 반영 오류:', err);
-        achSyncMsg = `⚠️ 시트 매력(M열) 반영 실패: ${err.message}`;
+        console.warn('업적 N열 반영 오류:', err);
+        achSyncMsg = `⚠️ 시트 매력(N열) 반영 실패: ${err.message}`;
         achRenderStatus();
       } finally {
         achBusy = false;
@@ -17487,6 +17487,12 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       ['s1', 's2', 's3'].forEach(k => { if (r[k]) e[k] = r[k]; });
       gpScoreInvalidate(); gpSyncScoreForm();
     }
+    window.gpTvStageName = input => {
+      const t = String(input || '').trim();
+      const list = latestRosterDocs || [];
+      const d = list.find(m => String(m.name || '').trim() === t) || list.find(m => String(m.realName || '').trim() === t);
+      return d ? String(d.name || '').trim() : t;
+    };
     window.gpTvIsMember = (uid, name) => (latestRosterDocs || []).some(m => String(m.uid || m.id) === uid && String(m.name || '').trim() === name);
     window.gpTvEvents = () => { gpStartResultsListener(); return gpEventList(); };
     window.gpTvRecord = async (grandprix, name, stage, outcome) => {
@@ -17540,7 +17546,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       const json = JSON.parse(await res.text());
       if (json && json.ok === false) throw new Error(json.error || '스프레드시트 데이터 반환 오류');
       const rows = extractSheetRows(json);
-      const found = findMyOwnSheetRow(rows, [gpSheetNameFor(name)]);
+      const found = findMyOwnSheetRow(rows, [gpSheetNameFor(name), name]);
       if (!found) throw new Error(`시트에서 '${name}' 이름의 행을 찾지 못했어요. (시트의 이름 칸과 명부에 등록된 본명이 같아야 해요)`);
       const stamina = Math.max(0, parseNumLoose(found.row.stats.stamina));
       const mental = Math.max(0, parseNumLoose(found.row.stats.mental));
@@ -18021,7 +18027,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       if (json && json.ok === false) throw new Error(json.error || '스프레드시트 데이터 반환 오류');
       const rows = extractSheetRows(json);
       return names.map(name => {
-        const found = findMyOwnSheetRow(rows, [gpSheetNameFor(name)]);
+        const found = findMyOwnSheetRow(rows, [gpSheetNameFor(name), name]);
         if (!found) throw new Error(`시트에서 '${name}' 이름의 행을 찾지 못했어요. (시트의 이름 칸과 명부에 등록된 본명이 같아야 해요)`);
         const stamina = Math.max(0, parseNumLoose(found.row.stats.stamina));
         const mental = Math.max(0, parseNumLoose(found.row.stats.mental));
@@ -20560,7 +20566,7 @@ const academyFloors = [
       if (list.length > 0 && Array.isArray(list[0])) {
         const headers = list[0].map((h, i) => String(h || ("col_" + i)).trim());
         list = list.slice(1).map((rowArr, arrIdx) => {
-          const obj = { __rowNumber: arrIdx + 2, __colG: rowArr[6], __colM: rowArr[12] };
+          const obj = { __rowNumber: arrIdx + 2, __colB: rowArr[1], __colG: rowArr[7], __colM: rowArr[13] };
           headers.forEach((h, idx) => { obj[h] = rowArr[idx]; });
           return obj;
         });
@@ -20573,10 +20579,10 @@ const academyFloors = [
           ""
         ).trim();
 
-        // G열(7번째 열) 우선 조회 및 좋아요 필드 fallback
+        // H열(7번째 열) 우선 조회 및 좋아요 필드 fallback
         const colGVal = row.__colG !== undefined
           ? row.__colG
-          : (row.g !== undefined ? row.g : (row.G !== undefined ? row.G : pickSheetValue(row, ["g열", "누적좋아요", "좋아요", "집계좋아요", "추가좋아요", "하트", "likes", "like", "heart", "hearts"])));
+          : (row.h !== undefined ? row.h : (row.H !== undefined ? row.H : pickSheetValue(row, ["h열", "누적좋아요", "좋아요", "집계좋아요", "추가좋아요", "하트", "likes", "like", "heart", "hearts"])));
         const likes = parseNumLoose(colGVal);
 
         const stats = {
@@ -20589,7 +20595,8 @@ const academyFloors = [
         };
 
         const rowNum = parseNumLoose(row.rowNumber ?? row.__rowNumber ?? (idx + 2));
-        return { index: idx, rowNumber: rowNum, name, likes, stats, raw: row };
+        const stage = String(row.stageName || row['예명'] || row.__colB || '').trim();
+        return { index: idx, rowNumber: rowNum, name, stage, likes, stats, raw: row };
       });
     }
 
@@ -20605,7 +20612,7 @@ const academyFloors = [
       ).trim();
 
       if (targetName && targetName !== "신입 아이돌") {
-        const exact = rows.find(r => r.name && r.name.trim() === targetName);
+        const exact = rows.find(r => r.stage === targetName) || rows.find(r => r.name && r.name.trim() === targetName);
         if (exact) return exact;
 
         const normTarget = normalizeCharacterKey(targetName);
@@ -20747,8 +20754,8 @@ const academyFloors = [
 
       const payload = {
         action: "addLikes",
-        targetColumn: "G",
-        column: "G",
+        targetColumn: "H",
+        column: "H",
         characterName: cleanName,
         name: cleanName,
         likesDelta: delta,
@@ -20766,7 +20773,7 @@ const academyFloors = [
       });
 
       if (!res.ok) {
-        throw new Error(`스프레드시트 G열 반영 실패 (HTTP ${res.status})`);
+        throw new Error(`스프레드시트 H열 반영 실패 (HTTP ${res.status})`);
       }
 
       const rawText = await res.text();
@@ -20778,7 +20785,7 @@ const academyFloors = [
       }
 
       if (data && data.ok === false) {
-        throw new Error(data.error || "시트 G열 좋아요 업데이트에 실패했습니다.");
+        throw new Error(data.error || "시트 H열 좋아요 업데이트에 실패했습니다.");
       }
 
       return data;
@@ -20804,7 +20811,7 @@ const academyFloors = [
         const likesSum = rows.reduce((acc, r) => acc + (parseNumLoose(r.likes) || 0), 0);
         latestSheetLikesSum = likesSum;
         if (showFeedback && msgEl) {
-          msgEl.textContent = `✅ '${matched.name}' 시트 스탯 동기화 완료 (춤 ${matched.stats.dance} / 가창 ${matched.stats.vocal} / 워킹 ${matched.stats.walking} / 매력 ${matched.stats.charm} · G열 ${matched.likes.toLocaleString()} LIKE)`;
+          msgEl.textContent = `✅ '${matched.name}' 시트 스탯 동기화 완료 (춤 ${matched.stats.dance} / 가창 ${matched.stats.vocal} / 워킹 ${matched.stats.walking} / 매력 ${matched.stats.charm} · H열 ${matched.likes.toLocaleString()} LIKE)`;
           msgEl.classList.remove("warn");
           msgEl.classList.add("ok");
         }
@@ -20828,13 +20835,13 @@ const academyFloors = [
 
       if (runBtn) runBtn.disabled = true;
       if (msgEl) {
-        msgEl.textContent = "⏳ 시트에서 스탯을 가져와 자유라이브 결과를 산출하고 G열에 반영 중...";
+        msgEl.textContent = "⏳ 시트에서 스탯을 가져와 자유라이브 결과를 산출하고 H열에 반영 중...";
         msgEl.classList.remove("warn", "ok");
       }
 
       try {
         const rankBefore = getRank(profile.likes, profile.isGod); // 자유라이브 전 랭크
-        // 1. 매 실행 시 시트에서 최신 스탯과 G열 현재값을 직접 조회 (사용자 직접 스탯 입력 없음)
+        // 1. 매 실행 시 시트에서 최신 스탯과 H열 현재값을 직접 조회 (사용자 직접 스탯 입력 없음)
         const { matched } = await fetchSheetRowsFromWebApp();
         if (!matched) {
           throw new Error("시트에서 캐릭터 스탯을 찾지 못했습니다. 캐릭터 이름을 확인해 주세요.");
@@ -20850,7 +20857,7 @@ const academyFloors = [
           totalEl.textContent = `${earnedLikes.toLocaleString()} LIKE`;
         }
 
-        // 3. 산출된 좋아요 결과를 스프레드시트 G열에 더하기
+        // 3. 산출된 좋아요 결과를 스프레드시트 H열에 더하기
         const sheetRes = await addLikesToSheetColumnG(matched.name, earnedLikes, matched.rowNumber);
         const updatedGLikes = typeof sheetRes.newLikes === "number"
           ? Math.max(0, parseNumLoose(sheetRes.newLikes))
@@ -20863,11 +20870,11 @@ const academyFloors = [
           sheetStats,
           matched.name,
           updatedGLikes,
-          `✅ 시트 스탯 자동 적용 및 G열 합산 완료 (${matched.name})`
+          `✅ 시트 스탯 자동 적용 및 H열 합산 완료 (${matched.name})`
         );
 
         // 포털 내 누적 좋아요 표시도 갱신
-        // (시트 G열 값을 그대로 프리티켓 누적 좋아요로 사용 → 두 값이 어긋나지 않음)
+        // (시트 H열 값을 그대로 프리티켓 누적 좋아요로 사용 → 두 값이 어긋나지 않음)
         const nextLikes = applySheetRowLikesToProfile(updatedGLikes, { forceSave: true });
 
         if (typeof window.playFanfare === "function") window.playFanfare();
@@ -20880,7 +20887,7 @@ const academyFloors = [
         });
         if (msgEl) {
           msgEl.textContent =
-            `🎤 '${song}' 자유라이브 완료! 시트 스탯(춤 ${sheetStats.dance}, 가창 ${sheetStats.vocal}, 워킹 ${sheetStats.walking}, 매력 ${sheetStats.charm}) 기준 +${earnedLikes.toLocaleString()} LIKE 산출 → 시트 G열 ${prevGLikes.toLocaleString()} → ${updatedGLikes.toLocaleString()} LIKE 합산 완료!`;
+            `🎤 '${song}' 자유라이브 완료! 시트 스탯(춤 ${sheetStats.dance}, 가창 ${sheetStats.vocal}, 워킹 ${sheetStats.walking}, 매력 ${sheetStats.charm}) 기준 +${earnedLikes.toLocaleString()} LIKE 산출 → 시트 H열 ${prevGLikes.toLocaleString()} → ${updatedGLikes.toLocaleString()} LIKE 합산 완료!`;
           msgEl.classList.remove("warn");
           msgEl.classList.add("ok");
         }
@@ -20896,7 +20903,7 @@ const academyFloors = [
       }
     };
 
-    // 누적 좋아요의 기준은 '시트에서 내 이름과 일치하는 행의 G열 값'입니다.
+    // 누적 좋아요의 기준은 '시트에서 내 이름과 일치하는 행의 H열 값'입니다.
     // 프리티켓(profile.likes · 명부)을 항상 이 값으로 맞추고, 값이 달랐다면 명부에도 조용히 저장해요.
     let sheetLikesSynced = false;
     function applySheetRowLikesToProfile(gLikes, opts = {}) {
@@ -21104,11 +21111,11 @@ const academyFloors = [
         const earned = Math.round(avg);
         if (earned <= 0) throw new Error('가산할 좋아요 점수가 0 이하입니다.');
 
-        // 멤버별로 시트 G열에 평균 점수를 더해요 (시트 쓰기는 값이 꼬이지 않게 한 명씩 차례로, 진행 상황을 보여 줘요)
+        // 멤버별로 시트 H열에 평균 점수를 더해요 (시트 쓰기는 값이 꼬이지 않게 한 명씩 차례로, 진행 상황을 보여 줘요)
         const failed = [];
         for (let i = 0; i < calc.length; i++) {
           const c = calc[i];
-          step(`⏳ (2/3) 시트 G열에 좋아요를 반영하는 중이에요… (${i + 1}/${n}명 · ${c.name})`);
+          step(`⏳ (2/3) 시트 H열에 좋아요를 반영하는 중이에요… (${i + 1}/${n}명 · ${c.name})`);
           try {
             const r = await addLikesToSheetColumnG(c.sheetName, earned, c.rowNumber);
             c.newG = typeof r.newLikes === 'number' ? Math.max(0, parseNumLoose(r.newLikes))
@@ -21117,7 +21124,7 @@ const academyFloors = [
           } catch (err) { c.ok = false; c.err = err.message || String(err); failed.push(c); }
         }
         const done = calc.filter(c => c.ok);
-        flSheetCache.t = 0; // G열이 바뀌었으니 다음엔 새로 불러와요
+        flSheetCache.t = 0; // H열이 바뀌었으니 다음엔 새로 불러와요
 
         step('⏳ (3/3) 명부와 라이브 내역을 저장하는 중이에요…');
         // 내 좋아요·랭크 반영
@@ -21260,12 +21267,12 @@ const academyFloors = [
             </div>
           </div>
           <div style="font-size:11.5px; color:#665c70; margin-top:3px; line-height:1.5;">${detail}</div>
-          <div style="font-size:11px; color:#9a8aa8; margin-top:2px;">${escapeHtml(when)} · 시트 G열 ${(Number(r.before) || 0).toLocaleString()} → ${(Number(r.after) || 0).toLocaleString()}</div>
+          <div style="font-size:11px; color:#9a8aa8; margin-top:2px;">${escapeHtml(when)} · 시트 H열 ${(Number(r.before) || 0).toLocaleString()} → ${(Number(r.after) || 0).toLocaleString()}</div>
         </div>`;
       }).join('');
     }
 
-    // ---- 라이브 내역 삭제 시 시트 G열 좋아요도 원래대로 되돌리기 ----
+    // ---- 라이브 내역 삭제 시 시트 H열 좋아요도 원래대로 되돌리기 ----
     const lhDeleting = new Set();   // 처리 중인 내역 (중복 클릭 방지)
     const lhReverted = new Set();   // 시트는 이미 되돌렸는데 내역 삭제만 실패한 경우 (다시 차감하지 않기 위해)
     function lhSetStatus(text, tone) {
@@ -21286,19 +21293,19 @@ const academyFloors = [
     }
     async function flPostLikesDelta(name, rowNumber, delta) {
       const payload = {
-        action: 'addLikes', targetColumn: 'G', column: 'G',
+        action: 'addLikes', targetColumn: 'H', column: 'H',
         characterName: name, name,
         likesDelta: delta, addLikes: delta, earnedLikes: delta,
         ...(typeof rowNumber === 'number' && rowNumber >= 2 ? { rowNumber } : {})
       };
       const res = await fetch(LIVE_SHEET_WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-      if (!res.ok) throw new Error(`스프레드시트 G열 반영 실패 (HTTP ${res.status})`);
+      if (!res.ok) throw new Error(`스프레드시트 H열 반영 실패 (HTTP ${res.status})`);
       let data = {};
       try { data = JSON.parse(await res.text()); } catch (_) { throw new Error('웹앱 응답이 올바른 JSON 형식이 아닙니다.'); }
-      if (data && data.ok === false) throw new Error(data.error || '시트 G열 좋아요 업데이트에 실패했습니다.');
+      if (data && data.ok === false) throw new Error(data.error || '시트 H열 좋아요 업데이트에 실패했습니다.');
       return data;
     }
-    // 시트에서 해당 멤버 행의 G열을 earned 만큼 차감합니다 (0 밑으로는 내려가지 않아요). 결과값은 시트를 다시 읽어 확인해요.
+    // 시트에서 해당 멤버 행의 H열을 earned 만큼 차감합니다 (0 밑으로는 내려가지 않아요). 결과값은 시트를 다시 읽어 확인해요.
     async function lhRevertSheetLikes(rec) {
       const earned = Math.max(0, Math.round(Number(rec.earned) || 0));
       if (earned <= 0) return { skipped: true };
@@ -21329,7 +21336,7 @@ const academyFloors = [
       const label = rec ? `${rec.ownerName || ''} · ${rec.song || ''}` : id;
       const earned = rec ? Math.max(0, Math.round(Number(rec.earned) || 0)) : 0;
       const needRevert = Boolean(rec) && earned > 0 && !lhReverted.has(id);
-      if (!(await window.gpConfirm(`'${label}' 라이브 내역을 삭제할까요?` + (needRevert ? `\n\n시트 G열의 ${rec.ownerName || '해당 멤버'} 누적 좋아요에서 +${earned.toLocaleString()} LIKE도 함께 차감돼요.` : '')))) return;
+      if (!(await window.gpConfirm(`'${label}' 라이브 내역을 삭제할까요?` + (needRevert ? `\n\n시트 H열의 ${rec.ownerName || '해당 멤버'} 누적 좋아요에서 +${earned.toLocaleString()} LIKE도 함께 차감돼요.` : '')))) return;
 
       lhDeleting.add(id);
       try {
@@ -21368,7 +21375,7 @@ const academyFloors = [
           } else if (db && rec.ownerUid) {
             try { await updateDoc(doc(db, 'idols', rec.ownerUid), { likes: revert.after }); } catch (_) {}
           }
-          lhSetStatus(`✅ 삭제했어요. 시트 G열 ${revert.key}: ${revert.before.toLocaleString()} → ${revert.after.toLocaleString()} LIKE`, 'ok');
+          lhSetStatus(`✅ 삭제했어요. 시트 H열 ${revert.key}: ${revert.before.toLocaleString()} → ${revert.after.toLocaleString()} LIKE`, 'ok');
         } else if (revert && revert.skipped) {
           lhSetStatus('✅ 삭제했어요. (시트 좋아요가 이미 0이라 되돌릴 값이 없었어요)', 'ok');
         } else {
@@ -21400,6 +21407,10 @@ const academyFloors = [
     }
     function findMyOwnSheetRow(rows, names) {
       const cands = names.map(n => String(n || '').trim()).filter(n => n && n !== '신입 아이돌');
+      for (const name of cands) { // 예명(B열)이 똑같은 행
+        const byStage = rows.find(r => r.stage && normalizeCharacterKey(r.stage) === normalizeCharacterKey(name));
+        if (byStage) return { row: byStage, via: name };
+      }
       for (const name of cands) {
         const exact = rows.find(r => r.name && r.name.trim() === name);
         if (exact) return { row: exact, via: name };
@@ -21503,7 +21514,7 @@ const academyFloors = [
 
         if (matched) {
           applyStatsToProfile(matched.stats, matched.name, matched.likes);
-          // 전체 합계가 아니라 '내 행'의 G열 값으로 프리티켓 누적 좋아요를 맞춥니다.
+          // 전체 합계가 아니라 '내 행'의 H열 값으로 프리티켓 누적 좋아요를 맞춥니다.
           applySheetRowLikesToProfile(matched.likes, { forceSave: forceReapplyLikes });
         }
       } catch (err) {
@@ -21537,13 +21548,13 @@ const academyFloors = [
           applySheetRowLikesToProfile(newG, { forceSave: true });
         }
       } catch (err) {
-        console.warn("시트 G열 누적 반영 중 오류:", err);
+        console.warn("시트 H열 누적 반영 중 오류:", err);
       }
     };
 
 
     // ================= 내 누적 좋아요 실시간 반영 (다시 로그인하지 않아도 알아서 바뀌어요) =================
-    //  · 화면이 켜져 있는 동안 30초마다 시트에서 내 행의 G열을 확인하고, 창으로 돌아오거나 명부 값이 달라졌을 때도 바로 확인해요.
+    //  · 화면이 켜져 있는 동안 30초마다 시트에서 내 행의 H열을 확인하고, 창으로 돌아오거나 명부 값이 달라졌을 때도 바로 확인해요.
     //  · 이름이 정확히 일치하는 내 행만 사용해요 (일치하는 행이 없으면 아무것도 바꾸지 않아요).
     let gpLikesPolling = false, gpLikesAgain = false, gpLikesLastAt = 0;
     window.gpRefreshMyLikes = async function (force) {
@@ -25721,19 +25732,30 @@ function paintMusic(v) {
   if (key === musicKey) return;
   musicKey = key; $('music').replaceChildren();
   if (!link) return;
-  const sec = Math.max(0, Math.floor((play ? play.pos - (v.musicAt || 0) : Date.now() - v.musicAt) / 1000)) || 0;
   const id = ytId(link);
   if (!id && !isAudio(link)) return;
-  const e = document.createElement(id ? 'iframe' : 'audio');
-  e.style.cssText = 'width:100%;border:0;border-radius:14px;display:block' + (id ? ';height:200px' : '');
-  if (id) {
-    e.allow = 'autoplay; encrypted-media'; e.referrerPolicy = 'strict-origin-when-cross-origin'; e.title = '무대 노래';
-    e.src = `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&start=${sec}`;
-  } else {
-    e.controls = true; e.autoplay = true; e.src = link;
-    e.onloadedmetadata = () => { if (sec < e.duration) e.currentTime = sec; };
+  let media = null;
+  const stop = () => { media?.remove(); media = null; };
+  const start = () => {
+    stop();
+    const sec = Math.max(0, Math.floor((play ? play.pos - (v.musicAt || 0) : Date.now() - v.musicAt) / 1000)) || 0;
+    media = document.createElement(id ? 'iframe' : 'audio');
+    if (id) {
+      media.allow = 'autoplay; encrypted-media'; media.referrerPolicy = 'strict-origin-when-cross-origin'; media.title = '무대 노래'; media.tabIndex = -1;
+      media.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;border:0;pointer-events:none';
+      media.src = `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&start=${sec}`;
+    } else {
+      const audio = media;
+      audio.autoplay = true; audio.src = link; audio.hidden = true;
+      audio.onloadedmetadata = () => { if (sec < audio.duration) audio.currentTime = sec; };
+    }
+    $('music').append(media);
+  };
+  for (const [label, fn] of [['🔊 노래 듣기', start], ['🔇 노래 끄기', stop]]) {
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'soft';
+    btn.textContent = label; btn.style.marginRight = '6px'; btn.onclick = fn; $('music').append(btn);
   }
-  $('music').append(e);
+  start();
 }
 const songLink = () => {
   const u = $('link').value.trim();
@@ -26025,7 +26047,7 @@ async function send(text, cheer) {
   try { await addDoc(collection(db(), 'tv_live_chat'), rec); return true; }
   catch (e) { say('응원을 보내지 못했어요. 로그인 상태를 확인해 주세요.'); return false; }
 }
-const info = () => ({ idol:$('idol').value.trim(), song:$('title').value.trim(), img:'' });
+const info = () => ({ idol: window.gpTvStageName?.($('idol').value) ?? $('idol').value.trim(), song:$('title').value.trim(), img:'' });
 $('play').onclick = () => {
   const link = songLink();
   if (link === null) return;
