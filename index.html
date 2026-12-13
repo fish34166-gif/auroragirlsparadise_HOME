@@ -1002,6 +1002,36 @@
 .flower-target { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 800; color: #4a154b; padding: 8px 12px; border-radius: 14px; border: 1.5px solid #f9a8d4; background: #fff7fb; }
 .flower-target img { width: 36px; height: 36px; border-radius: 7px; object-fit: cover; object-position: 50% 30%; }
 /* 꽃집 진열대 */
+/* 별빛서점 */
+.bk-sign{background:#fff;color:#14452f;padding:8px 4px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid #14452f}
+.bk-sign h2{margin:0;font-size:23px;letter-spacing:.06em}
+.bk-sign p{margin:3px 0 0;font-size:11.5px;color:#777}
+.bk-sign button{background:#14452f;color:#fff;border:0;border-radius:4px;padding:7px 12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bk-tabs{display:flex;flex-wrap:wrap;margin:8px 0;border-bottom:1px solid #ddd}
+.bk-tabs button{border:0;background:none;color:#666;padding:8px 11px;font-size:13px;cursor:pointer;border-bottom:3px solid transparent}
+.bk-tabs button.on{color:#14452f;border-bottom-color:#14452f;font-weight:800}
+.bk-monitor{margin-top:10px;background:#24272b;border-radius:14px;padding:10px 10px 4px}
+.bk-screen{background:#fff;color:#333;border-radius:3px;text-align:left;overflow:hidden;font-size:12.5px}
+.bk-stand{width:70px;height:18px;margin:0 auto;background:#8b9096;border-bottom:6px solid #6f747a}
+.bk-screen button{cursor:pointer}
+.bk-url{background:#e8eaed;padding:5px 10px;font-size:11px;color:#666;display:flex;justify-content:space-between;align-items:center}
+.bk-url button,.bk-nav button,.bk-hot button{border:0;background:none;padding:0;color:inherit;font-size:inherit}
+.bk-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px}
+.bk-logo{font-size:19px;font-weight:900;color:#14452f}
+.bk-search{display:flex;flex:1;min-width:190px;border:2px solid #14452f}
+.bk-search input{flex:1;min-width:0;border:0;padding:7px 10px;font-size:13px}
+.bk-search button{border:0;background:#14452f;color:#fff;font-weight:700;padding:0 14px}
+.bk-nav{display:flex;flex-wrap:wrap;gap:16px;padding:8px 12px;background:#14452f;color:#fff;font-weight:700}
+.bk-hot{padding:7px 12px;border-bottom:1px solid #eee;display:flex;flex-wrap:wrap;gap:10px;color:#777}
+.bk-results{padding:0 12px;max-height:340px;overflow-y:auto}
+.bk-count{padding:9px 0;border-bottom:2px solid #333;font-weight:700}
+.bk-row{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid #eee}
+.bk-thumb{flex:none;width:52px;height:74px;padding:6px 4px;box-sizing:border-box;font-size:9px;font-weight:800;line-height:1.3;border:1px solid #0002;overflow:hidden}
+.bk-info{flex:1;min-width:0;line-height:1.55}
+.bk-info b{font-size:13.5px;color:#1a4f8b}
+.bk-info em{font-style:normal;font-weight:800;color:#c0392b}
+.bk-row>button{align-self:center;border:0;border-radius:3px;background:#14452f;color:#fff;padding:7px 10px;font-weight:700;white-space:nowrap}
+.bk-foot{padding:9px 12px;text-align:right;background:#f7f7f7}
 /* 리본파스텔 소품샵 진열 */
 .ps-scene { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 20px; border: 3px solid #f5d0e0; box-shadow: 0 6px 0 rgba(219, 39, 119, .1); }
 .ps-item { cursor: pointer; transition: transform .2s ease, filter .2s ease; transform-box: fill-box; transform-origin: 50% 100%; outline: none; }
@@ -5358,6 +5388,7 @@ html[data-bg="dawn"] body::after {
           <p style="font-size:12.5px; color:#665c70;">아이돌 랭크(연습생 · 데뷔 · 메이저 · 탑 · 신)에 따라 대기실의 규모와 인테리어가 업그레이드됩니다! 가구와 소품을 배치해 나만의 대기실을 꾸며보세요 ✨</p>
         </div>
         <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px;">
+          <button class="btn btn-primary" style="padding:7px 14px;" onclick="window.openTvLive()">📺 라이브 시청하러 가기</button>
           <button class="btn btn-primary" style="padding:7px 14px;" onclick="window.toggleWrVisitPicker()">👀 다른 대기실 방문하기</button>
           <button class="btn btn-pink" style="padding:7px 14px;" onclick="window.closeWaitingRoomModal()">✕ 닫기</button>
         </div>
@@ -5566,6 +5597,18 @@ html[data-bg="dawn"] body::after {
         <button class="btn btn-pink" style="padding:7px 14px;" onclick="window.closeFlowerModal()">✕ 나가기</button>
       </div>
       <div id="flower-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 별빛서점 모달 ==================== -->
+  <div id="book-modal" class="cafe-menu-modal hidden" onclick="if(event.target===this) window.closeBookModal()">
+    <div class="cafe-menu-sheet" style="max-width:760px;">
+      <div class="bk-sign">
+        <div><h2>별빛서점</h2><p>아이돌 매거진, 악보, 안무 도서</p></div>
+        <button type="button" onclick="window.closeBookModal()">나가기</button>
+      </div>
+      <div id="book-body"></div>
+      <div id="book-notice" class="purchase-feedback"></div>
     </div>
   </div>
 
@@ -6015,6 +6058,7 @@ html[data-bg="dawn"] body::after {
     let adminModeOn = false;
     try { adminModeOn = localStorage.getItem('gp_admin_mode') === '1'; } catch (_) {}
     window.gpAdminHoursOn = () => Boolean(isAdminUser && adminModeOn);
+    window.gpTvWho = () => ({ admin: isAdminUser, name: myRegisteredIdol?.name || '' });
     function gpApplyAdminMode() {
       let btn = document.getElementById('gp-admin-toggle');
       const slot = document.getElementById('gp-admin-slot');
@@ -6470,6 +6514,7 @@ html[data-bg="dawn"] body::after {
           ? `<div style="margin-top:12px;"><button class="btn btn-primary" onclick="window.openUdongStreetModal()">🏙️ 우동 상점가 둘러보기</button></div>`
           : (item.id === 'tv'
             ? `<div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn btn-primary" onclick="window.openTvLive()">📺 라이브 시청하러 가기</button>
                 <button class="btn btn-primary" onclick="window.openWaitingRoomModal()">🎀 라이브 대기실 입장</button>
               </div>`
             : (item.id === 'library'
@@ -7712,7 +7757,7 @@ html[data-bg="dawn"] body::after {
     }
     function purchaseItemHtml(item) {
       const badgeClass = item.source === 'cafe' ? 'cafe' : ((item.source === 'gacha' || item.source === 'wrgacha') ? 'gacha' : 'shop');
-      const badgeText = item.source === 'wrgacha' ? '🎁 소품뽑기' : item.source === 'propshop' ? '🎀 리본파스텔 소품샵' : item.source === 'omurice' ? '🍳 오므라이스 키친' : item.source === 'cafe' ? '🍰 타운카페' : (item.source === 'gacha' ? '🎰 코디뽑기' : (item.source === 'library' ? '📚 도서관' : (item.source === 'onsen' ? '♨️ 구름온천' : (item.source === 'fitting' ? '🪞 피팅 스튜디오' : (item.source === 'cinema' ? '🎬 오로라 시네마' : (item.source === 'gift' ? '🎁 친구 선물' : item.source === 'donut' ? '슈가링 도넛' : item.source === 'studycafe' ? '📚 드림 스터디카페' : '🛍️ 상점'))))));
+      const badgeText = item.source === 'wrgacha' ? '🎁 소품뽑기' : item.source === 'bookshop' ? '별빛서점' : item.source === 'propshop' ? '🎀 리본파스텔 소품샵' : item.source === 'omurice' ? '🍳 오므라이스 키친' : item.source === 'cafe' ? '🍰 타운카페' : (item.source === 'gacha' ? '🎰 코디뽑기' : (item.source === 'library' ? '📚 도서관' : (item.source === 'onsen' ? '♨️ 구름온천' : (item.source === 'fitting' ? '🪞 피팅 스튜디오' : (item.source === 'cinema' ? '🎬 오로라 시네마' : (item.source === 'gift' ? '🎁 친구 선물' : item.source === 'donut' ? '슈가링 도넛' : item.source === 'studycafe' ? '📚 드림 스터디카페' : '🛍️ 상점'))))));
       const delKey = item.docId || item.id || '';
       const t = purchaseTimestamp(item);
       const timeTxt = t ? new Date(t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : (item.timeLabel || '');
@@ -7797,7 +7842,7 @@ html[data-bg="dawn"] body::after {
       if (cafeListEl) {
         const recentCafe = visible.slice(0, 4).map(item => {
           const badgeClass = item.source === 'cafe' ? 'cafe' : ((item.source === 'gacha' || item.source === 'wrgacha') ? 'gacha' : 'shop');
-          const badgeText = item.source === 'wrgacha' ? '🎁 소품뽑기' : item.source === 'propshop' ? '🎀 리본파스텔 소품샵' : item.source === 'omurice' ? '🍳 오므라이스 키친' : item.source === 'cafe' ? '🍰 타운카페' : (item.source === 'gacha' ? '🎰 코디뽑기' : (item.source === 'library' ? '📚 도서관' : (item.source === 'onsen' ? '♨️ 구름온천' : (item.source === 'fitting' ? '🪞 피팅 스튜디오' : (item.source === 'cinema' ? '🎬 오로라 시네마' : (item.source === 'gift' ? '🎁 친구 선물' : item.source === 'donut' ? '슈가링 도넛' : item.source === 'studycafe' ? '📚 드림 스터디카페' : '🛍️ 상점'))))));
+          const badgeText = item.source === 'wrgacha' ? '🎁 소품뽑기' : item.source === 'bookshop' ? '별빛서점' : item.source === 'propshop' ? '🎀 리본파스텔 소품샵' : item.source === 'omurice' ? '🍳 오므라이스 키친' : item.source === 'cafe' ? '🍰 타운카페' : (item.source === 'gacha' ? '🎰 코디뽑기' : (item.source === 'library' ? '📚 도서관' : (item.source === 'onsen' ? '♨️ 구름온천' : (item.source === 'fitting' ? '🪞 피팅 스튜디오' : (item.source === 'cinema' ? '🎬 오로라 시네마' : (item.source === 'gift' ? '🎁 친구 선물' : item.source === 'donut' ? '슈가링 도넛' : item.source === 'studycafe' ? '📚 드림 스터디카페' : '🛍️ 상점'))))));
           return `
             <div class="history-item">
               <div style="min-width:0;">
@@ -7931,7 +7976,7 @@ html[data-bg="dawn"] body::after {
     };
     function adminPurchaseItemHtml(item, userMap) {
       const badgeClass = item.source === 'cafe' ? 'cafe' : ((item.source === 'gacha' || item.source === 'wrgacha') ? 'gacha' : 'shop');
-      const badgeText = item.source === 'wrgacha' ? '🎁 소품뽑기' : item.source === 'propshop' ? '🎀 리본파스텔 소품샵' : item.source === 'omurice' ? '🍳 오므라이스 키친' : item.source === 'cafe' ? '🍰 타운카페' : (item.source === 'gacha' ? '🎰 코디뽑기' : (item.source === 'library' ? '📚 도서관' : (item.source === 'onsen' ? '♨️ 구름온천' : (item.source === 'fitting' ? '🪞 피팅 스튜디오' : (item.source === 'cinema' ? '🎬 오로라 시네마' : (item.source === 'gift' ? '🎁 친구 선물' : item.source === 'donut' ? '슈가링 도넛' : item.source === 'studycafe' ? '📚 드림 스터디카페' : '🛍️ 상점'))))));
+      const badgeText = item.source === 'wrgacha' ? '🎁 소품뽑기' : item.source === 'bookshop' ? '별빛서점' : item.source === 'propshop' ? '🎀 리본파스텔 소품샵' : item.source === 'omurice' ? '🍳 오므라이스 키친' : item.source === 'cafe' ? '🍰 타운카페' : (item.source === 'gacha' ? '🎰 코디뽑기' : (item.source === 'library' ? '📚 도서관' : (item.source === 'onsen' ? '♨️ 구름온천' : (item.source === 'fitting' ? '🪞 피팅 스튜디오' : (item.source === 'cinema' ? '🎬 오로라 시네마' : (item.source === 'gift' ? '🎁 친구 선물' : item.source === 'donut' ? '슈가링 도넛' : item.source === 'studycafe' ? '📚 드림 스터디카페' : '🛍️ 상점'))))));
       const buyerLabel = userMap.get(item.uid) || item.idolName || item.email || '아이돌';
       return `
         <div class="history-item" style="border-color:#fbcfe8;">
@@ -8815,6 +8860,7 @@ html[data-bg="dawn"] body::after {
             ${shop.id === 'cinema-shop' ? '<div style="margin-top:12px;"><button type="button" class="btn btn-primary" onclick="window.enterCinemaLobby()">🎬 영화관 입장</button></div>' : ''}
             ${shop.id === 'donut-shop' ? '<div style="margin-top:12px;"><button type="button" class="btn btn-primary" onclick="window.openDonutModal()">도넛가게 입장</button></div>' : ''}
             ${shop.id === 'prop-shop' ? '<div style="margin-top:12px;"><button type="button" class="btn btn-primary" onclick="window.openPropModal()">소품샵 입장</button></div>' : ''}
+            ${shop.id === 'bookstore-shop' ? '<div style="margin-top:12px;"><button type="button" class="btn btn-primary" onclick="window.openBookModal()">별빛서점 입장</button></div>' : ''}
             ${shop.id === 'study-cafe' ? '<div style="margin-top:12px;"><button type="button" class="btn btn-primary" onclick="window.openStudyCafeModal()">📚 스터디카페 입장</button></div>' : ''}
             ${shop.id === 'bathhouse-shop' ? '<div style="margin-top:12px;"><button type="button" class="btn btn-primary" onclick="window.openOnsenModal()">♨️ 구름온천 입장</button></div>' : ''}
             ${shop.id === 'flower-shop' ? '<div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;"><button type="button" class="btn btn-primary" onclick="window.openFlowerModal()">💐 꽃집 입장</button><button type="button" class="btn btn-pink" onclick="window.openFlowerPartTime()">🧑‍🌾 아르바이트 하기</button></div>' : ''}
@@ -9476,6 +9522,119 @@ html[data-bg="dawn"] body::after {
       }
     }
     window.gpDecoOwned = decoOwnedGet;
+    // ================= 별빛서점: 국내 서점처럼 꾸민 매대 =================
+    const BK_TABS = ['베스트셀러', '새로 나온 책', '아이돌 매거진', '악보집', '안무 연구'];
+    // [분야, 제목, 지은이, 가격(P), 표지색, 글자색, 띠지, 소개]
+    const BK_LIST = [
+      ['아이돌 매거진', '월간 걸즈파라', '걸즈파라 편집부', 12, '#ff9ec4', '#4a154b', '12월호', '이번 달 라이브 현장과 유닛 인터뷰를 모은 정기 간행물이에요.'],
+      ['아이돌 매거진', '프리즘 코디 연감', '프리즘스톤 숍', 20, '#2d2350', '#f8e9ff', '브랜드 6곳', '프리즘스톤 여섯 브랜드의 코디를 한눈에 살펴볼 수 있어요.'],
+      ['아이돌 매거진', '한정판 브로마이드', '별빛서점', 8, '#fde68a', '#7c4a03', '서점 한정', '매장에서만 만날 수 있는 별빛서점 한정 브로마이드예요.'],
+      ['악보집', '처음 치는 아이돌 피아노', '별빛 음악연구회', 15, '#f8f4e8', '#1f4d3a', '쉬운 편곡', '피아노가 처음이어도 한 곡을 끝까지 칠 수 있게 도와주는 악보집이에요.'],
+      ['악보집', '보컬 화음 노트', '별빛 음악연구회', 14, '#3b6ea8', '#ffffff', '유닛 추천', '둘이서, 셋이서 화음을 맞춰 보는 연습곡 모음이에요.'],
+      ['안무 연구', '무대 위의 발끝', '아카데미 안무반', 18, '#b23a48', '#fff4e6', '연습생 필독', '워킹과 턴의 기본 자세를 차근차근 설명하는 안무 연구서예요.'],
+      ['안무 연구', '표정도 춤이 된다', '아카데미 안무반', 16, '#1f4d3a', '#f6e7b8', '신간', '동작에 어울리는 시선과 표정 연출을 다룬 책이에요.'],
+      ['새로 나온 책', '떨리는 날의 마음가짐', '우리연', 11, '#bfe3dd', '#23444a', '신간', '첫 무대를 앞둔 날 읽기 좋은 짧은 에세이예요.'],
+      ['새로 나온 책', '러쉬, 10년의 무대', '별빛 출판부', 22, '#171b3a', '#ffe9a8', '화제의 책', '10년 전 신급 아이돌이 된 러쉬의 이야기를 담았어요.']
+    ];
+    const BK_BEST = [0, 8, 5, 3];
+    let bkTab = 0, bkSel = -1, bkSearching = false;
+    function renderBook() {
+      const box = document.getElementById('book-body');
+      if (!box) return;
+      const tab = BK_TABS[bkTab];
+      const ids = bkTab === 0 ? BK_BEST : BK_LIST.map((_, i) => i).filter(i => BK_LIST[i][0] === tab || (bkTab === 1 && BK_LIST[i][6] === '신간'));
+      const b = BK_LIST[bkSel];
+      if (bkSearching) { bkMonitor(box); return; }
+      box.innerHTML = `<div class="bk-tabs">${BK_TABS.map((t, i) => `<button type="button" class="${i === bkTab ? 'on' : ''}" onclick="window.bookTab(${i})">${t}</button>`).join('')}</div>
+        ${bkScene(ids, tab)}
+        <div class="bk-detail">${b ? `<h3>${b[1]}</h3><div>${b[2]} 지음 | 위치 ${bkPlace(bkSel)}</div><p style="margin:6px 0 0">${b[7]}</p><button type="button" onclick="window.bookBuy(${bkSel})">${b[3]} P에 구매하기</button>` : '매대의 책을 누르면 소개가, 검색 모니터를 누르면 도서 검색 화면이 열려요.'}</div>`;
+    }
+    function bkMonitor(box) {
+      const link = (word, label = word) => `<button type="button" onclick="window.bookKeyword('${word}')">${label}</button>`;
+      box.innerHTML = `<div class="bk-monitor"><div class="bk-screen">
+          <div class="bk-url"><span>www.byeolbit-books.kr</span><button type="button" onclick="window.bookSearchClose()">창 닫고 매장으로</button></div>
+          <div class="bk-top"><span class="bk-logo">별빛서점</span>
+            <div class="bk-search"><input id="bk-q" type="search" placeholder="책 제목, 지은이, 분야를 입력하세요" oninput="window.bookQuery()"><button type="button" onclick="window.bookQuery()">검색</button></div></div>
+          <div class="bk-nav">${link('', '전체')}${['아이돌 매거진', '악보집', '안무 연구', '새로 나온 책'].map(w => link(w)).join('')}</div>
+          <div class="bk-hot"><b>인기 검색어</b>${['걸즈파라', '프리즘', '러쉬', '화음'].map((w, i) => link(w, `${i + 1}. ${w}`)).join('')}</div>
+          <div id="bk-results" class="bk-results"></div>
+          <div class="bk-foot"><button type="button" class="btn" onclick="window.bookWeb()">실제 인터넷에서 검색 (새 창)</button></div>
+        </div><div class="bk-stand"></div></div>`;
+      window.bookQuery();
+    }
+    window.bookKeyword = (w) => { playClick(); document.getElementById('bk-q').value = w; window.bookQuery(); };
+    window.bookSearchClose = () => { playClick(); bkSearching = false; bkClearNotice(); renderBook(); };
+    const bkPlace = (i) => ({ '아이돌 매거진': 'A구역', '악보집': 'B구역', '안무 연구': 'C구역', '새로 나온 책': 'D구역' })[BK_LIST[i][0]];
+    window.bookQuery = () => {
+      const q = (document.getElementById('bk-q')?.value || '').replace(/\s/g, '');
+      const hits = BK_LIST.map((b, i) => i).filter(i => [BK_LIST[i][0], BK_LIST[i][1], BK_LIST[i][2]].some(v => v.replace(/\s/g, '').includes(q)));
+      document.getElementById('bk-results').innerHTML = `<div class="bk-count">검색 결과 ${hits.length}건</div>` + (hits.length
+        ? hits.map(i => { const [cat, title, by, price, bg, fg, band, intro] = BK_LIST[i]; return `<div class="bk-row">
+            <div class="bk-thumb" style="background:${bg};color:${fg}">${title}</div>
+            <div class="bk-info"><b>${title}</b><div>${by} 지음 | ${cat} | ${band}</div><div>판매가 <em>${price} P</em> | 매장 위치 ${bkPlace(i)}</div><div style="color:#777">${intro}</div></div>
+            <button type="button" onclick="window.bookBuy(${i})">바로구매</button></div>`; }).join('')
+        : '<p>검색 결과가 없어요. 아래의 실제 인터넷 검색을 이용해 보세요.</p>');
+    };
+    window.bookSearchOpen = () => { playClick(); bkSearching = true; bkSel = -1; bkClearNotice(); renderBook(); document.getElementById('bk-q').focus(); };
+    window.bookWeb = () => {
+      const q = (document.getElementById('bk-q')?.value || '').trim();
+      if (q) window.open('https://search.naver.com/search.naver?query=' + encodeURIComponent(q + ' 책'), '_blank', 'noopener');
+      else document.getElementById('bk-q').focus();
+    };
+    function bkScene(ids, tab) {
+      const R = (x, y, w, h, fill, rx = 0, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${more}/>`;
+      const T = (x, y, text, size, fill, more = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" font-weight="700" ${more}>${text}</text>`;
+      const colors = ['#c65a5a', '#e8c872', '#4d78a8', '#e9e6dd', '#6b9a80', '#e6a3b4', '#77699a'];
+      // 구역별로 반듯하게 정리한 높은 서가
+      const bay = (x, name) => {
+        let out = R(x, 66, 134, 222, '#d8c3a0', 3) + R(x + 5, 92, 124, 192, '#f6efe2') + T(x + 67, 84, name, 12, '#14452f');
+        for (let row = 0; row < 4; row++) {
+          const y = 96 + row * 47;
+          for (let i = 0; i < 13; i++) {
+            const h = 34 + ((i + row) % 3) * 3;
+            out += R(x + 8 + i * 9.2, y + 40 - h, 8, h, colors[(Math.floor(i / 3) + row * 2 + x) % colors.length]);
+          }
+          out += R(x + 5, y + 40, 124, 4, '#c4a97f');
+        }
+        return out;
+      };
+      const start = 248 - (ids.length * 108) / 2 + 8;
+      const books = ids.map((id, n) => {
+        const [, title, by, , bg, fg, band] = BK_LIST[id];
+        const x = start + n * 108, cx = x + 46;
+        const lines = title.split(' ').reduce((a, w) => { const last = a[a.length - 1]; if (last && (last + ' ' + w).length <= 6) a[a.length - 1] = last + ' ' + w; else a.push(w); return a; }, []);
+        return `<g class="bk-hit ${id === bkSel ? 'on' : ''}" tabindex="0" role="button" aria-label="${title}" onclick="window.bookPick(${id})" onkeydown="if(event.key==='Enter')window.bookPick(${id})">
+          <g class="bk-up">${R(x + 5, 302, 92, 132, '#d5d5d5', 2)}${R(x, 306, 92, 132, bg, 2, 'stroke="#000" stroke-opacity=".2"')}
+          ${lines.map((l, i) => T(cx, 332 + i * 18, l, 13.5, fg)).join('')}
+          ${T(cx, 398, by, 8.5, fg)}${R(x, 408, 92, 22, '#fff')}${T(cx, 423, band, 10.5, '#14452f')}
+          ${bkTab === 0 ? R(x + 4, 292, 30, 20, '#14452f', 3) + T(x + 19, 307, n + 1, 13, '#fff') : ''}</g>
+          ${R(cx - 28, 460, 56, 20, '#14452f', 3)}${T(cx, 474, BK_LIST[id][3] + ' P', 12, '#fff')}</g>`;
+      }).join('');
+      const monitor = `<g class="bk-hit ${bkSearching ? 'on' : ''}" tabindex="0" role="button" aria-label="도서 검색 모니터" onclick="window.bookSearchOpen()" onkeydown="if(event.key==='Enter')window.bookSearchOpen()">
+        ${R(525, 420, 16, 76, '#8b9096')}${R(496, 492, 74, 10, '#6f747a', 5)}
+        <g class="bk-up">${R(472, 310, 122, 100, '#2b2f33', 7)}${R(479, 317, 108, 86, '#eef6f1', 2)}${R(479, 317, 108, 22, '#14452f')}${T(533, 332, '도서 검색', 12, '#fff')}
+        ${R(489, 351, 88, 18, '#fff', 9, 'stroke="#14452f" stroke-width="2"')}<circle cx="564" cy="359" r="4" fill="none" stroke="#14452f" stroke-width="2"/><path d="M567 362l5 5" stroke="#14452f" stroke-width="2"/>
+        ${T(533, 392, '여기를 누르세요', 11, '#14452f')}</g></g>`;
+      return `<svg class="bk-scene" viewBox="0 0 600 520" xmlns="http://www.w3.org/2000/svg" aria-label="별빛서점 ${tab} 매대">
+        ${R(0, 0, 600, 296, '#fbfbf9')}${R(0, 296, 600, 224, '#e4e4e0')}
+        ${[330, 380, 445].map(y => `<path d="M0 ${y}H600" stroke="#d3d3ce"/>`).join('')}
+        ${[60, 240, 420].map(x => R(x, 8, 120, 8, '#fff6c9', 4, 'stroke="#e5d98f"')).join('')}
+        ${R(215, 28, 170, 28, '#14452f', 3)}${T(300, 47, tab, 14, '#fff')}
+        ${bay(12, 'A  매거진')}${bay(159, 'B  악보')}${bay(306, 'C  안무')}${bay(453, 'D  신간')}
+        ${R(18, 436, 444, 18, '#d8c3a0', 3)}${R(30, 454, 420, 46, '#fff', 0, 'stroke="#ccc"')}
+        ${books}${monitor}</svg>`;
+    }
+    const bkClearNotice = () => { const n = document.getElementById('book-notice'); n.textContent = ''; n.className = 'purchase-feedback'; };
+    window.bookTab = (i) => { playClick(); bkTab = i; bkSel = -1; bkSearching = false; bkClearNotice(); renderBook(); };
+    window.bookPick = (i) => { playClick(); bkSel = i; bkSearching = false; bkClearNotice(); renderBook(); };
+    window.openBookModal = () => { playClick(); bkTab = 0; bkSel = -1; bkSearching = false; bkClearNotice(); renderBook(); document.getElementById('book-modal').classList.remove('hidden'); };
+    window.closeBookModal = () => { playClick(); document.getElementById('book-modal').classList.add('hidden'); };
+    window.bookBuy = async (i) => {
+      const b = BK_LIST[i];
+      if (!b || !(await window.gpConfirm(`'${b[1]}'을(를) ${b[3]} P에 살까요?`))) return;
+      await processPointPurchase({ source: 'bookshop', itemName: `별빛서점: ${b[1]}`, cost: b[3], detail: '도서', noticeId: 'book-notice' });
+    };
+
     window.propBuyDeco = async (id) => {
       const it = window.GP_DECO && window.GP_DECO.get(id);
       if (!it) return;
@@ -17317,6 +17476,26 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
     let gpJudgeStatsCache = { name: '', stats: null };
 
     function gpRollDie(sides) { return Math.floor(Math.random() * sides) + 1; }
+    window.gpTvStats = name => gpLoadStats(name);
+    // TV 방송 중 메이킹 드라마 판정 → 그랑프리 점수 산출에 반영
+    const gpTvApplied = {};
+    function gpTvMerge(r) {
+      const key = r.grandprix + '||' + r.name;
+      if (gpTvApplied[key] === r.savedAt) return;
+      gpTvApplied[key] = r.savedAt;
+      const e = gpScoreState[key] || (gpScoreState[key] = { s1: '', s2: '', s3: '', fan: null });
+      ['s1', 's2', 's3'].forEach(k => { if (r[k]) e[k] = r[k]; });
+      gpScoreInvalidate(); gpSyncScoreForm();
+    }
+    window.gpTvIsMember = (uid, name) => (latestRosterDocs || []).some(m => String(m.uid || m.id) === uid && String(m.name || '').trim() === name);
+    window.gpTvEvents = () => { gpStartResultsListener(); return gpEventList(); };
+    window.gpTvRecord = async (grandprix, name, stage, outcome) => {
+      if (!(latestRosterDocs || []).some(m => String(m.name || '').trim() === name)) throw new Error('명부에 없는 이름이에요');
+      const id = `tvdrama__${grandprix}__${name}`.replace(/\//g, ' ');
+      const rec = { kind: 'tv_drama', grandprix, name, ['s' + stage]: outcome, savedAt: Date.now() };
+      await setDoc(doc(db, GP_RESULTS_COLLECTION, id), rec, { merge: true });
+      gpTvMerge(rec);
+    };
     function gpFmt(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1); }
 
     window.renderGrandPrixPanel = () => {
@@ -17607,7 +17786,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       try {
         gpResultsUnsub = onSnapshot(collection(db, GP_RESULTS_COLLECTION), snap => {
           const items = [];
-          snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+          snap.forEach(d => { const r = d.data(); if (r.kind === 'tv_drama') gpTvMerge(r); else items.push({ id: d.id, ...r }); });
           gpResults = items;
           renderGpResults();
         }, err => {
@@ -25388,6 +25567,402 @@ window.addEventListener('load',function(){setTimeout(init,500)})
     var p=document.createElement('p');p.className='gp-menu-tip';p.textContent='메뉴를 누르면 설명이 보여요';w.parentNode.insertBefore(p,w);
   });
 })();
+</script>
+<!-- ==================== 걸즈파라 TV 라이브 시청 ==================== -->
+<style>
+#gptv{position:fixed;inset:0;z-index:100000;background:rgba(93,69,117,.55);overflow:auto;padding:14px;color:#3d314a}
+#gptv[hidden],#gptv [hidden]{display:none!important}
+#gptv .sheet{max-width:1040px;margin:0 auto;background:linear-gradient(135deg,#fff0f6,#f0f7ff 50%,#f5f0ff);border:4px solid #fff;border-radius:26px;padding:14px}
+#gptv .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#gptv h2{font-size:20px;color:#4a154b;flex:1}
+#gptv .grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;margin-top:10px}
+@media(max-width:760px){#gptv .grid{grid-template-columns:minmax(0,1fr)}}
+#gptv .box{background:#fff;border:2px solid #f1d5e8;border-radius:18px;padding:10px}
+#gptv .stage{position:relative;height:clamp(300px,56vw,440px);overflow:hidden;border-radius:22px;border:5px solid #f9b8d7;background:radial-gradient(circle at 50% 30%,#fff 0,#ffd9ee 25%,#d9c8ff 65%,#a9b8ff);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:12px}
+#gptv .stage.sp{background:radial-gradient(circle at 50% 30%,#fff8c9 0,#ffb3d6 30%,#c59bff 70%,#7f61c0);box-shadow:0 0 26px #ff7eb3}
+#gptv .face{width:clamp(90px,22vw,160px);aspect-ratio:1;border-radius:50%;border:5px solid #fff;background:#fff0f6 center/cover;display:grid;place-items:center;font-size:44px;margin:auto}
+#gptv .song{font-size:12px;font-weight:800;color:#4a154b;margin-bottom:6px}
+#gptv .lyric{width:100%;background:rgba(255,255,255,.92);border-radius:999px;padding:9px 14px;font-size:clamp(14px,2.4vw,20px);font-weight:800;color:#b0306a}
+#gptv .fly{position:absolute;left:100%;white-space:nowrap;font-size:17px;font-weight:800;color:#fff;text-shadow:0 0 4px #7f2d63,0 1px 3px #7f2d63;animation:gptvfly 7s linear forwards;pointer-events:none}
+@keyframes gptvfly{to{left:0;transform:translateX(-100%)}}
+#gptv button{font-family:inherit;border:2px solid #fff;border-radius:999px;background:#ff8fbb;color:#fff;font-weight:800;padding:7px 13px;cursor:pointer}
+#gptv button.soft{background:#eadcff;color:#5b21b6}
+#gptv input,#gptv textarea{font-family:inherit;border:2px solid #e9d5ff;border-radius:12px;padding:8px;min-width:0;flex:1;width:100%;font-size:13px}
+#gptv .log{height:300px;overflow:auto;margin:8px 0;font-size:13px;line-height:1.5;word-break:break-word}
+#gptv .log p{background:#fdf4fa;border-radius:10px;padding:5px 9px;margin-bottom:5px}
+#gptv .log b{color:#7f61c0;margin-right:6px}
+#gptv .stage>*{z-index:1}
+#gptv .beam{position:absolute;z-index:0;top:-20%;width:90px;height:110%;background:linear-gradient(#fffc,#fff0);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform-origin:top;animation:gptvsw 5s ease-in-out infinite alternate;pointer-events:none}
+@keyframes gptvsw{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+#gptv .bug{position:absolute;top:10px;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:800;color:#fff;z-index:2}
+#gptv #tv-onair{left:10px;background:#e8235a}
+#gptv #tv-onair.re{background:#5b21b6}
+#gptv .logo{right:10px;background:#4a154bcc}
+#gptv .stage .face{margin:auto auto 6px}
+#gptv .stage .song{align-self:flex-start;background:linear-gradient(90deg,#e84393,#a259e6);color:#fff;border-radius:4px 18px 18px 4px;padding:5px 16px;margin-bottom:5px}
+#gptv .stage .song:empty{display:none}
+#gptv .lyric{margin-bottom:38px;border-radius:12px}
+#gptv .crowd{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:space-around;z-index:0}
+#gptv .crowd i{width:5px;height:34px;border-radius:5px;box-shadow:0 0 9px currentColor;background:currentColor;transform-origin:bottom;animation:gptvsw .7s ease-in-out infinite alternate}
+#gptv .ticker{position:absolute;left:0;right:0;bottom:0;height:25px;background:#4a154b;color:#fff;font-size:12px;line-height:25px;white-space:nowrap;overflow:hidden;text-align:left;z-index:3}
+#gptv .ticker span{display:inline-block;padding-left:100%;animation:gptvtk 18s linear infinite}
+@keyframes gptvtk{to{transform:translateX(-100%)}}
+#gptv .stage.off{background:linear-gradient(90deg,#fff3a8 16%,#aee9ff 0 33%,#b9f2cf 0 50%,#ffc2e0 0 67%,#d9c8ff 0 83%,#a9b8ff 0)}
+#gptv .stage.off :is(.beam,.crowd,#tv-onair,.face){display:none}
+#gptv .stage.off .lyric{margin-top:auto}
+@media(prefers-reduced-motion:reduce){#gptv :is(.beam,.crowd i,.ticker span){animation:none}#gptv .ticker span{padding-left:10px}}
+#gptv .stage .face.pic{width:80%;flex:1;min-height:0;aspect-ratio:auto;border:0;border-radius:0;background-color:transparent;background-size:contain;background-position:center bottom;background-repeat:no-repeat}
+#gptv .thumb{width:56px;height:56px;border-radius:12px;background:#f5f0ff center/contain no-repeat;border:3px solid #e9d5ff;padding:0}
+#gptv .thumb.on{border-color:#e84393;box-shadow:0 0 8px #ff7eb3}
+#gptv #tv-fx{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+#gptv .spk{position:absolute;color:#fff;text-shadow:0 0 8px #ffd54a,0 0 16px #ff5fa2;animation:gptvtw 1.2s ease-in-out infinite}
+@keyframes gptvtw{0%,100%{opacity:.15;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.3) rotate(45deg)}}
+#gptv .banner{position:absolute;left:0;right:0;top:17%;padding:8px;background:linear-gradient(90deg,#ff5fa2,#a259e6,#5bc8ff);color:#fff;font-size:clamp(18px,4vw,32px);font-weight:800;text-shadow:0 2px 6px #4a154b;animation:gptvin .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gptvin{from{transform:translateX(-110%) skewX(-18deg)}}
+#gptv #tv-star{position:absolute;left:50%;top:52%;translate:-50% -50%;pointer-events:auto;width:112px;height:112px;border-radius:50%;border:4px solid #fff;font-size:44px;background:radial-gradient(circle,#fff7b0,#ff8ec6 70%,#a259e6);box-shadow:0 0 34px #ffd54a;animation:gptvbeat .8s ease-in-out infinite alternate}
+#gptv #tv-star:disabled{cursor:default}
+@keyframes gptvbeat{to{scale:1.14}}
+#gptv .bit{position:absolute;left:50%;top:50%;font-size:24px;animation:gptvboom 1.5s ease-out forwards}
+@keyframes gptvboom{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+#gptv .fade{animation:gptvsink 2.8s ease-in forwards}
+@keyframes gptvsink{to{transform:translateY(130px) scale(.1);opacity:0}}
+#gptv .flash{position:absolute;inset:0;background:#fff;animation:gptvfl .7s ease-out forwards}
+@keyframes gptvfl{to{opacity:0}}
+#gptv .stage.boom{animation:gptvshake .5s}
+@keyframes gptvshake{20%,60%{translate:-8px 4px}40%,80%{translate:8px -4px}}
+#gptv .stage.dim{filter:saturate(.35) brightness(.8);transition:filter 1.5s}
+@media(prefers-reduced-motion:reduce){#gptv :is(.spk,.banner,#tv-star,.stage.boom,.flash,.bit){animation:none}#gptv :is(.flash,.bit){display:none}}
+#gptv .note{font-size:11.5px;color:#7c6693;margin-top:6px}
+</style>
+<div id="gptv" hidden role="dialog" aria-modal="true" aria-label="걸즈파라 TV 라이브">
+ <div class="sheet">
+  <div class="row"><h2 class="font-title">📺 걸즈파라 TV 라이브</h2><span id="tv-state" class="badge-pill"></span><button type="button" id="tv-x">✕ 닫기</button></div>
+  <div class="grid">
+   <div>
+    <div class="stage" id="tv-stage"><span class="beam" style="left:8%"></span><span class="beam" style="right:8%;animation-delay:-2.5s"></span>
+<span class="bug" id="tv-onair"></span><div id="tv-fx"></div><span class="bug logo">GPTV ✦</span><div class="crowd" id="tv-crowd"></div><div class="ticker"><span id="tv-tick"></span></div><div class="face" id="tv-face">🎤</div><div class="song" id="tv-song"></div><div class="lyric" id="tv-lyric"></div></div>
+    <div class="row" id="tv-player" hidden style="margin-top:8px;flex-wrap:nowrap"><button type="button" id="tv-pp"></button><input type="range" id="tv-seek" min="0" value="0" aria-label="재생 위치" style="padding:0"><button type="button" class="soft" id="tv-back">생방송으로</button></div>
+    <div class="box row" id="tv-perf" hidden style="margin-top:8px"><select id="tv-gp" aria-label="그랑프리" style="flex:1;min-width:140px;padding:7px;border-radius:12px;border:2px solid #e9d5ff;font-family:inherit"></select><select id="tv-step" aria-label="메이킹 드라마 차수" style="padding:7px;border-radius:12px;border:2px solid #e9d5ff;font-family:inherit"><option value="1">1차</option><option value="2">2차</option><option value="3">3차</option></select><button type="button" id="tv-drama">🌟 메이킹 드라마</button></div>
+    <p class="note" id="tv-note"></p>
+    <button type="button" class="soft" id="tv-archive">🎞️ 지난 방송 다시보기</button>
+    <div class="box row" id="tv-list" hidden style="margin-top:8px"></div>
+    <div class="box" id="tv-host" hidden style="margin-top:8px">
+     <div class="row"><input id="tv-idol" placeholder="출연 아이돌 이름" maxlength="20"><input id="tv-title" placeholder="곡 제목" maxlength="40"></div>
+     <div class="row" style="margin-top:6px" id="tv-gallery"></div>
+     <label style="display:block;margin-top:6px;font-size:12px;font-weight:800">무대 이미지 첨부 (여러 장 가능)<input type="file" id="tv-files" accept="image/*" multiple></label>
+     <textarea id="tv-lines" rows="4" style="margin-top:6px" aria-label="가사 (한 줄에 하나씩)">어둠을 가르며 날아오른 작은 별빛 하나
+정해진 궤도 너머로 지금 손을 뻗어볼래
+너와 내가 마주 본 이 무대 위에서
+가장 눈부신 파스텔빛 기적을 그려낼게!
+✨ 메이킹 드라마 발동! ✨</textarea>
+     <div class="row" style="margin-top:6px"><button type="button" id="tv-start">방송 시작</button><button type="button" id="tv-next">다음 가사 ▶</button><button type="button" class="soft" id="tv-sp">✨ 스페셜 연출</button><button type="button" class="soft" id="tv-end">방송 종료</button></div>
+     <div class="row" style="margin-top:8px"><input id="tv-avg" type="number" min="0" step="0.01" placeholder="평균 (비우면 시트 스탯)"></div>
+    </div>
+   </div>
+   <div class="box">
+    <label class="row" style="font-size:12px;font-weight:800"><input type="checkbox" id="tv-dm" checked style="width:auto;flex:none">화면에 응원 띄우기</label>
+    <div class="log" id="tv-log" aria-live="polite"></div>
+    <div class="row" id="tv-cheer"><button type="button" class="soft">💖</button><button type="button" class="soft">✨</button><button type="button" class="soft">🌠</button><button type="button" class="soft">🪄</button></div>
+    <form id="tv-form" class="row" style="margin-top:6px;flex-wrap:nowrap"><input id="tv-msg" placeholder="응원 메시지" maxlength="80" autocomplete="off"><button>보내기</button></form>
+   </div>
+  </div>
+ </div>
+</div>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, addDoc, onSnapshot, query, orderBy, limit, where, getDocs, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $ = id => document.getElementById('tv-' + id), root = document.getElementById('gptv');
+const idle = { on:false, idol:'', song:'', img:'', lyric:'', special:false, startedAt:0, ev:[], imgId:'', drama:null, events:[] };
+const imgs = new Map();
+let gallery = [], dramaKey = '', clearTimer;
+let st = { ...idle }, chats = [], local = false, unsub = [], seen = null, line = 0, lastSend = 0;
+let play = null, msg = '', skipSave = false, localReplays = [];
+const mmss = ms => { const x = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+const say = t => { msg = t; paint(); };
+['#ff5fa2','#7dd3fc','#fde047','#a78bfa','#ff5fa2','#86efac','#f9a8d4','#7dd3fc','#c4b5fd','#fde047'].forEach((c, i) => { const e = document.createElement('i'); e.style.color = c; e.style.animationDelay = -i * .23 + 's'; $('crowd').append(e); });
+const who = () => window.gpTvWho?.() || { admin:false, name:'' };
+const user = () => { try { return getAuth(getApp()).currentUser; } catch (_) { return null; } };
+const db = () => getFirestore(getApp());
+
+function paint() {
+  const v = play ? play.view : st;
+  $('state').textContent = play ? '🎞️ 다시보기' : v.on ? '🔴 LIVE' : '방송 준비 중';
+  $('onair').textContent = play ? `▶ REPLAY ${mmss(play.pos)}` : `● LIVE ${mmss(Date.now() - v.startedAt)}`;
+  $('onair').classList.toggle('re', !!play);
+  $('song').textContent = v.on ? `${v.idol || '아이돌'} ♪ ${v.song || '라이브 무대'}` : '';
+  $('lyric').textContent = v.on ? (v.lyric || '♪ 전주가 흘러나와요…') : '지금은 방송 준비 중이에요. 잠시 후 만나요!';
+  const tick = v.on ? `걸즈파라 TV ✦ ${v.idol || '아이돌'}의 「${v.song || '라이브 무대'}」 ${play ? '다시보기' : '생방송'} ✦ 채팅과 응원봉으로 함께해 주세요!` : '걸즈파라 TV ✦ 지난 방송은 아래 다시보기에서 만나요';
+  if ($('tick').textContent !== tick) $('tick').textContent = tick;
+  const src = v.on ? imgs.get(v.imgId) || (/^https:\/\/[^"\\\s]+$/.test(v.img) ? v.img : '') : '';
+  $('face').style.backgroundImage = src ? `url("${src}")` : '';
+  $('face').textContent = src ? '' : '🎤';
+  $('face').classList.toggle('pic', !!src);
+  drawDrama(v.on ? v.drama : null);
+  $('perf').hidden = !!play || !st.on || !(who().admin || (who().name && who().name.trim() === st.idol));
+  if (!$('perf').hidden) fillGp();
+  $('stage').classList.toggle('sp', v.on && !!v.special);
+  $('stage').classList.toggle('off', !v.on);
+  $('host').hidden = !!play || !who().admin;
+  $('player').hidden = !play;
+  $('form').hidden = $('cheer').hidden = !!play;
+  $('note').textContent = local ? '⚠️ 서버에 연결되지 않아 미리보기 상태예요. 지금 입력한 내용은 내 화면에만 보여요.' : msg;
+}
+function el(cls, text, style) {
+  const e = document.createElement('span'); e.className = cls; e.textContent = text || '';
+  Object.assign(e.style, style); $('fx').appendChild(e); return e;
+}
+function sparkles(n, cls) {
+  for (let i = 0; i < n; i++) el('spk ' + cls, '✦', { left: Math.random() * 94 + '%', top: Math.random() * 82 + '%', fontSize: 12 + Math.random() * 24 + 'px', animationDelay: cls ? '0s' : -Math.random() * 1.2 + 's' });
+}
+function drawDrama(d) {
+  const key = d ? d.id + d.phase : '';
+  if (key === dramaKey) return;
+  dramaKey = key; $('fx').replaceChildren(); $('stage').classList.remove('boom', 'dim');
+  if (!d) return;
+  if (d.phase === 'on' || d.phase === 'judging') {
+    sparkles(d.phase === 'on' ? 28 : 60, '');
+    el('banner', d.phase === 'on' ? '메이킹 드라마 스위치 온!' : '두근두근… 판정 중!');
+    return;
+  }
+  const ok = d.phase !== 'fail';
+  if (!play) $('step').value = Math.min(3, d.step + 1);
+  el('banner', (d.phase === 'great' ? '🌟 대성공!!' : ok ? '🎉 성공!' : '💧 실패…') + ' ' + d.formula);
+  if (!ok) { sparkles(30, 'fade'); $('stage').classList.add('dim'); return; }
+  el('flash'); $('stage').classList.add('boom');
+  for (let i = 0; i < (d.phase === 'great' ? 90 : 55); i++) {
+    const a = Math.random() * 6.28, r = 80 + Math.random() * 340;
+    el('bit', ['✦', '💖', '⭐', '🌸', '✨'][i % 5], { color: '#fff', animationDelay: (i % 3) * .18 + 's' }).style.cssText += `;--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px`;
+  }
+}
+function fillGp() {
+  const admin = who().admin && window.gpTvEvents;
+  const list = admin ? window.gpTvEvents() : (st.events || []), sel = $('gp'), sig = JSON.stringify(list);
+  if (sel.dataset.sig !== sig) {
+    const cur = sel.value;
+    sel.replaceChildren(...list.map(n => new Option(n, n)));
+    sel.dataset.sig = sig; if (list.includes(cur)) sel.value = cur;
+  }
+  if (admin && st.on && JSON.stringify(st.events) !== sig) setStage({ events:list });
+}
+const busy = () => !!st.drama && Date.now() - Number(st.drama.id) < 15000;
+function startDrama(step, gp) {
+  if (!who().admin || !st.on || busy()) return;
+  clearTimeout(clearTimer); msg = '';
+  const id = String(Date.now());
+  setStage({ special:true, drama:{ id, step, gp, phase:'on', formula:'' } });
+  setTimeout(() => { if (st.drama?.id === id) judge(); }, 3000);
+}
+function onRequest(s) {
+  s.docChanges().filter(c => c.type === 'added').forEach(c => {
+    const r = c.doc.data();
+    deleteDoc(c.doc.ref).catch(e => console.warn(e));
+    if (Math.abs(Date.now() - r.t) > 120000 || r.name !== st.idol || !window.gpTvIsMember(r.uid, r.name)) return;
+    if ((st.events || []).includes(r.gp) && [1, 2, 3].includes(r.step)) startDrama(r.step, r.gp);
+  });
+}
+async function judge() {
+  const d = st.drama;
+  if (!who().admin || d?.phase !== 'on') return;
+  await setStage({ drama: { ...d, phase:'judging' } });
+  let avg = parseFloat($('avg').value);
+  try {
+    if (!Number.isFinite(avg)) avg = (await window.gpTvStats(st.idol)).avg;
+    if (!Number.isFinite(avg)) throw new Error('평균 없음');
+  } catch (e) {
+    setStage({ drama:null, special:false });
+    return say('시트에서 스탯을 못 불러왔어요. 아이돌 이름을 확인하거나 평균을 직접 적어 주세요.');
+  }
+  await new Promise(r => setTimeout(r, 2000));
+  if (st.drama?.id !== d.id) return;
+  const sides = d.step === 1 ? 10 : d.step === 2 ? 50 : 100, roll = Math.floor(Math.random() * sides) + 1;
+  const total = Math.round((avg + roll) * 100) / 100;
+  const ok = d.step === 1 ? total >= 11 : roll <= avg;
+  const great = ok && (d.step === 1 ? Number.isInteger(total) && total % 5 === 0 : roll % 5 === 0);
+  const formula = d.step === 1 ? `(${Math.round(avg * 100) / 100} + ${roll} = ${total})` : `(1d${sides}: ${roll} / ${Math.round(avg * 100) / 100})`;
+  const outcome = great ? 'great' : ok ? 'success' : 'fail', gp = d.gp;
+  setStage({ drama: { ...d, phase: outcome, formula } });
+  if (gp && !local) window.gpTvRecord(gp, st.idol, d.step, outcome)
+    .catch(e => { console.warn(e); say(`판정 기록을 남기지 못했어요: ${e.message}`); });
+  clearTimer = setTimeout(() => { if (st.drama?.id === d.id) setStage({ drama:null, special:false }); }, 6000);
+}
+function paintGallery() {
+  $('gallery').replaceChildren(...gallery.map(id => {
+    const wrap = document.createElement('span'), b = document.createElement('button'), x = document.createElement('button');
+    b.type = x.type = 'button'; b.className = 'thumb' + (st.imgId === id ? ' on' : ''); b.setAttribute('aria-label', '이 이미지로 바꾸기');
+    b.style.backgroundImage = `url("${imgs.get(id)}")`; b.onclick = () => setStage({ imgId:id });
+    x.textContent = '✕'; x.className = 'soft'; x.style.padding = '1px 6px'; x.setAttribute('aria-label', '이미지 삭제');
+    x.onclick = async () => {
+      if (!window.confirm('이 이미지를 삭제할까요? 다시보기에서도 안 보이게 돼요.')) return;
+      try { if (!local) await deleteDoc(doc(db(), 'tv_images', id)); gallery = gallery.filter(g => g !== id); imgs.delete(id); if (st.imgId === id) setStage({ imgId:'' }); else paintGallery(); }
+      catch (e) { say('이미지를 삭제하지 못했어요.'); }
+    };
+    wrap.append(b, x); return wrap;
+  }));
+}
+async function shrink(file) {
+  const bmp = await createImageBitmap(file), c = document.createElement('canvas');
+  for (let max = 700; max > 100; max *= .75) {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/webp', .85);
+    if (data.length < 600000) return data;
+  }
+  throw new Error('too big');
+}
+function fly(text) {
+  if (!$('dm').checked) return;
+  const e = document.createElement('span');
+  e.className = 'fly'; e.textContent = text; e.style.top = 6 + Math.random() * 50 + '%';
+  e.onanimationend = () => e.remove(); $('stage').appendChild(e);
+}
+function paintChat() {
+  const list = play ? play.chats.filter(c => c.at <= play.pos) : chats.filter(c => st.on && c.t >= st.startedAt - 60000);
+  $('log').replaceChildren(...list.filter(c => !c.cheer).map(c => {
+    const p = document.createElement('p'), b = document.createElement('b');
+    b.textContent = c.name; p.append(b, c.text); return p;
+  }));
+  $('log').scrollTop = $('log').scrollHeight;
+  if (seen) list.filter(c => !seen.has(c.id)).forEach(c => fly(c.text));
+  seen = new Set(list.map(c => c.id));
+}
+function goLocal(err) { console.warn('TV 라이브 연결 실패:', err); local = true; paint(); }
+function connect() {
+  unsub.forEach(f => f()); unsub = []; local = false; seen = null; chats = []; st = { ...idle };
+  try {
+    unsub.push(onSnapshot(doc(db(), 'tv_live', 'stage'), s => { st = { ...idle, ...s.data() }; paint(); paintChat(); paintGallery(); }, goLocal));
+    if (who().admin) unsub.push(onSnapshot(collection(db(), 'tv_live_requests'), onRequest, e => say('메이킹 드라마 요청을 받지 못해요. Firebase 규칙을 확인해 주세요.')));
+    unsub.push(onSnapshot(query(collection(db(), 'tv_images'), orderBy('t', 'desc'), limit(30)), s => {
+      s.docs.forEach(d => imgs.set(d.id, d.data().data)); gallery = s.docs.map(d => d.id); paintGallery(); paint();
+    }, e => say('이미지를 불러오지 못했어요. Firebase 규칙을 확인해 주세요.')));
+    unsub.push(onSnapshot(query(collection(db(), 'tv_live_chat'), orderBy('t', 'desc'), limit(60)), s => {
+      chats = s.docs.map(d => ({ id:d.id, ...d.data() })).reverse(); paintChat();
+    }, goLocal));
+  } catch (e) { goLocal(e); }
+  paint(); paintChat();
+}
+async function setStage(patch) {
+  if (!who().admin) return;
+  const next = { ...st, ...patch };
+  if (next.on && ['lyric', 'special', 'imgId', 'drama'].some(k => k in patch)) next.ev = [...(next.ev || []), { at: Date.now() - next.startedAt, lyric: next.lyric, special: next.special, imgId: next.imgId, drama: next.drama }].slice(-600);
+  st = next; paint(); paintChat(); paintGallery();
+  if (local) return;
+  try { await setDoc(doc(db(), 'tv_live', 'stage'), next); } catch (e) { goLocal(e); }
+}
+async function endShow() {
+  if (!who().admin || !st.on) return;
+  const from = st.startedAt - 60000;
+  const rec = { idol: st.idol, song: st.song, img: st.img, imgId: st.imgId, startedAt: st.startedAt, length: Date.now() - st.startedAt, ev: st.ev || [] };
+  const pack = list => list.map(c => ({ at: Math.max(0, c.t - st.startedAt), name: c.name, text: c.text, cheer: !!c.cheer }));
+  try {
+    if (local) localReplays.unshift({ ...rec, chats: pack(chats.filter(c => c.t >= from)) });
+    else if (!skipSave) {
+      const q = await getDocs(query(collection(db(), 'tv_live_chat'), where('t', '>=', from), orderBy('t'), limit(500)));
+      await addDoc(collection(db(), 'tv_replays'), { ...rec, chats: pack(q.docs.map(d => d.data())) });
+    }
+  } catch (e) {
+    console.warn('다시보기 저장 실패:', e); skipSave = true;
+    return say('다시보기를 저장하지 못했어요. 규칙을 확인해 주세요. "방송 종료"를 한 번 더 누르면 저장 없이 끝나요.');
+  }
+  msg = skipSave ? '저장 없이 방송을 끝냈어요.' : '방송을 끝내고 다시보기에 저장했어요.';
+  skipSave = false;
+  setStage({ on:false, special:false, lyric:'', drama:null });
+}
+function seek(pos) {
+  play.pos = Math.min(pos, play.length);
+  const last = play.ev.filter(e => e.at <= play.pos).pop();
+  play.view = { on:true, idol:play.idol, song:play.song, img:play.img, lyric:last?.lyric || '', special:!!last?.special, imgId:last?.imgId ?? play.imgId ?? '', drama:last?.drama || null };
+  $('seek').value = play.pos; paint(); paintChat();
+}
+function stopPlay() { play = null; seen = null; $('stage').querySelectorAll('.fly').forEach(e => e.remove()); paint(); paintChat(); }
+function startPlay(r) {
+  play = { ...r, pos:0, running:true }; seen = new Set(); msg = '';
+  $('seek').max = r.length; $('pp').textContent = '⏸'; $('list').hidden = true; seek(0);
+  if (!local) [...new Set(r.ev.map(e => e.imgId).concat(r.imgId))].filter(id => id && !imgs.has(id)).forEach(async id => {
+    try { const d = await getDoc(doc(db(), 'tv_images', id)); if (d.exists()) { imgs.set(id, d.data().data); paint(); } } catch (e) { console.warn(e); }
+  });
+}
+setInterval(() => {
+  if (root.hidden) return;
+  if (play && play.running) {
+    seek(play.pos + 500);
+    if (play.pos >= play.length) { play.running = false; $('pp').textContent = '↺'; }
+  } else if (!play && st.on) paint();
+}, 500);
+$('pp').onclick = () => {
+  if (play.pos >= play.length) { seen = new Set(); seek(0); }
+  play.running = !play.running; $('pp').textContent = play.running ? '⏸' : '▶';
+};
+$('seek').oninput = () => { seen = null; seek(Number($('seek').value)); };
+$('back').onclick = stopPlay;
+$('archive').onclick = async () => {
+  const box = $('list');
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false; box.textContent = '불러오는 중이에요…';
+  try {
+    const items = local ? localReplays : (await getDocs(query(collection(db(), 'tv_replays'), orderBy('startedAt', 'desc'), limit(20)))).docs.map(d => d.data());
+    box.replaceChildren(...items.map(r => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'soft';
+      b.textContent = `▶ ${new Date(r.startedAt).toLocaleDateString('ko-KR')} ${r.idol || '아이돌'} 「${r.song || '라이브 무대'}」 ${mmss(r.length)}`;
+      b.onclick = () => startPlay(r); return b;
+    }));
+    if (!items.length) box.textContent = '아직 저장된 방송이 없어요.';
+  } catch (e) { console.warn(e); box.textContent = '지난 방송을 불러오지 못했어요. Firebase 규칙을 확인해 주세요.'; }
+};
+async function send(text, cheer) {
+  if (play) return false;
+  if (!st.on) { say('방송이 시작되면 응원할 수 있어요.'); return false; }
+  if (!local && !user()) { say('로그인하면 응원을 보낼 수 있어요.'); return false; }
+  if (Date.now() - lastSend < 800) return false;
+  lastSend = Date.now();
+  const rec = { name: String(who().name || '관객').slice(0, 20), text, cheer, t: Date.now(), uid: user()?.uid || '' };
+  if (local) { chats.push({ id: String(rec.t), ...rec }); paintChat(); return true; }
+  try { await addDoc(collection(db(), 'tv_live_chat'), rec); return true; }
+  catch (e) { say('응원을 보내지 못했어요. 로그인 상태를 확인해 주세요.'); return false; }
+}
+const info = () => ({ idol:$('idol').value.trim(), song:$('title').value.trim(), img:'' });
+$('start').onclick = () => { line = 0; msg = ''; skipSave = false; setStage({ ...info(), ev:[], drama:null, events:window.gpTvEvents?.() || [], on:true, lyric:'', special:false, startedAt:Date.now() }); };
+$('next').onclick = () => {
+  const l = $('lines').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (st.on && l.length) setStage({ lyric: l[line++ % l.length] });
+};
+$('sp').onclick = () => { if (st.on) setStage({ special: !st.special }); };
+$('end').onclick = endShow;
+$('drama').onclick = async () => {
+  const step = Number($('step').value), gp = $('gp').value;
+  if (!st.on || busy()) return;
+  if (!gp) return say('그랑프리를 골라 주세요.');
+  if (who().admin) return startDrama(step, gp);
+  if (local || !user() || Date.now() - lastSend < 3000) return;
+  lastSend = Date.now();
+  try {
+    await addDoc(collection(db(), 'tv_live_requests'), { uid:user().uid, name:st.idol, step, gp, t:Date.now() });
+    say('');
+    setTimeout(() => { if (st.on && !st.drama && dramaKey === '') say('반응이 없으면 진행자에게 방송 화면을 확인해 달라고 해 주세요.'); }, 8000);
+  } catch (e) { console.warn(e); say('메이킹 드라마를 시작하지 못했어요. 로그인 상태를 확인해 주세요.'); }
+};
+$('files').onchange = async () => {
+  if (!who().admin) return;
+  say('이미지를 올리는 중이에요…');
+  try {
+    for (const file of [...$('files').files]) {
+      const rec = { data: await shrink(file), t: Date.now() };
+      const id = local ? 'l' + Math.random().toString(36).slice(2) : (await addDoc(collection(db(), 'tv_images'), rec)).id;
+      imgs.set(id, rec.data);
+      if (local) gallery.unshift(id);
+      if (!st.imgId) await setStage({ imgId:id });
+    }
+    paintGallery(); say('이미지를 올렸어요. 누르면 무대 이미지가 바뀌어요.');
+  } catch (e) { console.warn(e); say('이미지를 올리지 못했어요. 파일 형식과 Firebase 규칙을 확인해 주세요.'); }
+  $('files').value = '';
+};
+$('cheer').onclick = e => { const b = e.target.closest('button'); if (b) send(b.textContent, true); };
+$('form').onsubmit = async e => { e.preventDefault(); const v = $('msg').value.trim(); if (v && await send(v, false)) $('msg').value = ''; };
+const close = () => { stopPlay(); $('list').hidden = true; root.hidden = true; unsub.forEach(f => f()); unsub = []; };
+$('x').onclick = close;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !root.hidden) close(); });
+window.openTvLive = () => { play = null; msg = ''; root.hidden = false; connect(); };
 </script>
 </body>
 </html>
