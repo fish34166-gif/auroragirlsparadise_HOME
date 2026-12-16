@@ -3236,6 +3236,91 @@ html[data-bg="dawn"] body::after {
   .cafe-row-ico svg { max-width: 100%; max-height: 100%; }
 }
 </style>
+<style id="mobile-ux-2">
+/* ===== 모바일 UX 2차: 로그인 화면 압축 + 지도를 한 화면에 ===== */
+@media (max-width: 720px) {
+
+  /* ---------- A. 로그인(입장) 화면 ---------- */
+  #entrance-view { min-height: 0; align-items: flex-start; padding: 10px 8px 16px; overflow-x: clip; }
+  #entrance-view .gate-container { padding: 14px 12px !important; border-radius: 20px; }
+  #entrance-view .gate-header { margin-bottom: 6px; }
+  #entrance-view .gate-header > .badge-pill { display: none; }
+  .gp-signboard { margin: 20px auto 6px; padding: 9px 12px; border-radius: 16px; box-shadow: 0 3px 0 #f6c3de; }
+  .gp-signboard::before, .gp-signboard::after { top: -20px; height: 17px; }
+  .gp-sb-bow { width: 38px; height: 34px; top: -15px; }
+  .gp-sb-bow.l { left: -13px; } .gp-sb-bow.r { right: -13px; }
+  .gp-signboard .gate-title { font-size: 20px; line-height: 1.25; }
+  #entrance-view .gate-header > p { font-size: 11.5px !important; line-height: 1.45; margin-top: 4px !important; }
+
+  /* 모노클언니: 세로로 쌓지 않고 사진(왼쪽) + 말풍선(오른쪽) */
+  #entrance-view .monocle-box { flex-direction: row; align-items: center; gap: 8px; margin-bottom: 8px; }
+  #entrance-view .monocle-figure { margin-left: 0; gap: 3px; max-width: 86px; }
+  #entrance-view .monocle-portrait { height: 84px; }
+  #entrance-view .monocle-name { font-size: 9.5px; padding: 2px 7px; white-space: normal; text-align: center; line-height: 1.25; }
+  #entrance-view .monocle-bubble { font-size: 12px; line-height: 1.5; padding: 8px 11px; border-radius: 14px; }
+  #entrance-view .monocle-bubble::after {
+    left: -9px; right: auto; top: calc(50% - 7px); bottom: auto;
+    border-top: 0; border-left: 2.5px solid #f3c4dd; border-bottom: 2.5px solid #f3c4dd;
+    transform: rotate(45deg);
+  }
+
+  /* 로그인 박스 */
+  #entrance-view .auth-box { padding: 10px 11px; margin-bottom: 10px; border-radius: 16px; }
+  #auth-panel > div:first-child { margin-bottom: 6px !important; gap: 2px 8px !important; }
+  #auth-panel > div:first-child strong { font-size: 12.5px !important; }
+  #auth-panel .form-row { margin-bottom: 6px !important; gap: 6px; }
+  #auth-panel .field label { font-size: 11px; margin-bottom: 2px; }
+  #auth-panel .field input { padding: 8px 11px; }
+  #auth-panel > div:nth-child(3) { flex-wrap: nowrap !important; gap: 6px !important; }
+  #auth-panel > div:nth-child(3) .btn { flex: 1 1 0; padding: 9px 6px; font-size: 13px; }
+  #auth-panel .status-note { margin-top: 4px; min-height: 0; font-size: 11.5px; }
+
+  /* 프로필 입력: 짝지어서 2열로 */
+  #entrance-view .gate-grid { gap: 12px; }
+  #entrance-view .gate-grid .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; margin-bottom: 8px; }
+  #entrance-view .gate-grid .field label { font-size: 11px; margin-bottom: 2px; }
+  #entrance-view .gate-grid .field label span { display: block; font-size: 9.5px; line-height: 1.3; }
+  #entrance-view .gate-grid .field input[type="text"],
+  #entrance-view .gate-grid .field input[type="number"],
+  #entrance-view .gate-grid .field select { padding: 8px 10px; }
+  #entrance-view .gate-grid .form-row:has(#btn-pt-event) { grid-template-columns: minmax(0, 1fr); }
+  #entrance-view .gate-grid .form-row:has(#btn-pt-event) .field:last-child { padding-bottom: 0 !important; }
+  #btn-pt-event ~ .btn, #btn-pt-event { flex: 1 1 calc(50% - 3px); }
+  #entrance-view .gate-grid .form-row:has(#in-avatar) { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  #entrance-view .gate-grid .form-row:has(#in-avatar) .field { padding-top: 0 !important; }
+  #entrance-view .gate-grid .field[style*="margin-bottom:16px"] { margin-bottom: 10px !important; }
+  #entrance-view .gate-grid > div:first-child > div[style*="flex-wrap:wrap; gap:8px"] .btn { padding: 12px 10px !important; font-size: 14px !important; }
+  #entrance-view .gate-grid > div:first-child > div[style*="flex-wrap:wrap; gap:8px"] .btn .font-title { font-size: 14px; line-height: 1.35; }
+
+  /* 프리티켓 미리보기: 가로로 납작하게 (사진 왼쪽 · 정보 오른쪽) */
+  #entrance-view .pri-ticket {
+    max-width: none; width: 100%; padding: 12px 14px;
+    display: grid; grid-template-columns: 68px minmax(0, 1fr); column-gap: 12px; align-items: center; text-align: left;
+  }
+  #entrance-view .pri-ticket > .ticket-top { grid-column: 1 / -1; margin-bottom: 8px; padding-bottom: 6px; }
+  #entrance-view .pri-ticket > .avatar-frame { grid-column: 1; grid-row: 2 / span 3; width: 68px; height: 68px; margin: 0; font-size: 30px; }
+  #entrance-view .pri-ticket > h3, #entrance-view .pri-ticket > p { grid-column: 2; }
+  #entrance-view .pri-ticket > h3 { font-size: 17px !important; line-height: 1.25; margin: 0; }
+  #entrance-view .pri-ticket > div:not(.ticket-top):not(.avatar-frame):not(.scan-laser) { grid-column: 1 / -1; }
+  #entrance-view .pri-ticket > div[style*="font-style:italic"] { margin: 8px 0 6px !important; padding: 6px 9px !important; font-size: 11.5px !important; }
+  #entrance-view .pri-ticket > div[style*="border-top"] { padding-top: 6px !important; }
+
+  /* ---------- B. 지도: 옆으로 밀지 않고 한 화면에 ---------- */
+  .udong-map-scroll { overflow: hidden; border-width: 2px; border-radius: 16px; }
+  .udong-map-svg { min-width: 0 !important; width: 100%; }
+  /* 작아진 지도에서 읽을 수 없는 가게 이름표는 숨기고(이름은 위 칩/아래 정보창에 나와요), 고른 가게만 크게 */
+  .udong-label { display: none; }
+  .udong-spot.selected .udong-label { display: inline; transform-box: fill-box; transform-origin: 50% 0; transform: scale(1.9); }
+  #udong-map-holder .udong-spot-body > text,
+  #fashion-map-holder .udong-spot-body > text { font-size: 25px; }
+
+  /* 타운 지도 탭: 줄바꿈 대신 한 줄 스와이프 */
+  .town-map-wrap { max-width: min(100%, 440px); }
+  .place-tabs { flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin: 10px -4px; padding: 2px 4px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .place-tabs::-webkit-scrollbar { display: none; }
+  .place-pill { flex: 0 0 auto; white-space: nowrap; padding: 7px 12px; font-size: 12.5px; }
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3320,6 +3405,10 @@ html[data-bg="dawn"] body::after {
           <div class="field">
             <label for="auth-password">비밀번호 (6자 이상)</label>
             <input id="auth-password" type="password" placeholder="비밀번호 입력" autocomplete="current-password" />
+          </div>
+          <div class="field hidden" id="auth-confirm-field">
+            <label for="auth-password2">비밀번호 확인 <span style="font-weight:600; color:#9a8aa8;">(가입할 때만)</span></label>
+            <input id="auth-password2" type="password" placeholder="비밀번호를 한 번 더 입력" autocomplete="new-password" />
           </div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -6279,11 +6368,28 @@ html[data-bg="dawn"] body::after {
     window.handleSignup = async () => {
       const email = document.getElementById('auth-email').value.trim();
       const pw = document.getElementById('auth-password').value;
+      const confirmField = document.getElementById('auth-confirm-field');
+      const confirmEl = document.getElementById('auth-password2');
       const msgEl = document.getElementById('auth-status-msg');
       msgEl.textContent = '';
       if (!auth) { msgEl.textContent = 'Firebase 인증 초기화가 필요합니다.'; return; }
+      // 비밀번호 확인란: 처음 누르면 열어 주고, 한 번 더 입력한 뒤 다시 눌러야 가입돼요
+      if (confirmField.classList.contains('hidden')) {
+        confirmField.classList.remove('hidden');
+        confirmEl.focus();
+        msgEl.textContent = '비밀번호를 한 번 더 입력하고, 새 계정 가입을 다시 눌러 주세요.';
+        return;
+      }
+      if (pw.length < 6) { msgEl.textContent = '비밀번호는 6자 이상으로 입력해 주세요.'; return; }
+      if (pw !== confirmEl.value) {
+        msgEl.textContent = '비밀번호가 서로 달라요. 두 칸을 똑같이 입력해 주세요.';
+        confirmEl.focus();
+        return;
+      }
       try {
         await createUserWithEmailAndPassword(auth, email, pw);
+        confirmEl.value = '';
+        confirmField.classList.add('hidden');
         msgEl.textContent = '계정이 생성되었습니다! 내 아이돌 1명을 등록하고 입장해 보세요.';
         playClick();
       } catch (err) {
