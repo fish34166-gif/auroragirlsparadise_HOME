@@ -3436,6 +3436,23 @@ html.gp-summer .site-header .brand-logo p{color:#4a7ca3!important;-webkit-text-f
 html.gp-summer .site-header .gnb-btn{background:rgba(255,255,255,.92)!important;border-color:#d6ecfa!important;color:#3d73a0!important}
 html.gp-summer .site-header .gnb-btn:hover{background:#fff!important;border-color:#fff!important}
 html.gp-summer .site-header .gnb-btn.active{background:linear-gradient(180deg,#8ecbf0,#6db6e6)!important;border-color:#6db6e6!important;color:#fff!important;box-shadow:0 3px 0 #5aa0d0,0 0 0 2px rgba(255,255,255,.7)}
+/* 여름 테마 상단 바: 밤(깊은 바다) · 새벽(해 뜨는 바다) */
+html.gp-summer[data-bg=night] .site-header{background:linear-gradient(180deg,#0c2147 0%,#123a66 60%,#175078 100%)!important;box-shadow:0 3px 14px rgba(5,15,45,.55)}
+html.gp-summer[data-bg=night] .site-header::after{background:linear-gradient(90deg,#1d5f8a,#5fc6d8,#1d5f8a)!important}
+html.gp-summer[data-bg=night] .site-header .news-ticker{background:linear-gradient(90deg,#143a63,#1b4d76,#143a63)!important;color:#d5f3ff!important}
+html.gp-summer[data-bg=night] .site-header .brand-logo h1{color:#e6f8ff!important;-webkit-text-fill-color:#e6f8ff;text-shadow:0 2px 0 rgba(20,20,60,.45)}
+html.gp-summer[data-bg=night] .site-header .brand-logo p{color:#a9d8ee!important;-webkit-text-fill-color:#a9d8ee}
+html.gp-summer[data-bg=night] .site-header .gnb-btn{background:rgba(255,255,255,.1)!important;border-color:rgba(150,215,240,.35)!important;color:#e3f5ff!important}
+html.gp-summer[data-bg=night] .site-header .gnb-btn:hover{background:rgba(255,255,255,.28)!important;color:#fff!important}
+html.gp-summer[data-bg=night] .site-header .gnb-btn.active{background:#a8e6f0!important;border-color:#fff!important;color:#17325c!important;box-shadow:0 3px 0 rgba(20,30,80,.45)}
+html.gp-summer[data-bg=dawn] .site-header{background:linear-gradient(180deg,#4f68a8 0%,#9a74ac 55%,#e08e98 100%)!important;box-shadow:0 3px 14px rgba(120,70,120,.4)}
+html.gp-summer[data-bg=dawn] .site-header::after{background:linear-gradient(90deg,#ffb38a,#ffe0b0,#ffb38a)!important}
+html.gp-summer[data-bg=dawn] .site-header .news-ticker{background:linear-gradient(90deg,#8a6aa8,#c5789a,#8a6aa8)!important;color:#fff5e6!important}
+html.gp-summer[data-bg=dawn] .site-header .brand-logo h1{color:#fff6ec!important;-webkit-text-fill-color:#fff6ec;text-shadow:0 2px 0 rgba(20,20,60,.45)}
+html.gp-summer[data-bg=dawn] .site-header .brand-logo p{color:#ffe8ef!important;-webkit-text-fill-color:#ffe8ef}
+html.gp-summer[data-bg=dawn] .site-header .gnb-btn{background:rgba(255,255,255,.18)!important;border-color:rgba(255,230,215,.55)!important;color:#fff!important}
+html.gp-summer[data-bg=dawn] .site-header .gnb-btn:hover{background:rgba(255,255,255,.28)!important;color:#fff!important}
+html.gp-summer[data-bg=dawn] .site-header .gnb-btn.active{background:#ffe3b8!important;border-color:#fff!important;color:#17325c!important;box-shadow:0 3px 0 rgba(20,30,80,.45)}
 #gp-beach svg.bc-item{position:absolute}
 #gp-beach .bc-item{left:auto;bottom:5%;height:auto;overflow:visible}
 #gp-beach .bc-umb{left:3%;bottom:12%;width:clamp(70px,10vw,130px)}
@@ -4382,14 +4399,14 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
                 <h3 style="color:#be123c;">🎟️ 걸즈파라 체육관 이용권 안내</h3>
                 <ul style="font-size:12.5px; padding-left:16px; display:flex; flex-direction:column; gap:4px;">
                   <li>구매 후 <strong>훈련 2회 동안 훈련효과가 2배로 증폭</strong>됩니다.</li>
-                  <li><strong>체육관 이용권은 계정당 최대 3회까지만 구매</strong>할 수 있습니다. (구매 내역은 관리자만 삭제할 수 있고, 삭제해도 횟수는 초기화되지 않아요)</li>
+                  <li><strong>체육관 이용권은 계정당 구매 횟수 제한</strong>이 있습니다. (친구에게 선물하는 것도 구매 횟수에 포함돼요)</li>
                   <li>구매 시 훈련로그에 <strong>#체육관_이용권</strong> 해시태그 추가가 필수이며, 댓글로 적는 상승치는 <strong>2배로 계산</strong>해 적어주셔야 합니다!</li>
                 </ul>
               </div>
               <div class="info-card" style="background:#f0f7ff; border-color:#bae6fd;">
                 <h3 style="color:#0369a1;">🥞 걸즈파라 크레페 &amp; 코디뽑기 참고</h3>
                 <ul style="font-size:12.5px; padding-left:16px; display:flex; flex-direction:column; gap:4px;">
-                  <li><strong>‘걸즈파라 크레페’</strong>는 <strong>1일 1회 구매 제한</strong>이 있습니다.</li>
+                  <li><strong>‘걸즈파라 크레페’</strong>는 <strong>1일 1회 구매 제한</strong>이 있습니다. (선물 포함)</li>
                   <li><strong>‘걸즈파라 코디뽑기’</strong> 참고 확률: <strong>N 27% · R 70% · SR 3%</strong></li>
                   <li>아래 상점 판매 물품 6종과 코디뽑기 가챠머신을 확인해 보세요!</li>
                 </ul>
@@ -4417,7 +4434,7 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
                   </p>
                 </div>
                 <div style="display:flex; flex-direction:column; gap:8px;">
-                  <span class="menu-chip" style="text-align:center;">⚠️ 1일 1회 구매 제한</span>
+                  <span class="menu-chip" style="text-align:center;">⚠️ 1일 1회 구매 제한 (선물 포함)</span>
                   <button class="btn btn-primary" style="width:100%;" onclick="window.buyShopItem('crepe')">🛒 구매하기 (100P)</button>
                   <button class="btn btn-soft" style="width:100%;" onclick="window.openItemGift('shop','crepe')">🎁 친구에게 선물</button>
                 </div>
@@ -4513,7 +4530,7 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
                   </p>
                 </div>
                 <div style="display:flex; flex-direction:column; gap:8px;">
-                  <span id="gym-pass-limit-chip" class="menu-chip" style="text-align:center;">계정당 최대 3회 구매 · 남은 횟수 3/3 · #체육관_이용권 필수</span>
+                  <span id="gym-pass-limit-chip" class="menu-chip" style="text-align:center;">#체육관_이용권 필수</span>
                   <button id="btn-buy-gym-pass" class="btn btn-primary" style="width:100%;" onclick="window.buyShopItem('gym_pass')">🛒 구매하기 (200P)</button>
                   <button class="btn btn-soft" style="width:100%;" onclick="window.openItemGift('shop','gym_pass')">🎁 친구에게 선물</button>
                 </div>
@@ -7961,7 +7978,7 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
       coordi_r: { name: 'R등급 코디세트', cost: 100, note: '액세서리/상·하의/슈즈 R등급 1세트' },
       coordi_gacha: { name: '걸즈파라 코디뽑기', cost: 100, note: 'N 27% · R 70% · SR 3% 랜덤 코디 1세트' },
       idol_goods: { name: '걸즈파라 아이돌 굿즈', cost: 50, note: '포토카드/슬로건/응원봉/티셔츠 중 1종' },
-      gym_pass: { name: '걸즈파라 체육관 이용권', cost: 200, note: '훈련 2회 효과 2배 (계정당 최대 3회 구매)' }
+      gym_pass: { name: '걸즈파라 체육관 이용권', cost: 200, note: '훈련 2회 효과 2배' }
     };
 
     let purchaseHistory = [];
@@ -7970,36 +7987,57 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
     let adminPurchasesUnsub = null;
 
 
-    // ---- 체육관 이용권: 계정당 최대 3회 구매 제한 ----
-    const GYM_PASS_LIMIT = 3;
-    let gymPassBuying = false;
-    function gymCountStorageKey() { return `gp_gym_pass_count_${currentUser?.uid || 'guest'}`; }
+    // ---- 구매 횟수 제한 (직접 구매 + 선물 합산) ----
+    // 체육관 이용권 누적을 다시 초기화하려면 gymPassCountS2의 숫자를 올리면 돼요.
+    const GYM_PASS_LIMIT = 9;
+    const GYM_FIELD = 'gymPassCountS2';
+    const limitBusy = {};
+    function limitLocalKey(field) { return `gp_${field}_${currentUser?.uid || 'guest'}`; }
     function gymPassUsedCount() {
-      // 구매 내역을 지워도 횟수가 초기화되지 않도록 별도 카운터(로컬 + 서버)와 내역 중 가장 큰 값을 사용
       let local = 0;
-      try { local = Math.max(0, parseInt(localStorage.getItem(gymCountStorageKey()), 10) || 0); } catch (_) {}
-      const remote = Math.max(0, parseInt(myRegisteredIdol?.gymPassCount, 10) || 0);
-      const fromHistory = purchaseHistory.filter(h => h.source === 'shop' && h.itemName === SHOP_ITEMS.gym_pass.name).length;
-      return Math.max(local, remote, fromHistory);
+      try { local = parseInt(localStorage.getItem(limitLocalKey(GYM_FIELD)), 10) || 0; } catch (_) {}
+      if (isFirebaseReady && db && currentUser && myRegisteredIdol) return parseInt(myRegisteredIdol[GYM_FIELD], 10) || 0;
+      return local;
     }
     function renderGymPassStatus() {
-      const used = Math.min(GYM_PASS_LIMIT, gymPassUsedCount());
-      const left = GYM_PASS_LIMIT - used;
-      const chip = document.getElementById('gym-pass-limit-chip');
-      if (chip) chip.textContent = `계정당 최대 ${GYM_PASS_LIMIT}회 구매 · 남은 횟수 ${left}/${GYM_PASS_LIMIT} · #체육관_이용권 필수`;
+      const full = gymPassUsedCount() >= GYM_PASS_LIMIT;
       const btn = document.getElementById('btn-buy-gym-pass');
       if (btn) {
-        btn.disabled = left <= 0 || isShopClosedNow();
-        btn.textContent = left <= 0 ? '✅ 구매 한도 도달 (3/3)' : '🛒 구매하기 (200P)';
+        btn.disabled = full || isShopClosedNow();
+        btn.textContent = full ? '✅ 구매 한도 도달' : '🛒 구매하기 (200P)';
       }
     }
-    async function recordGymPassPurchase(newCount) {
-      try { localStorage.setItem(gymCountStorageKey(), String(newCount)); } catch (_) {}
-      if (isFirebaseReady && db && currentUser) {
-        try {
-          await setDoc(doc(db, 'idols', currentUser.uid), { gymPassCount: newCount, updatedAt: Date.now() }, { merge: true });
-        } catch (err) { console.error('체육관 이용권 구매 횟수 저장 오류:', err); }
+    // 구매(선물) 1회를 먼저 예약해요. 한도 초과면 null, 성공하면 취소 함수를 돌려줘요.
+    async function reservePurchaseLimit(itemKey) {
+      const gym = itemKey === 'gym_pass';
+      const field = gym ? GYM_FIELD : 'crepeDate';
+      const today = new Date().toDateString();
+      const key = gym ? limitLocalKey(field) : 'gp-crepe-' + (currentUser ? currentUser.uid : 'guest');
+      const full = v => gym ? (parseInt(v, 10) || 0) >= GYM_PASS_LIMIT : v === today;
+      const next = v => gym ? (parseInt(v, 10) || 0) + 1 : today;
+      const back = v => gym ? Math.max(0, (parseInt(v, 10) || 0) - 1) : '';
+      if (isFirebaseReady && db && currentUser && myRegisteredIdol) {
+        const ref = doc(db, 'idols', currentUser.uid);
+        const change = fn => runTransaction(db, async tx => {
+          const v = (await tx.get(ref)).data()?.[field];
+          const nv = fn(v);
+          if (nv === null) return false;
+          tx.update(ref, { [field]: nv });
+          myRegisteredIdol[field] = nv;
+          return true;
+        });
+        if (!(await change(v => full(v) ? null : next(v)))) return null;
+        return () => change(back);
       }
+      const v = localStorage.getItem(key);
+      if (full(v)) return null;
+      localStorage.setItem(key, next(v));
+      return async () => localStorage.setItem(key, back(localStorage.getItem(key)));
+    }
+    function limitMessage(itemKey) {
+      return itemKey === 'gym_pass'
+        ? '⚠️ ‘걸즈파라 체육관 이용권’은 더 이상 구매하거나 선물할 수 없어요. (구매 한도 도달)'
+        : '‘걸즈파라 크레페’는 1일 1회만 구매할 수 있어요(선물 포함). 오늘 이미 구매하셨어요.';
     }
 
     function getHistoryStorageKey() {
@@ -8126,7 +8164,7 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
             <div>
               <span class="history-badge ${badgeClass}">${badgeText}</span>
               <strong style="color:#4a154b;">${escapeHtml(item.itemName)}</strong>
-              ${item.detail ? `<span style="font-size:11.5px; color:#6c5ce7; margin-left:4px;">(${escapeHtml(item.detail)})</span>` : ''}
+              ${item.detail ? `<span style="font-size:11.5px; color:#6c5ce7; margin-left:4px;">(${escapeHtml(String(item.detail).replace(/ · \d+\/\d+회째/, ''))})</span>` : ''}
             </div>
             <div style="font-size:11px; color:#888; margin-top:2px;">${escapeHtml(timeTxt)} · 구매 후 잔액: ${Number(item.balanceAfter).toLocaleString()} P</div>
           </div>
@@ -8344,7 +8382,7 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
               <span class="badge-pill" style="margin:0; font-size:10.5px; background:#4a154b; color:#fff;">🎀 ${escapeHtml(buyerLabel)}</span>
               <span class="history-badge ${badgeClass}">${badgeText}</span>
               <strong style="color:#4a154b;">${escapeHtml(item.itemName)}</strong>
-              ${item.detail ? `<span style="font-size:11.5px; color:#6c5ce7;">(${escapeHtml(item.detail)})</span>` : ''}
+              ${item.detail ? `<span style="font-size:11.5px; color:#6c5ce7;">(${escapeHtml(String(item.detail).replace(/ · \d+\/\d+회째/, ''))})</span>` : ''}
               ${item.hiddenByUser ? `<span class="menu-chip" style="background:#f3f4f6; color:#6b7280; font-size:10.5px;">🙈 본인 화면에서 삭제함</span>` : ''}
             </div>
             <div style="font-size:11px; color:#888; margin-top:3px;">${escapeHtml(item.timeLabel)} · 구매 후 잔액: ${Number(item.balanceAfter).toLocaleString()} P</div>
@@ -8557,7 +8595,6 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
       return true;
     }
 
-    let crepeBuying = false;
     window.buyShopItem = async (itemKey) => {
       const item = SHOP_ITEMS[itemKey];
       if (!item) return;
@@ -8569,40 +8606,25 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
         return;
       }
 
-      // 1) 걸즈파라 크레페 1일 1회 제한 (구매 날짜를 계정에 저장)
-      if (itemKey === 'crepe') {
-        if (crepeBuying) return;
-        crepeBuying = true;
-        const today = new Date().toDateString();
-        const online = Boolean(isFirebaseReady && db && currentUser && myRegisteredIdol);
-        const ref = online ? doc(db, 'idols', currentUser.uid) : null;
-        const localKey = 'gp-crepe-' + (currentUser ? currentUser.uid : 'guest');
-        const limitMsg = '‘걸즈파라 크레페’는 1일 1회만 구매할 수 있어요. 오늘 이미 구매하셨어요.';
+      // 1) 횟수 제한 상품 (크레페, 체육관 이용권)
+      if (itemKey === 'crepe' || itemKey === 'gym_pass') {
+        if (limitBusy[itemKey]) return;
+        limitBusy[itemKey] = true;
         try {
-          if (online) {
-            const first = await runTransaction(db, async tx => {
-              const snap = await tx.get(ref);
-              if (snap.data() && snap.data().crepeDate === today) return false;
-              tx.update(ref, { crepeDate: today });
-              return true;
-            });
-            if (!first) { setPurchaseNotice('shop-purchase-msg', limitMsg, false); alert(limitMsg); return; }
-          } else if (localStorage.getItem(localKey) === today) {
-            setPurchaseNotice('shop-purchase-msg', limitMsg, false); alert(limitMsg); return;
-          }
+          const undo = await reservePurchaseLimit(itemKey);
+          if (!undo) { const m = limitMessage(itemKey); setPurchaseNotice('shop-purchase-msg', m, false); alert(m); return; }
           let ok = false;
           try {
             ok = await processPointPurchase({ source: 'shop', itemName: item.name, cost: item.cost, detail: item.note, noticeId: 'shop-purchase-msg' });
           } finally {
-            // 결제가 안 되면 오늘 구매 기회를 되돌립니다.
-            if (!ok && online) await updateDoc(ref, { crepeDate: '' });
+            if (!ok) await undo();
           }
-          if (ok && !online) localStorage.setItem(localKey, today);
         } catch (err) {
-          console.error('크레페 구매 오류:', err);
-          alert('크레페 구매를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
+          console.error('구매 처리 오류:', err);
+          alert('구매를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
         } finally {
-          crepeBuying = false;
+          limitBusy[itemKey] = false;
+          renderGymPassStatus();
         }
         return;
       }
@@ -8647,33 +8669,6 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
         return;
       }
 
-      // 3) 체육관 이용권: 계정당 최대 3회
-      if (itemKey === 'gym_pass') {
-        if (gymPassBuying) return;
-        const used = gymPassUsedCount();
-        if (used >= GYM_PASS_LIMIT) {
-          const limitMsg = `⚠️ ‘걸즈파라 체육관 이용권’은 계정당 최대 ${GYM_PASS_LIMIT}회까지만 구매할 수 있어요. (이미 ${GYM_PASS_LIMIT}회 구매 완료)`;
-          setPurchaseNotice('shop-purchase-msg', limitMsg, false);
-          renderGymPassStatus();
-          alert(limitMsg);
-          return;
-        }
-        gymPassBuying = true;
-        try {
-          const ok = await processPointPurchase({
-            source: 'shop',
-            itemName: item.name,
-            cost: item.cost,
-            detail: `${item.note} · ${used + 1}/${GYM_PASS_LIMIT}회째`,
-            noticeId: 'shop-purchase-msg'
-          });
-          if (ok) await recordGymPassPurchase(used + 1);
-        } finally {
-          gymPassBuying = false;
-          renderGymPassStatus();
-        }
-        return;
-      }
 
       const purchased = await processPointPurchase({
         source: 'shop',
@@ -10147,7 +10142,12 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
       if (arcadePoints() < g.price) { itemGiftNotice = `⚠️ 포인트가 부족해요! (현재 ${arcadePoints()} P / 필요 ${g.price} P)`; renderItemGift(); return; }
       if (!(await window.gpConfirm(`${to.name}님에게 ${g.name}을(를) 선물할까요?\n${g.price.toLocaleString()} P가 차감돼요.`))) return;
       itemGiftBusy = true;
+      let undoLimit = null;
       try {
+        if (g.kind === 'shop' && (g.id === 'crepe' || g.id === 'gym_pass')) {
+          undoLimit = await reservePurchaseLimit(g.id);
+          if (!undoLimit) { itemGiftBusy = false; itemGiftNotice = limitMessage(g.id); renderGymPassStatus(); renderItemGift(); return; }
+        }
         await addDoc(collection(db, 'flower_gifts'), {
           toUid: to.uid, toName: to.name, fromUid: currentUser.uid,
           fromName: (myRegisteredIdol && myRegisteredIdol.name) || profile.name || '익명의 팬',
@@ -10156,9 +10156,11 @@ html[data-bg=dawn] #gp-beach{filter:brightness(.85) sepia(.2) hue-rotate(-18deg)
         });
       } catch (err) {
         console.error('선물 전송 오류:', err);
+        if (undoLimit) await undoLimit().catch(() => {});
         itemGiftBusy = false; itemGiftNotice = '⚠️ 선물 전송에 실패했어요. 로그인 상태와 Firestore 규칙(flower_gifts)을 확인해 주세요.'; renderItemGift(); return;
       }
       await processPointPurchase({ source: 'gift', itemName: `선물: ${g.name} → ${to.name}`, cost: g.price, detail: `${g.from} · ${to.name}님에게 선물`, noticeId: 'item-gift-notice' });
+      renderGymPassStatus();
       itemGiftBusy = false;
       window.playFanfare?.();
       const el = itemGiftEl();
