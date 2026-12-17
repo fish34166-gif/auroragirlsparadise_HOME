@@ -15623,6 +15623,38 @@ html[data-bg="dawn"] body::after {
       return `gp_waiting_room_v1_${uidKey}`;
     }
 
+    // 저장된 대기실·아바타: 계정(서버)에 저장된 것과 이 기기에 저장된 것 중 더 최근 것을 써요 → 폰/PC가 같은 모습으로 이어져요
+    function wrReadSaved() {
+      let local = null, server = null;
+      try { const raw = localStorage.getItem(getWrStorageKey()); if (raw) local = JSON.parse(raw); } catch (_) {}
+      if (!(local && Array.isArray(local.items))) local = null;
+      try { const raw = myRegisteredIdol && myRegisteredIdol.waitingRoomJson; if (raw) server = JSON.parse(raw); } catch (_) {}
+      if (!(server && Array.isArray(server.items))) server = null;
+      if (server && local) {
+        if ((Number(local.savedAt) || 0) > (Number(server.savedAt) || 0)) {
+          // 이 기기에만 저장된 더 최근 기록(서버 저장에 실패했던 경우) → 다시 서버로 올려 둬요
+          if (isFirebaseReady && db && currentUser && myRegisteredIdol) {
+            updateDoc(doc(db, 'idols', currentUser.uid), { waitingRoomJson: JSON.stringify(local), updatedAt: Date.now() })
+              .then(() => { myRegisteredIdol.waitingRoomJson = JSON.stringify(local); })
+              .catch(err => console.warn('대기실 서버 재저장 실패:', err));
+          }
+          return local;
+        }
+        try { localStorage.setItem(getWrStorageKey(), JSON.stringify(server)); } catch (_) {}
+        return server;
+      }
+      if (server) { try { localStorage.setItem(getWrStorageKey(), JSON.stringify(server)); } catch (_) {} }
+      else if (local && isFirebaseReady && db && currentUser && myRegisteredIdol && !myRegisteredIdol.waitingRoomJson) {
+        // 예전에 이 기기에만 저장해 둔 대기실·아바타 → 계정으로 올려서 다른 기기에서도 보이게
+        if (!local.savedAt) local.savedAt = 1;
+        const raw = JSON.stringify(local);
+        updateDoc(doc(db, 'idols', currentUser.uid), { waitingRoomJson: raw })
+          .then(() => { myRegisteredIdol.waitingRoomJson = raw; })
+          .catch(err => console.warn('대기실 서버 저장 실패:', err));
+      }
+      return server || local;
+    }
+
     function getActiveWrTier() {
       if (wrPreviewTier && wrPreviewTier !== 'auto' && WR_TIERS[wrPreviewTier]) {
         return WR_TIERS[wrPreviewTier];
@@ -15685,10 +15717,9 @@ html[data-bg="dawn"] body::after {
       wrSelectedItemIndex = -1;
       loadWrAvPos();
       try {
-        const raw = localStorage.getItem(getWrStorageKey());
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.items)) {
+        const parsed = wrReadSaved();
+        if (parsed) {
+          {
             wrSelectedTheme = parsed.theme || 'rank';
             wrDoorSkin = parsed.door === 'fairy' ? 'fairy' : 'basic';
             wrCustomColors = wrSanitizeCustom(parsed.custom);
@@ -16898,6 +16929,7 @@ html[data-bg="dawn"] body::after {
       playClick();
       const msgEl = document.getElementById('wr-save-msg');
       const data = wrCollectData();
+      data.savedAt = Date.now();
       try {
         localStorage.setItem(getWrStorageKey(), JSON.stringify(data));
       } catch (e) {
@@ -16934,15 +16966,10 @@ html[data-bg="dawn"] body::after {
       const avatarKeys = ['skinColor', 'hairColor', 'eyeColor', 'eyeColor2', 'dressColor', 'oddEye', 'hairStyle', 'expression', 'bangs', 'outfit', 'bowColor', 'flipFront', 'flipBack', 'acc', 'accColor'];
       const cur = wrCollectData();
       let base = null;
-      try {
-        const raw = localStorage.getItem(getWrStorageKey());
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.items)) base = parsed;
-        }
-      } catch (_) {}
+      try { base = wrReadSaved(); } catch (_) {}   // 계정에 저장된 배치를 기준으로 아바타만 바꿔요
       const data = base ? Object.assign({}, base) : Object.assign({}, cur);
       avatarKeys.forEach(k => { data[k] = cur[k]; });
+      data.savedAt = Date.now();
       try {
         localStorage.setItem(getWrStorageKey(), JSON.stringify(data));
       } catch (e) {
@@ -17612,6 +17639,7 @@ function renderRosterUI(list) {
 
       if (myRegisteredIdol) {
         applyProfileToForm(myRegisteredIdol);
+        try { window.gpAlertSeenSync?.(); } catch (_) {}
       }
       updateDeleteButtons();
       renderGymPassStatus();
@@ -18951,8 +18979,10 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       }
     };
     if (auth) {
+      setTimeout(() => { if (!window.__gpAuthReady) { window.__gpAuthReady = true; window.renderHomeAlerts?.(); } }, 4000); // 인증 응답이 늦어도 알림이 멈추지 않게
       onAuthStateChanged(auth, user => {
         currentUser = user; window.GP_UID = user ? user.uid : '';
+        window.__gpAuthReady = true; window.renderHomeAlerts?.();
         const btnLogout = document.getElementById('btn-logout');
         if (user) {
           isAdminUser = checkIsAdmin(user);
@@ -19250,10 +19280,18 @@ const academyFloors = [
     // ================= 홈 알림창 (내 방명록 반응 · 오늘 일정 · 새 공지) =================
     let gpCurrentAlerts = [];
     const gpAlertKey = (name) => `gp_alert_${name}_${currentUser?.uid || 'guest'}`;
+    // 저장소(localStorage)에 못 쓰는 환경(시크릿 모드 등)에서도 이번 접속 동안은 읽음 처리가 유지되도록 메모리에도 같이 기록해요
+    const gpAlertMem = {};
     function gpReadJSON(key, fallback) {
-      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
+      try { const raw = localStorage.getItem(key); if (raw) return JSON.parse(raw); } catch (_) {}
+      try { if (Object.prototype.hasOwnProperty.call(gpAlertMem, key)) return JSON.parse(gpAlertMem[key]); } catch (_) {}
+      return fallback;
     }
-    function gpWriteJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {} }
+    function gpWriteJSON(key, val) {
+      let raw; try { raw = JSON.stringify(val); } catch (_) { return; }
+      gpAlertMem[key] = raw;
+      try { localStorage.setItem(key, raw); } catch (_) {}
+    }
     function gpTodayStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -19273,21 +19311,24 @@ const academyFloors = [
       const out = [];
       latestGuestbookDocs.forEach(item => {
         if (!item || item.uid !== me || !item.id) return;
-        const likes = (Array.isArray(item.likedBy) ? item.likedBy : []).filter(u => u !== me).length;
-        const sads = (Array.isArray(item.sadBy) ? item.sadBy : []).filter(u => u !== me).length;
-        const rec = seen[item.id] || { l: 0, s: 0 };
-        if (likes < rec.l || sads < rec.s) { // 누군가 반응을 취소한 경우: 다음 반응이 다시 '새 알림'이 되도록 기준을 낮춤
-          rec.l = Math.min(rec.l, likes); rec.s = Math.min(rec.s, sads);
+        // '몇 개'가 아니라 '누가' 눌렀는지로 읽음을 기억해요 → 취소했다 다시 눌러도, 목록이 잠깐 덜 불러와져도 읽은 알림이 다시 뜨지 않아요
+        const likeIds = (Array.isArray(item.likedBy) ? item.likedBy : []).filter(u => u && u !== me);
+        const sadIds = (Array.isArray(item.sadBy) ? item.sadBy : []).filter(u => u && u !== me);
+        let rec = seen[item.id];
+        if (rec && !Array.isArray(rec.L)) { // 예전 방식(개수만 저장) 기록을 '읽은 사람 목록'으로 바꿔요
+          rec = { L: likeIds.slice(0, Number(rec.l) || 0), S: sadIds.slice(0, Number(rec.s) || 0) };
           seen[item.id] = rec; changed = true;
         }
-        const newL = likes - rec.l;
-        const newS = sads - rec.s;
+        if (!rec) rec = { L: [], S: [] };
+        const readL = new Set(rec.L), readS = new Set(rec.S);
+        const newL = likeIds.filter(u => !readL.has(u)).length;
+        const newS = sadIds.filter(u => !readS.has(u)).length;
         if (newL <= 0 && newS <= 0) return;
         const parts = [];
         if (newL > 0) parts.push(`❤️ 좋아요 ${newL}개`);
         if (newS > 0) parts.push(`😢 슬퍼요 ${newS}개`);
         out.push({
-          key: `gb:${item.id}`, kind: 'reaction', refId: item.id, likes, sads,
+          key: `gb:${item.id}`, kind: 'reaction', refId: item.id, likeIds, sadIds,
           icon: newL > 0 && newS > 0 ? '💞' : (newL > 0 ? '❤️' : '😢'),
           title: `내 방명록에 ${parts.join(' · ')}가 달렸어요`,
           sub: `“${gpClip(item.text, 32)}”`,
@@ -19299,6 +19340,7 @@ const academyFloors = [
     }
 
     // 2) 내 다이어리 캘린더의 오늘 일정
+    const gpEvId = (e) => (e.id !== undefined && e.id !== null && e.id !== '') ? String(e.id) : `${e.time || ''}|${e.title || ''}`;
     function gpEventAlerts() {
       const diary = gpReadJSON(`gp_diary_v1:${(window.__gpUserKey && window.__gpUserKey()) || 'guest'}`, null);
       const events = diary && Array.isArray(diary.events) ? diary.events : [];
@@ -19308,7 +19350,7 @@ const academyFloors = [
       const nowMin = now.getHours() * 60 + now.getMinutes();
       const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
       return events
-        .filter(e => e && e.date === today && !e.done && !dismissed[`${today}:${e.id}`])
+        .filter(e => e && e.date === today && !e.done && !dismissed[`${today}:${gpEvId(e)}`])
         .sort((a, b) => String(a.time || '99:99').localeCompare(String(b.time || '99:99')))
         .map(e => {
           const mins = toMin(e.time);
@@ -19320,7 +19362,7 @@ const academyFloors = [
             else if (diff < 60) sub = `${e.time} · ${diff}분 후 시작해요!`;
             else sub = `${e.time} · ${Math.floor(diff / 60)}시간${diff % 60 ? ' ' + (diff % 60) + '분' : ''} 후`;
           }
-          return { key: `ev:${today}:${e.id}`, kind: 'event', refId: e.id, icon: '📅', title: `오늘 일정: ${gpClip(e.title, 28)}`, sub, past };
+          return { key: `ev:${today}:${gpEvId(e)}`, kind: 'event', refId: gpEvId(e), icon: '📅', title: `오늘 일정: ${gpClip(e.title, 28)}`, sub, past };
         });
     }
 
@@ -19365,11 +19407,85 @@ const academyFloors = [
         }));
     }
 
+    // ---- 읽음 기록을 계정(내 아이돌 문서의 alertSeen)에도 저장해서 폰/PC가 같이 쓰게 해요. 읽음은 늘어나기만 하므로 합집합으로 합쳐요 ----
+    function gpSeenSize(d) {
+      let n = 0;
+      Object.values((d && d.gb) || {}).forEach(r => { n += ((r && r.L) || []).length + ((r && r.S) || []).length + 1; });
+      n += ((d && d.notice) || []).length;
+      n += Object.keys((d && d.flower) || {}).length;
+      n += Object.keys((d && d.ev) || {}).length;
+      return n;
+    }
+    function gpAlertSeenCollect() {
+      const nt = gpReadJSON(gpAlertKey('notice_seen'), null);
+      const gb = gpReadJSON(gpAlertKey('gb_seen'), {});
+      const gbOut = {};
+      Object.keys(gb).forEach(id => { if (gb[id] && Array.isArray(gb[id].L)) gbOut[id] = { L: gb[id].L, S: gb[id].S || [] }; });
+      return {
+        gb: gbOut,
+        notice: nt && Array.isArray(nt.ids) ? nt.ids : [],
+        flower: gpReadJSON(gpAlertKey('flower_seen'), {}),
+        ev: gpReadJSON(gpAlertKey('ev_dismissed'), {})
+      };
+    }
+    // 서버 기록을 이 기기 기록에 합쳐요. 이 기기 기록이 바뀌었으면 true
+    function gpAlertSeenMerge(srv) {
+      if (!srv || typeof srv !== 'object' || !currentUser) return false;
+      let changed = false;
+      const gbK = gpAlertKey('gb_seen'), gb = gpReadJSON(gbK, {});
+      Object.keys(srv.gb || {}).forEach(id => {
+        const r = srv.gb[id]; if (!r || !Array.isArray(r.L)) return;
+        const cur = gb[id];
+        if (cur && !Array.isArray(cur.L)) return; // 예전 방식 기록은 알림 화면에서 먼저 변환돼요
+        const L = new Set([...(cur ? cur.L : []), ...r.L]), S = new Set([...(cur ? (cur.S || []) : []), ...(r.S || [])]);
+        if (!cur || L.size !== cur.L.length || S.size !== (cur.S || []).length) { gb[id] = { L: Array.from(L), S: Array.from(S) }; changed = true; }
+      });
+      if (changed) gpWriteJSON(gbK, gb);
+      const ntK = gpAlertKey('notice_seen'), nt = gpReadJSON(ntK, null);
+      if (Array.isArray(srv.notice) && srv.notice.length) {
+        const ids = new Set(nt && Array.isArray(nt.ids) ? nt.ids : []); const before = ids.size;
+        srv.notice.forEach(x => ids.add(x));
+        if (ids.size !== before || !nt) { gpWriteJSON(ntK, { ids: Array.from(ids) }); changed = true; }
+      }
+      const flK = gpAlertKey('flower_seen'), fl = gpReadJSON(flK, {}); let flc = false;
+      Object.keys(srv.flower || {}).forEach(k => { if (!fl[k]) { fl[k] = true; flc = true; } });
+      if (flc) { gpWriteJSON(flK, fl); changed = true; }
+      const evK = gpAlertKey('ev_dismissed'), ev = gpReadJSON(evK, {}); let evc = false; const today = gpTodayStr();
+      Object.keys(srv.ev || {}).forEach(k => { if (k.startsWith(today + ':') && !ev[k]) { ev[k] = true; evc = true; } });
+      if (evc) { gpWriteJSON(evK, ev); changed = true; }
+      return changed;
+    }
+    let gpSeenPushT = null;
+    function gpAlertSeenPush() {
+      clearTimeout(gpSeenPushT);
+      gpSeenPushT = setTimeout(async () => {
+        if (!(isFirebaseReady && db && currentUser && myRegisteredIdol)) return;
+        const data = JSON.parse(JSON.stringify(gpAlertSeenCollect()));
+        try {
+          await updateDoc(doc(db, 'idols', currentUser.uid), { alertSeen: data });
+          myRegisteredIdol.alertSeen = data;
+        } catch (err) { console.warn('알림 읽음 기록 서버 저장 실패 (Firestore 규칙에서 idols 문서의 alertSeen 수정을 허용해 주세요):', err); }
+      }, 1200);
+    }
+    // 명부(내 아이돌 문서)를 받을 때마다: 서버 기록 합치기 → 이 기기에만 있는 기록은 서버로 올리기
+    window.gpAlertSeenSync = () => {
+      try {
+        if (!currentUser || !myRegisteredIdol) return;
+        const srv = myRegisteredIdol.alertSeen || null;
+        if (srv && gpAlertSeenMerge(srv)) window.renderHomeAlerts?.();
+        if (gpSeenSize(gpAlertSeenCollect()) > gpSeenSize(srv)) gpAlertSeenPush();
+      } catch (e) { console.warn('알림 읽음 동기화 오류:', e); }
+    };
+
     function gpDismissOne(a) {
       if (a.kind === 'reaction') {
         const k = gpAlertKey('gb_seen');
         const seen = gpReadJSON(k, {});
-        seen[a.refId] = { l: a.likes, s: a.sads };
+        const old = seen[a.refId];
+        const rec = old && Array.isArray(old.L) ? old : { L: [], S: [] };
+        rec.L = Array.from(new Set([...rec.L, ...(a.likeIds || [])]));
+        rec.S = Array.from(new Set([...rec.S, ...(a.sadIds || [])]));
+        seen[a.refId] = rec;
         gpWriteJSON(k, seen);
       } else if (a.kind === 'notice') {
         const k = gpAlertKey('notice_seen');
@@ -19391,11 +19507,13 @@ const academyFloors = [
         next[`${today}:${a.refId}`] = true;
         gpWriteJSON(k, next);
       }
+      gpAlertSeenPush();
     }
 
     window.renderHomeAlerts = () => {
       const listEl = document.getElementById('home-alert-list');
       if (!listEl) return;
+      if (typeof auth !== 'undefined' && auth && !window.__gpAuthReady) return; // 로그인 상태가 확인된 뒤에 그려요
       const alerts = [...gpFlowerAlerts(), ...gpEventAlerts(), ...gpNoticeAlerts(), ...gpReactionAlerts()];
       gpCurrentAlerts = alerts;
       const countEl = document.getElementById('home-alert-count');
@@ -19737,7 +19855,7 @@ const academyFloors = [
 
     function glAvatarSvg(expr) {
       let p = {};
-      try { const raw = localStorage.getItem(getWrStorageKey()); if (raw) p = JSON.parse(raw) || {}; } catch (_) {}
+      try { p = wrReadSaved() || {}; } catch (_) {}
       const hair = wrHex(p.hairColor, '#fef08a');
       let eyeL = wrHex(p.eyeColor, '#5b21b6');
       let eyeR = eyeL;
