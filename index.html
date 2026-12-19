@@ -28022,9 +28022,9 @@ const academyFloors = [
   document.addEventListener('visibilitychange', function () { if (!document.hidden) twilight(); });
 
   /* 테마별 BGM: 낮은 기본곡, 밤·새벽은 느린 버전 */
-  var a = document.getElementById('bgm-audio'), DAY = a.getAttribute('src'), SLOW = './걸즈파라_테마곡_느린ver_.mp3', XMAS = './songs/Shiny_Starry_Xmas_.mp3';
-  /* 크리스마스 테마를 켜 두면 낮·밤과 상관없이 크리스마스 곡이 나와요 */
-  function want(t) { return window.gpXmasOn ? XMAS : (t === 'day' ? DAY : SLOW); }
+  var a = document.getElementById('bgm-audio'), DAY = a.getAttribute('src'), SLOW = './걸즈파라_테마곡_느린ver_.mp3', XMAS = './songs/Shiny_Starry_Xmas_.mp3', XMAS_NIGHT = './songs/Shiny_Starry_Xmas_-2.mp3';
+  /* 크리스마스 테마: 낮에는 기본 크리스마스 곡, 밤·새벽에는 두 번째 곡이 나와요 */
+  function want(t) { return window.gpXmasOn ? (t === 'day' ? XMAS : XMAS_NIGHT) : (t === 'day' ? DAY : SLOW); }
   function fade(from, to, ms, cb) { var t0 = performance.now(); (function f(n) { var k = Math.min(1, (n - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(f); else if (cb) cb(); })(t0); }
   function swapBgm(t) {
     var u = want(t); if (a.getAttribute('src') === u) return;
