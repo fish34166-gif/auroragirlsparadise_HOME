@@ -14437,6 +14437,23 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       { id: 'fdot', flipId: 'fdotF', slot: 'fd_dot', name: '점' }
     ];
 
+    // 눈물 · 땀 · 점은 사용자가 위치를 직접 옮길 수 있어요 (아바타 좌표 단위, 가로/세로 ±12)
+    const WR_DECO_POS_SLOTS = ['fd_tear', 'fd_sweat', 'fd_dot'];
+    const WR_DECO_POS_MAX = 12;
+    function sanitizeWrDecoPos(raw) {
+      const out = {};
+      const num = (v) => {
+        const n = Number(v);
+        if (!isFinite(n)) return 0;
+        return Math.max(-WR_DECO_POS_MAX, Math.min(WR_DECO_POS_MAX, Math.round(n * 10) / 10));
+      };
+      WR_DECO_POS_SLOTS.forEach(k => {
+        const r = (raw && typeof raw === 'object' && raw[k] && typeof raw[k] === 'object') ? raw[k] : {};
+        out[k] = { x: num(r.x), y: num(r.y) };
+      });
+      return out;
+    }
+
     const WR_ACCESSORIES = {
       head: [
         { id: 'none', name: '✖ 없음' },
@@ -14822,6 +14839,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         const v = (raw && typeof raw === 'object') ? raw[s.id] : null;
         out[s.id] = WR_ACCESSORIES[s.id].some(a => a.id === v) ? v : 'none';
       });
+      out.pos = sanitizeWrDecoPos(raw && raw.pos);
       return out;
     }
 
@@ -15578,7 +15596,12 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       const sideKey = (sideHairId && sideHairId !== 'default' && GP_AV[sideHairId]) ? sideHairId : 'hairside';
       const A = acc || {};
       // 액세서리는 모든 헤어스타일에서 같은 위치에 붙어요 (그래서 'short' 기준 고정)
-      const accSvg = (slot) => buildAvatarAccessorySvg(slot, A[slot], accFill, 'short');
+      const accSvg = (slot) => {
+        const svg = buildAvatarAccessorySvg(slot, A[slot], accFill, 'short');
+        const dp = A.pos && A.pos[slot];
+        const dx = dp ? Number(dp.x) : 0, dy = dp ? Number(dp.y) : 0;
+        return (svg && isFinite(dx) && isFinite(dy) && (dx || dy)) ? `<g transform="translate(${dx} ${dy})">${svg}</g>` : svg;
+      };
       // 그리는 순서(아래 → 위): 날개 → 뒷머리 → 몸 → 의상 → 목 장식 → 코 · 입 · 눈 → 옆머리 · 앞머리 → 눈썹(앞머리 위) → 머리/얼굴/머리 위 장식
       return `
           ${accSvg('back')}
@@ -18213,7 +18236,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         { id: 'blush', name: '홍조', list: () => WR_BLUSHES, cur: () => wrAvatarBlush, click: (id) => `window.setWrAvatarBlush('${id}')`, ov: (id) => ({ blush: id }), crop: WR_PK_CROP.blush, ratio: '29 / 13', w: 104 },
         { id: 'deco', name: '얼굴 장식', hint: '여러 개 고를 수 있어요 · 다시 누르면 없어져요', list: () => WR_FACE_DECO,
           cur: () => WR_FACE_DECO.filter(d => wrAvatarAcc[d.slot] === d.id || wrAvatarAcc[d.slot] === d.flipId).map(d => d.id),
-          extra: () => WR_FACE_DECO.filter(d => wrAvatarAcc[d.slot] === d.id || wrAvatarAcc[d.slot] === d.flipId).map(d => `<button type="button" class="wr-pk-chip ${wrAvatarAcc[d.slot] === d.flipId ? 'active' : ''}" onclick="window.flipWrFaceDeco('${d.id}')">좌우반전 · ${d.name}</button>`).join(''),
+          extra: () => WR_FACE_DECO.filter(d => wrAvatarAcc[d.slot] === d.id || wrAvatarAcc[d.slot] === d.flipId).map(d => `<button type="button" class="wr-pk-chip ${wrAvatarAcc[d.slot] === d.flipId ? 'active' : ''}" onclick="window.flipWrFaceDeco('${d.id}')">좌우반전 · ${d.name}</button>`).join('') + window.wrDecoPosHtml(),
           click: (id) => `window.toggleWrFaceDeco('${id}')`,
           ov: (id) => { const d = WR_FACE_DECO.find(x => x.id === id); return { acc: Object.assign({}, wrAvatarAcc, { [d.slot]: id }) }; },
           crop: '-14 -15 28 18', ratio: '28 / 18', w: 96 }
@@ -18247,6 +18270,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     }
 
     window.renderWrAvatarPage = () => {
+      if (window.__wrPkHold) return;
       if (!wrAvatarPanelOpen) return;
       const catsEl = document.getElementById('wr-pk-cats');
       const subsEl = document.getElementById('wr-pk-subs');
@@ -18500,6 +18524,38 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       wrAvatarAcc[d.slot] = (cur === d.id || cur === d.flipId) ? 'none' : d.id;
       renderWaitingRoomScene();
     };
+    // 눈물 · 땀 · 점 위치 조절 (켜져 있는 것만 슬라이더가 나와요)
+    window.wrDecoPosHtml = () => {
+      const pos = (wrAvatarAcc && wrAvatarAcc.pos) || sanitizeWrDecoPos(null);
+      return WR_FACE_DECO.filter(d => WR_DECO_POS_SLOTS.includes(d.slot) && (wrAvatarAcc[d.slot] === d.id || wrAvatarAcc[d.slot] === d.flipId)).map(d => {
+        const p = pos[d.slot] || { x: 0, y: 0 };
+        const row = (axis, label) => `<label style="display:flex; align-items:center; gap:6px;">${label}
+          <input type="range" min="-${WR_DECO_POS_MAX}" max="${WR_DECO_POS_MAX}" step="0.1" value="${p[axis]}" style="width:120px; accent-color:#e84393;" oninput="window.setWrDecoPos('${d.slot}','${axis}',this.value)" />
+          <span id="wr-dpos-${d.slot}-${axis}" style="min-width:30px; text-align:right;">${Number(p[axis]).toFixed(1)}</span></label>`;
+        return `<div style="flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; padding:7px 10px; border:1px solid #e9e3ff; border-radius:10px; background:#faf8ff;">
+          <b>📍 ${d.name} 위치</b>${row('x', '← 좌우 →')}${row('y', '↑ 상하 ↓')}
+          <button type="button" class="wr-pk-chip" onclick="window.resetWrDecoPos('${d.slot}')">처음 위치로</button></div>`;
+      }).join('');
+    };
+    window.setWrDecoPos = (slot, axis, v) => {
+      if (!WR_DECO_POS_SLOTS.includes(slot) || (axis !== 'x' && axis !== 'y')) return;
+      const n = Math.max(-WR_DECO_POS_MAX, Math.min(WR_DECO_POS_MAX, Math.round((parseFloat(v) || 0) * 10) / 10));
+      wrAvatarAcc.pos = sanitizeWrDecoPos(wrAvatarAcc.pos);
+      wrAvatarAcc.pos[slot][axis] = n;
+      const lab = document.getElementById(`wr-dpos-${slot}-${axis}`);
+      if (lab) lab.textContent = n.toFixed(1);
+      // 슬라이더를 끄는 동안에는 패널을 다시 그리지 않아요 (다시 그리면 손에서 놓쳐요)
+      window.__wrPkHold = true;
+      try { renderWaitingRoomScene(); } finally { window.__wrPkHold = false; }
+    };
+    window.resetWrDecoPos = (slot) => {
+      playClick();
+      if (!WR_DECO_POS_SLOTS.includes(slot)) return;
+      wrAvatarAcc.pos = sanitizeWrDecoPos(wrAvatarAcc.pos);
+      wrAvatarAcc.pos[slot] = { x: 0, y: 0 };
+      renderWaitingRoomScene();
+      if (window.renderWrAvatarPage) window.renderWrAvatarPage();
+    };
     window.flipWrFaceDeco = (id) => {
       playClick();
       const d = WR_FACE_DECO.find(x => x.id === id); if (!d) return;
@@ -18519,7 +18575,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       playClick();
       const keepDeco = {};
       WR_ACC_SLOTS.filter(s => s.faceDeco).forEach(s => { keepDeco[s.id] = wrAvatarAcc[s.id]; });   // 얼굴 장식은 유지
-      wrAvatarAcc = Object.assign(sanitizeWrAcc(null), keepDeco);
+      wrAvatarAcc = Object.assign(sanitizeWrAcc(null), keepDeco, { pos: sanitizeWrDecoPos(wrAvatarAcc.pos) });
       renderWaitingRoomScene();
     };
 
