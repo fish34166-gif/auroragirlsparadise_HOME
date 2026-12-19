@@ -14465,11 +14465,9 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       ],
       back: [
         { id: 'none', name: '✖ 없음' },
-        { id: 'angel', name: '🕊️ 천사날개' },
-        { id: 'devil', name: '🦇 악마날개' },
         { id: 'butterfly', name: '🦋 나비날개' },
-        { id: 'handangel', name: '작은 천사날개 (손그림)' },
-        { id: 'handbat', name: '박쥐날개 (손그림)' }
+        { id: 'angel', name: '천사날개' },
+        { id: 'devil', name: '악마날개' }
       ]
     };
 
@@ -15130,10 +15128,10 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       { id: 'out7', name: '🫧 민트 프릴 원피스' },
       { id: 'out8', name: '🏮 중국풍 원피스' },
       { id: 'out9', name: '🎀 메이드복' },
-      { id: 'out10', name: '뱀파이어 정장 (망토)' },
-      { id: 'out11', name: '하트 리본 프릴 원피스' },
-      { id: 'out12', name: '연꽃 드레스' },
-      { id: 'out13', name: '한복 (보라 치마)' }
+      { id: 'out10', name: '오페리아 기본의상' },
+      { id: 'out11', name: '별빛소원 기본의상' },
+      { id: 'out12', name: '옥풍화 기본의상' },
+      { id: 'out13', name: '청광유채 기본의상' }
     ];
 
     function sanitizeWrOutfit(v) {
@@ -15151,10 +15149,10 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       { id: 'out7', name: '🫧 민트 프릴 원피스' },
       { id: 'out8', name: '🏮 중국풍 원피스' },
       { id: 'out9', name: '🎀 메이드복' },
-      { id: 'out10', name: '뱀파이어 정장 (망토)' },
-      { id: 'out11', name: '하트 리본 프릴 원피스' },
-      { id: 'out12', name: '연꽃 드레스' },
-      { id: 'out13', name: '한복 (보라 치마)' }
+      { id: 'out10', name: '오페리아 기본의상' },
+      { id: 'out11', name: '별빛소원 기본의상' },
+      { id: 'out12', name: '옥풍화 기본의상' },
+      { id: 'out13', name: '청광유채 기본의상' }
     ];
     // 옷 색상 변경이 적용되지 않는 옷 (그림 색 그대로 나와요)
     const WR_NO_TINT_OUTFITS = new Set(['out10', 'out11', 'out12', 'out13']);
@@ -15274,7 +15272,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     Object.assign(GP_AV, {"acc_bluepins":{"x":706,"y":282,"w":64,"h":90,"ext":1,"full":"avatar/acc-bluepins.png"},"acc_monocle":{"x":532,"y":326,"w":195,"h":239,"ext":1,"full":"avatar/acc-monocle.png"},"acc_thinglasses":{"x":285,"y":366,"w":452,"h":142,"ext":1,"full":"avatar/acc-thinglasses.png"}});
     Object.assign(GP_AV, {"pp_pbrL":{"x":346,"y":374,"w":94,"h":72,"ext":1,"fills":["avatar/pp_pbrL-fill.png"],"static":"avatar/pp_pbrL-line.png"},"pp_pbrR":{"x":581,"y":369,"w":97,"h":75,"ext":1,"fills":["avatar/pp_pbrR-fill.png"],"static":"avatar/pp_pbrR-line.png"},"pp_pdhL":{"x":350,"y":417,"w":86,"h":11,"ext":1,"fills":["avatar/pp_pdhL-fill.png"]},"pp_pdhR":{"x":585,"y":413,"w":86,"h":11,"ext":1,"fills":["avatar/pp_pdhR-fill.png"]},"pp_pscL":{"x":377,"y":400,"w":40,"h":45,"ext":1,"fills":["avatar/pp_pscL-fill.png"]},"pp_pscR":{"x":609,"y":396,"w":39,"h":45,"ext":1,"fills":["avatar/pp_pscR-fill.png"]},"pp_psqL":{"x":353,"y":382,"w":79,"h":77,"ext":1,"fills":["avatar/pp_psqL-fill.png"]},"pp_psqR":{"x":588,"y":378,"w":78,"h":77,"ext":1,"fills":["avatar/pp_psqR-fill.png"]},"pp_pcaL":{"x":392,"y":393,"w":10,"h":58,"ext":1,"fills":["avatar/pp_pcaL-fill.png"]},"pp_pcaR":{"x":618,"y":389,"w":10,"h":58,"ext":1,"fills":["avatar/pp_pcaR-fill.png"]},"pm_hl3L":{"x":333,"y":417,"w":29,"h":16,"ext":1,"static":"avatar/pm_hl3L-line.png"},"pm_hl3R":{"x":572,"y":418,"w":28,"h":15,"ext":1,"static":"avatar/pm_hl3R-line.png"}});
     Object.assign(GP_AV, {"out8":{"x":325,"y":591,"w":377,"h":268,"ext":1,"full":"avatar/out8.png"},"out9":{"x":370,"y":592,"w":288,"h":302,"ext":1,"full":"avatar/out9.png"}});
-    Object.assign(GP_AV, {"out10":{"x":262,"y":588,"w":437,"h":394,"ext":1,"full":"avatar/out10.png"},"out11":{"x":341,"y":598,"w":351,"h":302,"ext":1,"full":"avatar/out11.png"},"out12":{"x":309,"y":595,"w":411,"h":351,"ext":1,"full":"avatar/out12.png"},"out13":{"x":325,"y":599,"w":378,"h":386,"ext":1,"full":"avatar/out13.png"},"acc_handangel":{"x":299,"y":550,"w":431,"h":92,"ext":1,"full":"avatar/acc-handangel.png"},"acc_handbat":{"x":229,"y":530,"w":571,"h":100,"ext":1,"full":"avatar/acc-handbat.png"}});
+    Object.assign(GP_AV, {"out10":{"x":262,"y":588,"w":437,"h":394,"ext":1,"full":"avatar/out10.png"},"out11":{"x":341,"y":598,"w":351,"h":302,"ext":1,"full":"avatar/out11.png"},"out12":{"x":309,"y":595,"w":411,"h":351,"ext":1,"full":"avatar/out12.png"},"out13":{"x":325,"y":599,"w":378,"h":386,"ext":1,"full":"avatar/out13.png"},"acc_angel":{"x":299,"y":550,"w":431,"h":92,"ext":1,"full":"avatar/acc-handangel.png"},"acc_devil":{"x":229,"y":530,"w":571,"h":100,"ext":1,"full":"avatar/acc-handbat.png"}});
     function gpAvBlush(id, color) {
       if (!id || id === 'none' || !/^blush[0-9]+$/.test(id)) return '';
       const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#ffdcd2';
