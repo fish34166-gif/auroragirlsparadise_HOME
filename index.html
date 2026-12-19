@@ -14440,8 +14440,8 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       ],
       hair: [
         { id: 'none', name: '✖ 없음' },
-        { id: 'ribbon', name: '🎀 큰 리본' },
-        { id: 'twinribbon', name: '🎀 양쪽 리본' },
+        { id: 'ribbon', name: '리본' },
+        { id: 'twinribbon', name: '양쪽 리본' },
         { id: 'headband', name: '👸 머리띠' },
         { id: 'flower', name: '🌸 꽃핀' },
         { id: 'star', name: '⭐ 별핀' },
@@ -14467,6 +14467,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         { id: 'none', name: '✖ 없음' },
         { id: 'butterfly', name: '🦋 나비날개' },
         { id: 'angel', name: '천사날개' },
+        { id: 'bigangel', name: '큰 천사날개' },
         { id: 'devil', name: '악마날개' }
       ]
     };
@@ -15273,6 +15274,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     Object.assign(GP_AV, {"pp_pbrL":{"x":346,"y":374,"w":94,"h":72,"ext":1,"fills":["avatar/pp_pbrL-fill.png"],"static":"avatar/pp_pbrL-line.png"},"pp_pbrR":{"x":581,"y":369,"w":97,"h":75,"ext":1,"fills":["avatar/pp_pbrR-fill.png"],"static":"avatar/pp_pbrR-line.png"},"pp_pdhL":{"x":350,"y":417,"w":86,"h":11,"ext":1,"fills":["avatar/pp_pdhL-fill.png"]},"pp_pdhR":{"x":585,"y":413,"w":86,"h":11,"ext":1,"fills":["avatar/pp_pdhR-fill.png"]},"pp_pscL":{"x":377,"y":400,"w":40,"h":45,"ext":1,"fills":["avatar/pp_pscL-fill.png"]},"pp_pscR":{"x":609,"y":396,"w":39,"h":45,"ext":1,"fills":["avatar/pp_pscR-fill.png"]},"pp_psqL":{"x":353,"y":382,"w":79,"h":77,"ext":1,"fills":["avatar/pp_psqL-fill.png"]},"pp_psqR":{"x":588,"y":378,"w":78,"h":77,"ext":1,"fills":["avatar/pp_psqR-fill.png"]},"pp_pcaL":{"x":392,"y":393,"w":10,"h":58,"ext":1,"fills":["avatar/pp_pcaL-fill.png"]},"pp_pcaR":{"x":618,"y":389,"w":10,"h":58,"ext":1,"fills":["avatar/pp_pcaR-fill.png"]},"pm_hl3L":{"x":333,"y":417,"w":29,"h":16,"ext":1,"static":"avatar/pm_hl3L-line.png"},"pm_hl3R":{"x":572,"y":418,"w":28,"h":15,"ext":1,"static":"avatar/pm_hl3R-line.png"}});
     Object.assign(GP_AV, {"out8":{"x":325,"y":591,"w":377,"h":268,"ext":1,"full":"avatar/out8.png"},"out9":{"x":370,"y":592,"w":288,"h":302,"ext":1,"full":"avatar/out9.png"}});
     Object.assign(GP_AV, {"out10":{"x":262,"y":588,"w":437,"h":394,"ext":1,"full":"avatar/out10.png"},"out11":{"x":341,"y":598,"w":351,"h":302,"ext":1,"full":"avatar/out11.png"},"out12":{"x":309,"y":595,"w":411,"h":351,"ext":1,"full":"avatar/out12.png"},"out13":{"x":325,"y":599,"w":378,"h":386,"ext":1,"full":"avatar/out13.png"},"acc_angel":{"x":299,"y":550,"w":431,"h":92,"ext":1,"full":"avatar/acc-handangel.png"},"acc_devil":{"x":229,"y":530,"w":571,"h":100,"ext":1,"full":"avatar/acc-handbat.png"}});
+    Object.assign(GP_AV, {"acc_ribbon":{"x":615,"y":234,"w":149,"h":124,"ext":1,"full":"avatar/acc-ribbon.png"},"acc_twinribbon":{"x":259,"y":232,"w":505,"h":126,"ext":1,"full":"avatar/acc-twinribbon.png"},"acc_bigangel":{"x":147,"y":513,"w":726,"h":126,"ext":1,"full":"avatar/acc-bigangel.png"}});
     function gpAvBlush(id, color) {
       if (!id || id === 'none' || !/^blush[0-9]+$/.test(id)) return '';
       const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#ffdcd2';
