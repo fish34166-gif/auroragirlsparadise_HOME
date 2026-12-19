@@ -14423,7 +14423,18 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       { id: 'hair', name: '🎀 머리 장식 (리본 · 머리띠 · 핀)' },
       { id: 'face', name: '👓 얼굴' },
       { id: 'neck', name: '📿 목' },
-      { id: 'back', name: '🕊️ 등 (날개)' }
+      { id: 'back', name: '🕊️ 등 (날개)' },
+      { id: 'fd_tear', name: '눈물', faceDeco: true },
+      { id: 'fd_sweat', name: '땀', faceDeco: true },
+      { id: 'fd_band', name: '밴드', faceDeco: true },
+      { id: 'fd_dot', name: '점', faceDeco: true }
+    ];
+    // 얼굴 패널(홍조 옆)에서 고르는 얼굴 장식 — 각각 따로 켜고 끌 수 있어요
+    const WR_FACE_DECO = [
+      { id: 'ftear', flipId: 'ftearF', slot: 'fd_tear', name: '눈물' },
+      { id: 'fsweat', flipId: 'fsweatF', slot: 'fd_sweat', name: '땀' },
+      { id: 'fband', flipId: 'fbandF', slot: 'fd_band', name: '밴드' },
+      { id: 'fdot', flipId: 'fdotF', slot: 'fd_dot', name: '점' }
     ];
 
     const WR_ACCESSORIES = {
@@ -14463,6 +14474,10 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         { id: 'pearl', name: '🤍 진주 목걸이' },
         { id: 'starneck', name: '🌟 별 펜던트' }
       ],
+      fd_tear: [{ id: 'none', name: '없음' }, { id: 'ftear', name: '눈물' }, { id: 'ftearF', name: '눈물 (반전)' }],
+      fd_sweat: [{ id: 'none', name: '없음' }, { id: 'fsweat', name: '땀' }, { id: 'fsweatF', name: '땀 (반전)' }],
+      fd_band: [{ id: 'none', name: '없음' }, { id: 'fband', name: '밴드' }, { id: 'fbandF', name: '밴드 (반전)' }],
+      fd_dot: [{ id: 'none', name: '없음' }, { id: 'fdot', name: '점' }, { id: 'fdotF', name: '점 (반전)' }],
       back: [
         { id: 'none', name: '✖ 없음' },
         { id: 'butterfly', name: '🦋 나비날개' },
@@ -14825,6 +14840,11 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
 
     function buildAvatarAccessorySvg(slot, id, accFill, styleId) {
       if (!id || id === 'none') return '';
+      // 얼굴 장식 좌우반전 (얼굴 중심 x=510 기준 거울상)
+      if (/^f(tear|sweat|band|dot)F$/.test(id) && typeof GP_AV !== 'undefined' && GP_AV && GP_AV['acc_' + id.slice(0, -1)]) {
+        const d = GP_AV['acc_' + id.slice(0, -1)];
+        return `<g transform="${GP_AV_T}"><g transform="translate(1020 0) scale(-1 1)"><image x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" preserveAspectRatio="none" href="${d.full}"/></g></g>`;
+      }
       // 손그림 꾸미기 파츠(avatar/ 폴더 그림): 그린 색 그대로 얹어요
       if (typeof GP_AV !== 'undefined' && GP_AV && GP_AV['acc_' + id] && GP_AV['acc_' + id].full) {
         const d = GP_AV['acc_' + id];
@@ -15275,6 +15295,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     Object.assign(GP_AV, {"out8":{"x":325,"y":591,"w":377,"h":268,"ext":1,"full":"avatar/out8.png"},"out9":{"x":370,"y":592,"w":288,"h":302,"ext":1,"full":"avatar/out9.png"}});
     Object.assign(GP_AV, {"out10":{"x":262,"y":588,"w":437,"h":394,"ext":1,"full":"avatar/out10.png"},"out11":{"x":341,"y":598,"w":351,"h":302,"ext":1,"full":"avatar/out11.png"},"out12":{"x":309,"y":595,"w":411,"h":351,"ext":1,"full":"avatar/out12.png"},"out13":{"x":325,"y":599,"w":378,"h":386,"ext":1,"full":"avatar/out13.png"},"acc_angel":{"x":299,"y":550,"w":431,"h":92,"ext":1,"full":"avatar/acc-handangel.png"},"acc_devil":{"x":229,"y":530,"w":571,"h":100,"ext":1,"full":"avatar/acc-handbat.png"}});
     Object.assign(GP_AV, {"acc_ribbon":{"x":615,"y":234,"w":149,"h":124,"ext":1,"full":"avatar/acc-ribbon.png"},"acc_twinribbon":{"x":259,"y":232,"w":505,"h":126,"ext":1,"full":"avatar/acc-twinribbon.png"},"acc_bigangel":{"x":147,"y":513,"w":726,"h":126,"ext":1,"full":"avatar/acc-bigangel.png"}});
+    Object.assign(GP_AV, {"acc_ftear":{"x":602,"y":454,"w":32,"h":34,"ext":1,"full":"avatar/face-tear.png"},"acc_fsweat":{"x":610,"y":513,"w":16,"h":27,"ext":1,"full":"avatar/face-sweat.png"},"acc_fband":{"x":602,"y":487,"w":60,"h":80,"ext":1,"full":"avatar/face-band.png"},"acc_fdot":{"x":341,"y":485,"w":5,"h":6,"ext":1,"full":"avatar/face-dot.png"}});
     function gpAvBlush(id, color) {
       if (!id || id === 'none' || !/^blush[0-9]+$/.test(id)) return '';
       const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#ffdcd2';
@@ -15569,6 +15590,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
           ${part(gpAvLine('nose') + gpAvMouth(ex, mouth, mouthShape) + gpAvEyes(ex, eyeL, eyeR, eyeShape, pup))}
           ${mirrorIf(part(gpAvFill(sideKey, 0, hair) + gpAvLine(sideKey) + gpAvFill(frontKey, 0, hair) + gpAvLine(frontKey)), flipFront)}
           ${part(gpAvBrow(browId, gpAvDarken(hair, 0.82)))}
+          ${accSvg('fd_tear')}${accSvg('fd_sweat')}${accSvg('fd_dot')}${accSvg('fd_band')}
           ${accSvg('hair')}
           ${accSvg('face')}
           ${accSvg('head')}
@@ -17961,7 +17983,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       // 액세서리 (슬롯별 선택 · 색상)
       const accWrap = document.getElementById('wr-acc-groups');
       if (accWrap) {
-        accWrap.innerHTML = WR_ACC_SLOTS.map(s => `
+        accWrap.innerHTML = WR_ACC_SLOTS.filter(s => !s.faceDeco).map(s => `
           <div>
             <span style="font-size:11.5px; font-weight:700; color:#4a154b; display:block; margin-bottom:4px;">${s.name}</span>
             <div style="display:flex; flex-wrap:wrap; gap:5px;">
@@ -18187,13 +18209,19 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       { id: 'face', icon: '😊', name: '얼굴', colors: 'face', subs: () => [
         { id: 'mouth', name: '입 모양', list: () => WR_MOUTHS, cur: () => wrAvatarMouth, click: (id) => `window.setWrAvatarMouth('${id}')`, ov: (id) => ({ mouth: id }), crop: WR_PK_CROP.mouth, ratio: '16 / 10', w: 84 },
         { id: 'brow', name: '눈썹', list: () => WR_BROWS, cur: () => wrAvatarBrow, click: (id) => `window.setWrAvatarBrow('${id}')`, ov: (id) => ({ brow: id }), crop: WR_PK_CROP.brow, ratio: '29 / 13', w: 104 },
-        { id: 'blush', name: '홍조', list: () => WR_BLUSHES, cur: () => wrAvatarBlush, click: (id) => `window.setWrAvatarBlush('${id}')`, ov: (id) => ({ blush: id }), crop: WR_PK_CROP.blush, ratio: '29 / 13', w: 104 }
+        { id: 'blush', name: '홍조', list: () => WR_BLUSHES, cur: () => wrAvatarBlush, click: (id) => `window.setWrAvatarBlush('${id}')`, ov: (id) => ({ blush: id }), crop: WR_PK_CROP.blush, ratio: '29 / 13', w: 104 },
+        { id: 'deco', name: '얼굴 장식', hint: '여러 개 고를 수 있어요 · 다시 누르면 없어져요', list: () => WR_FACE_DECO,
+          cur: () => WR_FACE_DECO.filter(d => wrAvatarAcc[d.slot] === d.id || wrAvatarAcc[d.slot] === d.flipId).map(d => d.id),
+          extra: () => WR_FACE_DECO.filter(d => wrAvatarAcc[d.slot] === d.id || wrAvatarAcc[d.slot] === d.flipId).map(d => `<button type="button" class="wr-pk-chip ${wrAvatarAcc[d.slot] === d.flipId ? 'active' : ''}" onclick="window.flipWrFaceDeco('${d.id}')">좌우반전 · ${d.name}</button>`).join(''),
+          click: (id) => `window.toggleWrFaceDeco('${id}')`,
+          ov: (id) => { const d = WR_FACE_DECO.find(x => x.id === id); return { acc: Object.assign({}, wrAvatarAcc, { [d.slot]: id }) }; },
+          crop: '-14 -15 28 18', ratio: '28 / 18', w: 96 }
       ] },
       { id: 'outfit', icon: '👗', name: '옷', colors: 'outfit', subs: () => [
         { id: 'outfit', name: '옷 모양', list: () => WR_AV_OUTFITS, cur: () => wrAvatarOutfit, click: (id) => `window.setWrAvatarOutfit('${id}')`, ov: (id) => ({ outfit: id }), crop: WR_PK_CROP.outfit, ratio: '1 / 1', w: 78 },
         { id: 'shoes', name: '신발 · 양말', list: () => WR_SHOES, cur: () => wrAvatarShoes, click: (id) => `window.setWrAvatarShoes('${id}')`, ov: (id) => ({ shoes: id }), crop: WR_PK_CROP.shoes, ratio: '26 / 22', w: 84 }
       ] },
-      { id: 'acc', icon: '🎀', name: '꾸미기', colors: 'acc', hint: '칸마다 1개씩 고를 수 있어요 · 다시 누르면 벗겨져요', subs: () => WR_ACC_SLOTS.map((s) => ({
+      { id: 'acc', icon: '🎀', name: '꾸미기', colors: 'acc', hint: '칸마다 1개씩 고를 수 있어요 · 다시 누르면 벗겨져요', subs: () => WR_ACC_SLOTS.filter(s => !s.faceDeco).map((s) => ({
         id: s.id, name: WR_PK_ACC_NAME[s.id] || s.name, list: () => WR_ACCESSORIES[s.id], cur: () => wrAvatarAcc[s.id] || 'none',
         click: (id) => `window.setWrAvatarAcc('${s.id}','${id}')`,
         ov: (id) => ({ acc: Object.assign({}, wrAvatarAcc, { [s.id]: id }) }),
@@ -18235,8 +18263,8 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         ? subs.map(s => `<button type="button" class="wr-pk-sub ${s.id === sub.id ? 'active' : ''}" onclick="window.wrPkSetSub('${s.id}')">${s.name}</button>`).join('')
         : '';
       const flipOn = sub.flip === 'Front' ? wrAvatarFlipFront : sub.flip === 'Back' ? wrAvatarFlipBack : false;
-      extraEl.innerHTML = (sub.flip ? `<button type="button" class="wr-pk-chip ${flipOn ? 'active' : ''}" onclick="window.toggleWrFlip${sub.flip}()">↔️ 좌우반전</button>` : '')
-        + (cat.hint ? `<span>${cat.hint}</span>` : '');
+      extraEl.innerHTML = (sub.extra ? sub.extra() : '') + (sub.flip ? `<button type="button" class="wr-pk-chip ${flipOn ? 'active' : ''}" onclick="window.toggleWrFlip${sub.flip}()">↔️ 좌우반전</button>` : '')
+        + ((sub.hint || cat.hint) ? `<span>${sub.hint || cat.hint}</span>` : '');
 
       const key = cat.id + ':' + sub.id;
       const keepTop = gridEl.dataset.k === key ? gridEl.scrollTop : 0;
@@ -18244,7 +18272,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       gridEl.style.setProperty('--w', (sub.w || 78) + 'px');
       gridEl.style.setProperty('--r', sub.ratio || '1 / 1');
       gridEl.innerHTML = sub.list().map(o => {
-        const on = cur === o.id;
+        const on = Array.isArray(cur) ? cur.includes(o.id) : cur === o.id;
         const none = sub.iconNone && o.id === 'none';
         const th = none ? '<div class="wr-pk-thumb none">✖</div>' : `<div class="wr-pk-thumb">${wrPkSvg(sub.ov(o.id), sub.crop)}</div>`;
         return `<button type="button" class="wr-pk-opt ${on ? 'active' : ''}" title="${o.name}" aria-pressed="${on}" onclick="${sub.click(o.id)}">${th}<span class="wr-pk-lab">${wrPkLabel(o.name)}</span></button>`;
@@ -18290,7 +18318,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       wrAvatarFlipFront = Math.random() < 0.2;
       wrAvatarFlipBack = false;
       const acc = sanitizeWrAcc(null);
-      WR_ACC_SLOTS.forEach(s => { if (Math.random() < 0.35) acc[s.id] = pick(WR_ACCESSORIES[s.id]).id; });
+      WR_ACC_SLOTS.filter(s => !s.faceDeco).forEach(s => { if (Math.random() < 0.35) acc[s.id] = pick(WR_ACCESSORIES[s.id]).id; });
       wrAvatarAcc = acc;
       wrAvatarAccColor = hexOf(WR_ACC_COLORS);
       renderWaitingRoomScene();
@@ -18464,6 +18492,21 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       renderWaitingRoomScene();
     };
 
+    window.toggleWrFaceDeco = (id) => {
+      playClick();
+      const d = WR_FACE_DECO.find(x => x.id === id); if (!d) return;
+      const cur = wrAvatarAcc[d.slot];
+      wrAvatarAcc[d.slot] = (cur === d.id || cur === d.flipId) ? 'none' : d.id;
+      renderWaitingRoomScene();
+    };
+    window.flipWrFaceDeco = (id) => {
+      playClick();
+      const d = WR_FACE_DECO.find(x => x.id === id); if (!d) return;
+      const cur = wrAvatarAcc[d.slot];
+      if (cur === d.id) wrAvatarAcc[d.slot] = d.flipId; else if (cur === d.flipId) wrAvatarAcc[d.slot] = d.id;
+      renderWaitingRoomScene();
+    };
+
     window.setWrAvatarAccColor = (hex) => {
       playClick();
       if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return;
@@ -18473,7 +18516,9 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
 
     window.clearWrAvatarAcc = () => {
       playClick();
-      wrAvatarAcc = sanitizeWrAcc(null);
+      const keepDeco = {};
+      WR_ACC_SLOTS.filter(s => s.faceDeco).forEach(s => { keepDeco[s.id] = wrAvatarAcc[s.id]; });   // 얼굴 장식은 유지
+      wrAvatarAcc = Object.assign(sanitizeWrAcc(null), keepDeco);
       renderWaitingRoomScene();
     };
 
