@@ -19468,6 +19468,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       const on = xActive();
       window.gpXmasOn = on;   // 클릭음이 징글벨로 바뀌는 기준
       document.documentElement.classList.toggle('gp-xmas', on); wApply(); xScene(on);
+      try { if (window.gpBgmRefresh) window.gpBgmRefresh(); } catch (_) {}
       const b = document.getElementById('gp-xmas-btn');
       if (b) b.innerHTML = '크리스마스 ' + (xOwned() ? (on ? '· 켜짐 ✓' : '· 눌러서 켜기') : '· 관리자 선물');
     }
@@ -27990,8 +27991,9 @@ const academyFloors = [
   document.addEventListener('visibilitychange', function () { if (!document.hidden) twilight(); });
 
   /* 테마별 BGM: 낮은 기본곡, 밤·새벽은 느린 버전 */
-  var a = document.getElementById('bgm-audio'), DAY = a.getAttribute('src'), SLOW = './걸즈파라_테마곡_느린ver_.mp3';
-  function want(t) { return t === 'day' ? DAY : SLOW; }
+  var a = document.getElementById('bgm-audio'), DAY = a.getAttribute('src'), SLOW = './걸즈파라_테마곡_느린ver_.mp3', XMAS = './songs/Shiny_Starry_Xmas_.mp3';
+  /* 크리스마스 테마를 켜 두면 낮·밤과 상관없이 크리스마스 곡이 나와요 */
+  function want(t) { return window.gpXmasOn ? XMAS : (t === 'day' ? DAY : SLOW); }
   function fade(from, to, ms, cb) { var t0 = performance.now(); (function f(n) { var k = Math.min(1, (n - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(f); else if (cb) cb(); })(t0); }
   function swapBgm(t) {
     var u = want(t); if (a.getAttribute('src') === u) return;
@@ -27999,6 +28001,7 @@ const academyFloors = [
     var v = a.volume; fade(v, 0, 700, function () { a.src = u; a.load(); a.play().catch(function () {}); fade(0, v, 1000); });
   }
   swapBgm(cur());
+  window.gpBgmRefresh = function () { swapBgm(cur()); };   // 크리스마스 테마를 켜고 끌 때 곡을 바꿔 줘요
 
   /* 테마가 바뀔 때: 알림 · 스크롤바 색 전환 · BGM 교체 */
   var SB = { day: [[227,200,240,1], [251,238,250,1]], night: [[201,178,242,1], [26,20,78,.35]], dawn: [[215,155,196,1], [243,217,236,1]] };
