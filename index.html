@@ -6196,10 +6196,11 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
                 <div class="wr-pk-colorset hidden" data-pk-colors="outfit">
                   <div class="wr-pk-crow">
                     <span class="wr-pk-clab">🎨 옷 색상</span>
+                    <button type="button" id="wr-outfit-orig" class="wr-theme-pill" style="padding:4px 10px; font-size:11.5px;" onclick="window.setWrAvatarOutfitColor('')">원래 색</button>
                     <div id="wr-dress-swatches" class="wr-pk-sw"></div>
                     <input id="wr-dress-picker" type="color" value="#ff7eb3" title="옷 색상 직접 선택" onchange="window.setWrAvatarDressColor(this.value)" style="width:26px; height:24px; border:none; background:transparent; cursor:pointer; padding:0;" />
                   </div>
-                  <span class="wr-pk-note">※ '기본 옷'만 옷 색상이 적용돼요. 나머지 옷은 그림 색 그대로 나와요.</span>
+                  <span class="wr-pk-note">※ 옷 색상은 모든 옷에 적용돼요. 다른 옷은 그림에서 가장 많이 쓰인 색 계열만 바뀌고, 흰색·검정·포인트 색은 그대로예요. '원래 색'을 누르면 그림 그대로 나와요.</span>
                   <div style="display:none; align-items:center; flex-wrap:wrap; gap:6px;">
                     <span style="font-size:11.5px; font-weight:700; color:#4a154b; min-width:56px;">리본 색:</span>
                     <button type="button" id="wr-bow-auto" class="wr-theme-pill" style="padding:4px 10px; font-size:11.5px;" onclick="window.setWrAvatarBowColor('')">자동</button>
@@ -15124,7 +15125,9 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       { id: 'out4', name: '🍃 그린 니트 & 반바지' },
       { id: 'out5', name: '🤍 터틀넥 & 팬츠' },
       { id: 'out6', name: '⚓ 세일러복' },
-      { id: 'out7', name: '🫧 민트 프릴 원피스' }
+      { id: 'out7', name: '🫧 민트 프릴 원피스' },
+      { id: 'out8', name: '🏮 중국풍 원피스' },
+      { id: 'out9', name: '🎀 메이드복' }
     ];
 
     function sanitizeWrOutfit(v) {
@@ -15139,7 +15142,9 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       { id: 'out4', name: '🍃 그린 니트 & 반바지' },
       { id: 'out5', name: '🤍 터틀넥 & 팬츠' },
       { id: 'out6', name: '⚓ 세일러복' },
-      { id: 'out7', name: '🫧 민트 프릴 원피스' }
+      { id: 'out7', name: '🫧 민트 프릴 원피스' },
+      { id: 'out8', name: '🏮 중국풍 원피스' },
+      { id: 'out9', name: '🎀 메이드복' }
     ];
     // 신발 / 양말 (옷 아래, 몸 위에 그려져요)
     const WR_SHOES = [
@@ -15159,13 +15164,19 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       { id: 'phe', name: '💗 하트 동공' },
       { id: 'pcr', name: '✚ 십자 동공' },
       { id: 'mst', name: '⭐ 별 동공' },
-      { id: 'msp', name: '🌀 소용돌이 동공' }
+      { id: 'msp', name: '🌀 소용돌이 동공' },
+      { id: 'pbr', name: '🌅 그라데이션 동공' },
+      { id: 'pdh', name: '➖ 가로선 동공' },
+      { id: 'psc', name: '✏️ 낙서 동공' },
+      { id: 'psq', name: '⬛ 네모 동공' },
+      { id: 'pca', name: '🐱 세로선 동공' }
     ];
     // 하이라이트: 눈동자 위에 얹는 하얀 반짝임 (하얀색 고정). 예전의 별·소용돌이는 '동공'으로 옮겼어요.
     const WR_PUPIL_MARKS = [
       { id: 'none', name: '✖ 없음' },
       { id: 'hl1', name: '✨ 작은 하이라이트' },
       { id: 'hl2', name: '✨ 하이라이트 2개' },
+      { id: 'hl3', name: '⚪ 타원 하이라이트' },
       { id: 'mwh', name: '⚪ 하얀 눈동자' }
     ];
     // 예전 저장본: 눈동자 무늬가 별·소용돌이였다면 동공으로 옮겨 줘요 (동공이 비어 있을 때만)
@@ -15249,6 +15260,8 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     Object.assign(GP_AV, {"eyeML":{"x":287,"y":346,"w":170,"h":120,"ext":1,"fills":["avatar/eyeML-fill.png"],"static":"avatar/eyeML-line.png","cx":393.5,"cy":420.0},"eyeMR":{"x":563,"y":342,"w":170,"h":120,"ext":1,"fills":["avatar/eyeMR-fill.png"],"static":"avatar/eyeMR-line.png","cx":627.5,"cy":416.5},"eyeNL":{"x":284,"y":346,"w":172,"h":120,"ext":1,"fills":["avatar/eyeNL-fill.png"],"static":"avatar/eyeNL-line.png","cx":393.5,"cy":420.0},"eyeNR":{"x":563,"y":342,"w":172,"h":120,"ext":1,"fills":["avatar/eyeNR-fill.png"],"static":"avatar/eyeNR-line.png","cx":627.5,"cy":416.5},"eyeOL":{"x":284,"y":346,"w":172,"h":128,"ext":1,"fills":["avatar/eyeOL-fill.png"],"static":"avatar/eyeOL-line.png","cx":393.5,"cy":420.0},"eyeOR":{"x":563,"y":342,"w":172,"h":128,"ext":1,"fills":["avatar/eyeOR-fill.png"],"static":"avatar/eyeOR-line.png","cx":627.5,"cy":416.5},"eyePL":{"x":288,"y":331,"w":170,"h":148,"ext":1,"fills":["avatar/eyePL-fill.png"],"static":"avatar/eyePL-line.png","cx":393.0,"cy":417.5},"eyePR":{"x":562,"y":326,"w":168,"h":150,"ext":1,"fills":["avatar/eyePR-fill.png"],"static":"avatar/eyePR-line.png","cx":628.0,"cy":413.5},"eyeQL":{"x":288,"y":331,"w":170,"h":156,"ext":1,"fills":["avatar/eyeQL-fill.png"],"static":"avatar/eyeQL-line.png","cx":393.0,"cy":423.5},"eyeQR":{"x":562,"y":326,"w":168,"h":158,"ext":1,"fills":["avatar/eyeQR-fill.png"],"static":"avatar/eyeQR-line.png","cx":628.0,"cy":420.0},"eyeRL":{"x":282,"y":342,"w":176,"h":140,"ext":1,"fills":["avatar/eyeRL-fill.png"],"static":"avatar/eyeRL-line.png","cx":396.0,"cy":421.5},"eyeRR":{"x":562,"y":336,"w":174,"h":142,"ext":1,"fills":["avatar/eyeRR-fill.png"],"static":"avatar/eyeRR-line.png","cx":625.0,"cy":417.0},"eyeSL":{"x":282,"y":342,"w":176,"h":152,"ext":1,"fills":["avatar/eyeSL-fill.png"],"static":"avatar/eyeSL-line.png","cx":396.0,"cy":429.0},"eyeSR":{"x":562,"y":336,"w":174,"h":156,"ext":1,"fills":["avatar/eyeSR-fill.png"],"static":"avatar/eyeSR-line.png","cx":625.0,"cy":425.0},"eyeTL":{"x":282,"y":325,"w":176,"h":160,"ext":1,"fills":["avatar/eyeTL-fill.png"],"static":"avatar/eyeTL-line.png","cx":397.0,"cy":420.5},"eyeTR":{"x":562,"y":322,"w":176,"h":160,"ext":1,"fills":["avatar/eyeTR-fill.png"],"static":"avatar/eyeTR-line.png","cx":624.5,"cy":416.5},"eyeUL":{"x":282,"y":325,"w":176,"h":172,"ext":1,"fills":["avatar/eyeUL-fill.png"],"static":"avatar/eyeUL-line.png","cx":397.0,"cy":426.5},"eyeUR":{"x":562,"y":322,"w":176,"h":172,"ext":1,"fills":["avatar/eyeUR-fill.png"],"static":"avatar/eyeUR-line.png","cx":624.5,"cy":423.0},"eyeVL":{"x":267,"y":345,"w":196,"h":122,"ext":1,"fills":["avatar/eyeVL-fill.png"],"static":"avatar/eyeVL-line.png","cx":393.5,"cy":422.0},"eyeVR":{"x":558,"y":338,"w":194,"h":124,"ext":1,"fills":["avatar/eyeVR-fill.png"],"static":"avatar/eyeVR-line.png","cx":627.5,"cy":417.5},"eyeWL":{"x":267,"y":345,"w":196,"h":130,"ext":1,"fills":["avatar/eyeWL-fill.png"],"static":"avatar/eyeWL-line.png","cx":393.5,"cy":422.0},"eyeWR":{"x":558,"y":338,"w":194,"h":134,"ext":1,"fills":["avatar/eyeWR-fill.png"],"static":"avatar/eyeWR-line.png","cx":627.5,"cy":417.5},"eyeXL":{"x":267,"y":351,"w":196,"h":116,"ext":1,"fills":["avatar/eyeXL-fill.png"],"static":"avatar/eyeXL-line.png","cx":393.5,"cy":422.0},"eyeXR":{"x":558,"y":346,"w":194,"h":116,"ext":1,"fills":["avatar/eyeXR-fill.png"],"static":"avatar/eyeXR-line.png","cx":627.5,"cy":417.5}});
     // 꾸미기 손그림 파츠 4종 (왕관 · 파란 머리핀 · 외알 안경 · 가는 안경): 그림은 avatar/ 폴더의 파일로 불러와요
     Object.assign(GP_AV, {"acc_bluepins":{"x":706,"y":282,"w":64,"h":90,"ext":1,"full":"avatar/acc-bluepins.png"},"acc_monocle":{"x":532,"y":326,"w":195,"h":239,"ext":1,"full":"avatar/acc-monocle.png"},"acc_thinglasses":{"x":285,"y":366,"w":452,"h":142,"ext":1,"full":"avatar/acc-thinglasses.png"}});
+    Object.assign(GP_AV, {"pp_pbrL":{"x":346,"y":374,"w":94,"h":72,"ext":1,"fills":["avatar/pp_pbrL-fill.png"],"static":"avatar/pp_pbrL-line.png"},"pp_pbrR":{"x":581,"y":369,"w":97,"h":75,"ext":1,"fills":["avatar/pp_pbrR-fill.png"],"static":"avatar/pp_pbrR-line.png"},"pp_pdhL":{"x":350,"y":417,"w":86,"h":11,"ext":1,"fills":["avatar/pp_pdhL-fill.png"]},"pp_pdhR":{"x":585,"y":413,"w":86,"h":11,"ext":1,"fills":["avatar/pp_pdhR-fill.png"]},"pp_pscL":{"x":377,"y":400,"w":40,"h":45,"ext":1,"fills":["avatar/pp_pscL-fill.png"]},"pp_pscR":{"x":609,"y":396,"w":39,"h":45,"ext":1,"fills":["avatar/pp_pscR-fill.png"]},"pp_psqL":{"x":353,"y":382,"w":79,"h":77,"ext":1,"fills":["avatar/pp_psqL-fill.png"]},"pp_psqR":{"x":588,"y":378,"w":78,"h":77,"ext":1,"fills":["avatar/pp_psqR-fill.png"]},"pp_pcaL":{"x":392,"y":393,"w":10,"h":58,"ext":1,"fills":["avatar/pp_pcaL-fill.png"]},"pp_pcaR":{"x":618,"y":389,"w":10,"h":58,"ext":1,"fills":["avatar/pp_pcaR-fill.png"]},"pm_hl3L":{"x":333,"y":417,"w":29,"h":16,"ext":1,"static":"avatar/pm_hl3L-line.png"},"pm_hl3R":{"x":572,"y":418,"w":28,"h":15,"ext":1,"static":"avatar/pm_hl3R-line.png"}});
+    Object.assign(GP_AV, {"out8":{"x":325,"y":591,"w":377,"h":268,"ext":1,"full":"avatar/out8.png"},"out9":{"x":370,"y":592,"w":288,"h":302,"ext":1,"full":"avatar/out9.png"}});
     function gpAvBlush(id, color) {
       if (!id || id === 'none' || !/^blush[0-9]+$/.test(id)) return '';
       const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#ffdcd2';
@@ -15297,6 +15310,125 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       return `<rect x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" fill="${color}" mask="url(#gpavm-${k}-${i})"/>`;
     }
     function gpAvLine(k) { return GP_AV[k].static ? `<use href="#gpavs-${k}"/>` : ''; }
+    // ===== 의상 색 바꾸기 =====
+    // 의상 그림(PNG)에서 '가장 많이 쓰인 색'을 찾아서, 그 색 계열(같은 색조) 부분만 고른 색으로 바꿔요.
+    // 흰색·검정·외곽선·다른 색 포인트(리본 등)는 그대로 남아요. 한 번 만든 색은 기억해 둬요.
+    var GP_AV_TINT = { src: {}, dom: {}, cache: {}, busy: {} };
+    function gpAvRgb2Hsl(r, g, b) {
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, c = mx - mn;
+      let h = 0, s = 0;
+      if (c > 0) {
+        s = c / (1 - Math.abs(2 * l - 1));
+        if (mx === r) h = ((g - b) / c + 6) % 6;
+        else if (mx === g) h = (b - r) / c + 2;
+        else h = (r - g) / c + 4;
+        h *= 60;
+      }
+      return [h, s, l];
+    }
+    function gpAvHsl2Rgb(h, s, l) {
+      const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+      return [r + m, g + m, b + m];
+    }
+    function gpAvHueDiff(a, b) { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+    function gpAvTintAnalyze(data) {
+      const bins = new Float64Array(72);
+      let W = 0, N = 0, nl = 0, nc = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 200) continue;
+        N++;
+        const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+        const [h, s, l] = gpAvRgb2Hsl(r, g, b), c = Math.max(r, g, b) - Math.min(r, g, b);
+        if (l < 0.12 || l > 0.93) continue;
+        nl += l; nc++;
+        if (c < 0.18) continue;
+        bins[Math.floor(h / 5) % 72] += c; W += c;
+      }
+      if (!N || W / N < 0.04) return { neutral: true, l: nc ? nl / nc : 0.6 };   // 흰색·회색·검정 위주의 옷
+      let best = 0, bv = -1;
+      for (let b = 0; b < 72; b++) {
+        const v = bins[(b + 71) % 72] + bins[b] + bins[(b + 1) % 72];
+        if (v > bv) { bv = v; best = b; }
+      }
+      const center = best * 5 + 2.5;
+      let sx = 0, sy = 0, ss = 0, sl = 0, sw = 0, sc = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 200) continue;
+        const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+        const [h, s, l] = gpAvRgb2Hsl(r, g, b), c = Math.max(r, g, b) - Math.min(r, g, b);
+        if (c < 0.18 || l < 0.12 || l > 0.93 || gpAvHueDiff(h, center) > 25) continue;
+        sx += Math.cos(h * Math.PI / 180) * c; sy += Math.sin(h * Math.PI / 180) * c;
+        ss += s * c; sl += l * c; sw += c; sc += c * c;
+      }
+      if (!sw) return { neutral: true, l: nc ? nl / nc : 0.6 };
+      return { neutral: false, h: (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360, s: ss / sw, l: sl / sw, c: sc / sw };
+    }
+    function gpAvTintRender(k, img, tint) {
+      const cv = document.createElement('canvas');
+      cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      const cx = cv.getContext('2d');
+      cx.drawImage(img, 0, 0);
+      const im = cx.getImageData(0, 0, cv.width, cv.height), data = im.data;   // (file:// 로 열면 여기서 막혀요 → 웹에 올리면 돼요)
+      const A = GP_AV_TINT.dom[k] || (GP_AV_TINT.dom[k] = gpAvTintAnalyze(data));
+      const n = parseInt(tint.slice(1), 16);
+      const [tH, tS, tL] = gpAvRgb2Hsl((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255);
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] === 0) continue;
+        const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+        const [h, s, l] = gpAvRgb2Hsl(r, g, b), c = Math.max(r, g, b) - Math.min(r, g, b);
+        let wt = 0, nh = h, ns = s, nl = l;
+        if (!A.neutral) {
+          if (c < 0.08) continue;
+          const dh = gpAvHueDiff(h, A.h);
+          wt = dh <= 20 ? 1 : (dh >= 36 ? 0 : (36 - dh) / 16);
+          wt *= Math.min(1, c / 0.18);
+          if (wt <= 0) continue;
+          nh = (tH + (h - A.h) + 720) % 360;
+          nl = clamp(l + (tL - A.l) * Math.min(1, l / 0.35) * Math.min(1, (1 - l) / 0.2), 0, 1);
+          // 채도는 '색의 진하기(chroma)' 비율로 옮겨서, 어두운 그림자 부분이 너무 진해지지 않게 해요
+          const ratio = clamp(((1 - Math.abs(2 * tL - 1)) * tS) / Math.max(A.c, 0.05), 0.3, 2.5);
+          ns = clamp((c * ratio) / Math.max(1 - Math.abs(2 * nl - 1), 0.08), 0, 1);
+        } else {
+          if (l <= 0.12 || l >= 0.97) continue;
+          wt = clamp((l - 0.12) / 0.13, 0, 1);
+          nh = tH; ns = tS; nl = clamp(tL + (l - A.l), 0.05, 0.97);
+        }
+        const [R, G, B] = gpAvHsl2Rgb(nh, ns, nl);
+        data[i] = Math.round((r * (1 - wt) + R * wt) * 255);
+        data[i + 1] = Math.round((g * (1 - wt) + G * wt) * 255);
+        data[i + 2] = Math.round((b * (1 - wt) + B * wt) * 255);
+      }
+      cx.putImageData(im, 0, 0);
+      return cv.toDataURL('image/png');
+    }
+    function gpAvTintHref(k, tint) {
+      const d = GP_AV[k];
+      if (!tint || !/^#[0-9a-f]{6}$/i.test(tint)) return d.full;
+      const ck = k + '|' + tint.toLowerCase();
+      const c = GP_AV_TINT.cache[ck];
+      if (c) return c === 'fail' ? d.full : c;
+      if (!GP_AV_TINT.busy[ck]) {
+        GP_AV_TINT.busy[ck] = 1;
+        const done = (res) => {
+          GP_AV_TINT.cache[ck] = res || 'fail';
+          delete GP_AV_TINT.busy[ck];
+          if (res) document.querySelectorAll('image[data-gpav-tint="' + ck + '"]').forEach(el => el.setAttribute('href', res));
+        };
+        const run = (img) => { try { done(gpAvTintRender(k, img, tint.toLowerCase())); } catch (e) { console.warn('옷 색을 바꾸지 못했어요:', e); done(null); } };
+        if (GP_AV_TINT.src[k]) run(GP_AV_TINT.src[k]);
+        else {
+          const img = new Image();
+          img.onload = () => { GP_AV_TINT.src[k] = img; run(img); };
+          img.onerror = () => done(null);
+          img.src = d.full;
+        }
+      }
+      return d.full;
+    }
     function gpAvDarken(hex, f) {
       const n = parseInt(hex.slice(1), 16);
       const c = v => Math.max(0, Math.min(255, Math.round(v * f)));
@@ -15331,10 +15463,11 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       const body = id === 'hl2' ? dot(-17, -19, 9.5) + dot(16, 17, 4.5) : dot(-17, -19, 7.5);
       return `<g ${gpAvXfAt(pc.x, pc.y, side, eye, 0.8, false)}>${body}</g>`;
     }
-    function gpAvPupil(side, eyeFill, pup, eye) {
+    // part: 'pupil' = 동공만(눈 외곽선 아래), 'mark' = 하이라이트만(눈 외곽선 위)
+    function gpAvPupil(side, eyeFill, pup, eye, part) {
       if (!pup) return '';
       let h = '';
-      if (pup.shape && pup.shape !== 'none') {
+      if (part !== 'mark' && pup.shape && pup.shape !== 'none') {
         if (pup.shape === 'mst' || pup.shape === 'msp') {
           // 별 · 소용돌이 동공: 하얀 그림 그대로
           const k = 'pm_' + pup.shape + side;
@@ -15344,7 +15477,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
           if (GP_AV[k]) h += `<g ${gpAvPupilXf(k, side, eye)}>` + gpAvFill(k, 0, pup.color || gpAvDarken(eyeFill, 0.55)) + gpAvLine(k) + '</g>';
         }
       }
-      if (pup.mark && pup.mark !== 'none') {
+      if (part !== 'pupil' && pup.mark && pup.mark !== 'none') {
         if (pup.mark === 'hl1' || pup.mark === 'hl2') {
           h += gpAvHighlight(pup.mark, side, eye);
         } else {
@@ -15368,7 +15501,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       const one = (side, fill) => {
         const k = 'eye' + ((shape && shape !== 'auto' && GP_AV['eye' + shape + side]) ? shape : (ex.eye || 'A')) + side, d = GP_AV[k];
         const rot = (side === 'L' ? 1 : -1) * ex.rot;
-        return `<g transform="translate(${d.cx} ${d.cy}) rotate(${rot}) scale(${ex.es}) translate(${-d.cx} ${-d.cy})">${gpAvFill(k, 0, fill)}${gpAvPupil(side, fill, pup, d)}${gpAvLine(k)}</g>`;
+        return `<g transform="translate(${d.cx} ${d.cy}) rotate(${rot}) scale(${ex.es}) translate(${-d.cx} ${-d.cy})">${gpAvFill(k, 0, fill)}${gpAvPupil(side, fill, pup, d, 'pupil')}${gpAvLine(k)}${gpAvPupil(side, fill, pup, d, 'mark')}</g>`;
       };
       return one('L', fillL) + one('R', fillR);
     }
@@ -15384,7 +15517,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       return `<g transform="translate(${cx} ${cy}) scale(${m[0]} ${m[1]}) translate(${-cx} ${-cy})">${gpAvFill('mouth', 0, color)}${gpAvLine('mouth')}</g>`;
     }
 
-    function buildAvatarFigureSvg(styleId, exprId, hairFill, hairStroke, leftEyeFill, rightEyeFill, dressFill, acc, accFill, bangsId, flipBack, flipFront, outfitId, bowColor, skinColor, mouthColor, mouthShape, eyeShape, backHairId, sideHairId, shoesId, pupilId, pupilMarkId, pupilColor, browId, blushId, blushColor) {
+    function buildAvatarFigureSvg(styleId, exprId, hairFill, hairStroke, leftEyeFill, rightEyeFill, dressFill, acc, accFill, bangsId, flipBack, flipFront, outfitId, bowColor, skinColor, mouthColor, mouthShape, eyeShape, backHairId, sideHairId, shoesId, pupilId, pupilMarkId, pupilColor, browId, blushId, blushColor, outfitTint) {
       if (typeof GP_AV === 'undefined' || !GP_AV) return buildAvatarFigureSvgLegacy.apply(null, arguments);
       gpAvEnsureDefs();
       const ok = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
@@ -15402,7 +15535,11 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       const backKey = (backHairId && backHairId !== 'default' && GP_AV[backHairId]) ? backHairId : 'hairback';
       const outKey = (outfitId && GP_AV[outfitId] && GP_AV[outfitId].full) ? outfitId : '';
       const shoeKey = (shoesId && GP_AV[shoesId] && GP_AV[shoesId].full) ? shoesId : '';
-      const full = (k) => { const d = GP_AV[k]; return `<image x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" preserveAspectRatio="none" href="${d.full}"/>`; };
+      const full = (k, tint) => {
+        const d = GP_AV[k];
+        const tt = ok(tint, '');
+        return `<image x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" preserveAspectRatio="none"${tt ? ` data-gpav-tint="${k}|${tt.toLowerCase()}"` : ''} href="${tt ? gpAvTintHref(k, tt) : d.full}"/>`;
+      };
       const sideKey = (sideHairId && sideHairId !== 'default' && GP_AV[sideHairId]) ? sideHairId : 'hairside';
       const A = acc || {};
       // 액세서리는 모든 헤어스타일에서 같은 위치에 붙어요 (그래서 'short' 기준 고정)
@@ -15413,7 +15550,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
           ${mirrorIf(part(gpAvFill(backKey, 0, hair) + gpAvLine(backKey)), flipBack)}
           ${part(gpAvFill('body', 0, skin) + gpAvLine('body'))}
           ${shoeKey ? part(full(shoeKey)) : ''}
-          ${outKey ? part(full(outKey)) : part(gpAvFill('bag', 0, dress) + gpAvFill('bag', 1, gpAvDarken(dress, 0.88)) + gpAvLine('bag'))}
+          ${outKey ? part(full(outKey, outfitTint)) : part(gpAvFill('bag', 0, dress) + gpAvFill('bag', 1, gpAvDarken(dress, 0.88)) + gpAvLine('bag'))}
           ${accSvg('neck')}
           ${part(gpAvBlush(blushId, blushColor))}
           ${part(gpAvLine('nose') + gpAvMouth(ex, mouth, mouthShape) + gpAvEyes(ex, eyeL, eyeR, eyeShape, pup))}
@@ -16871,6 +17008,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     let wrAvatarOddEye = false;
     let wrAvatarEyeColor2 = '#0284c7';
     let wrAvatarDressColor = '#ff7eb3';
+    let wrAvatarOutfitColor = '';   // 기본 옷이 아닌 옷의 색 ('' = 그림 원래 색)
     let wrAvatarAcc = { head: 'none', hair: 'none', face: 'none', neck: 'none', back: 'none' };
     let wrAvatarAccColor = '#ff7eb3';
     let wrAvatarBangs = 'default';
@@ -17007,6 +17145,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
             wrAvatarEyeColor = parsed.eyeColor || '#5b21b6';
             wrAvatarEyeColor2 = parsed.eyeColor2 || '#0284c7';
             wrAvatarDressColor = parsed.dressColor || '#ff7eb3';
+            wrAvatarOutfitColor = /^#[0-9a-f]{6}$/i.test(parsed.outfitColor || '') ? parsed.outfitColor : '';
             wrAvatarOddEye = Boolean(parsed.oddEye);
             if (wrAvatarEyeColor === 'odd_pink_blue') { wrAvatarEyeColor = '#e11d48'; wrAvatarEyeColor2 = '#0284c7'; wrAvatarOddEye = true; }
             wrAvatarHairStyle = WR_HAIR_STYLES.some(h => h.id === parsed.hairStyle) ? parsed.hairStyle : 'twintail';
@@ -17043,6 +17182,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       wrAvatarEyeColor = '#5b21b6';
       wrAvatarEyeColor2 = '#0284c7';
       wrAvatarDressColor = '#ff7eb3';
+      wrAvatarOutfitColor = '';
       wrAvatarOddEye = false;
       wrAvatarHairStyle = 'twintail';
       wrAvatarExpression = 'smile';
@@ -17311,7 +17451,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       <!-- 내 아이돌 아바타 -->
         <g class="wr-avatar-drag" data-view="vip" transform="${wrAvTf(wrAvXY('vip').x, wrAvXY('vip').y)}" style="cursor:grab;">
           <ellipse cx="0" cy="24" rx="18" ry="4.5" fill="rgba(232,67,147,0.22)"/>
-          ${buildAvatarFigureSvg(wrAvatarHairStyle, wrAvatarExpression, hairFill, hairStroke, leftEyeFill, rightEyeFill, wrAvatarDressColor, wrAvatarAcc, wrAvatarAccColor, wrAvatarBangs, wrAvatarFlipBack, wrAvatarFlipFront, wrAvatarOutfit, wrAvatarBowColor, wrAvatarSkinColor, '', wrAvatarMouth, wrAvatarEyeShape, wrAvatarBackHair, wrAvatarSideHair, wrAvatarShoes, wrAvatarPupil, wrAvatarPupilMark, wrAvatarPupilColor, wrAvatarBrow, wrAvatarBlush, wrAvatarBlushColor)}
+          ${buildAvatarFigureSvg(wrAvatarHairStyle, wrAvatarExpression, hairFill, hairStroke, leftEyeFill, rightEyeFill, wrAvatarDressColor, wrAvatarAcc, wrAvatarAccColor, wrAvatarBangs, wrAvatarFlipBack, wrAvatarFlipFront, wrAvatarOutfit, wrAvatarBowColor, wrAvatarSkinColor, '', wrAvatarMouth, wrAvatarEyeShape, wrAvatarBackHair, wrAvatarSideHair, wrAvatarShoes, wrAvatarPupil, wrAvatarPupilMark, wrAvatarPupilColor, wrAvatarBrow, wrAvatarBlush, wrAvatarBlushColor, wrAvatarOutfitColor)}
           <!-- 이름표 -->
           <g transform="translate(0, ${avatarTagDy})">
             <rect x="-46" y="-43" width="92" height="16" rx="8" fill="rgba(255,255,255,0.92)" stroke="#ff7eb3" stroke-width="1.4"/>
@@ -17599,7 +17739,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         <!-- 내 아이돌 아바타 캐릭터 (머리색 & 눈색 적용) -->
         <g class="wr-avatar-drag" data-view="main" transform="${wrAvTf(wrAvXY('main').x, wrAvXY('main').y)}" style="cursor:grab;">
           <ellipse cx="0" cy="24" rx="18" ry="4.5" fill="rgba(232,67,147,0.22)"/>
-          ${buildAvatarFigureSvg(wrAvatarHairStyle, wrAvatarExpression, hairFill, hairStroke, leftEyeFill, rightEyeFill, wrAvatarDressColor, wrAvatarAcc, wrAvatarAccColor, wrAvatarBangs, wrAvatarFlipBack, wrAvatarFlipFront, wrAvatarOutfit, wrAvatarBowColor, wrAvatarSkinColor, '', wrAvatarMouth, wrAvatarEyeShape, wrAvatarBackHair, wrAvatarSideHair, wrAvatarShoes, wrAvatarPupil, wrAvatarPupilMark, wrAvatarPupilColor, wrAvatarBrow, wrAvatarBlush, wrAvatarBlushColor)}
+          ${buildAvatarFigureSvg(wrAvatarHairStyle, wrAvatarExpression, hairFill, hairStroke, leftEyeFill, rightEyeFill, wrAvatarDressColor, wrAvatarAcc, wrAvatarAccColor, wrAvatarBangs, wrAvatarFlipBack, wrAvatarFlipFront, wrAvatarOutfit, wrAvatarBowColor, wrAvatarSkinColor, '', wrAvatarMouth, wrAvatarEyeShape, wrAvatarBackHair, wrAvatarSideHair, wrAvatarShoes, wrAvatarPupil, wrAvatarPupilMark, wrAvatarPupilColor, wrAvatarBrow, wrAvatarBlush, wrAvatarBlushColor, wrAvatarOutfitColor)}
           <!-- 이름표 -->
           <g transform="translate(0, ${avatarTagDy})">
             <rect x="-46" y="-43" width="92" height="16" rx="8" fill="rgba(255,255,255,0.92)" stroke="#ff7eb3" stroke-width="1.4"/>
@@ -17791,17 +17931,20 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       if (eye2Picker && wrAvatarEyeColor2.startsWith('#')) eye2Picker.value = wrAvatarEyeColor2;
       const prevSvg = document.getElementById('wr-avatar-preview');
       if (prevSvg) {
-        prevSvg.innerHTML = buildAvatarFigureSvg(wrAvatarHairStyle, wrAvatarExpression, hairFill, hairStroke, leftEyeFill, rightEyeFill, wrAvatarDressColor, wrAvatarAcc, wrAvatarAccColor, wrAvatarBangs, wrAvatarFlipBack, wrAvatarFlipFront, wrAvatarOutfit, wrAvatarBowColor, wrAvatarSkinColor, '', wrAvatarMouth, wrAvatarEyeShape, wrAvatarBackHair, wrAvatarSideHair, wrAvatarShoes, wrAvatarPupil, wrAvatarPupilMark, wrAvatarPupilColor, wrAvatarBrow, wrAvatarBlush, wrAvatarBlushColor);
+        prevSvg.innerHTML = buildAvatarFigureSvg(wrAvatarHairStyle, wrAvatarExpression, hairFill, hairStroke, leftEyeFill, rightEyeFill, wrAvatarDressColor, wrAvatarAcc, wrAvatarAccColor, wrAvatarBangs, wrAvatarFlipBack, wrAvatarFlipFront, wrAvatarOutfit, wrAvatarBowColor, wrAvatarSkinColor, '', wrAvatarMouth, wrAvatarEyeShape, wrAvatarBackHair, wrAvatarSideHair, wrAvatarShoes, wrAvatarPupil, wrAvatarPupilMark, wrAvatarPupilColor, wrAvatarBrow, wrAvatarBlush, wrAvatarBlushColor, wrAvatarOutfitColor);
       }
       const dressWrap = document.getElementById('wr-dress-swatches');
       if (dressWrap) {
+        const tintCur = (wrAvatarOutfit === 'dress' ? wrAvatarDressColor : wrAvatarOutfitColor) || '';
         dressWrap.innerHTML = WR_DRESS_COLORS.map(c => `
-          <button type="button" class="wr-color-swatch ${wrAvatarDressColor.toLowerCase() === c.hex.toLowerCase() ? 'active' : ''}"
+          <button type="button" class="wr-color-swatch ${tintCur.toLowerCase() === c.hex.toLowerCase() ? 'active' : ''}"
             style="background:${c.hex}; border-color:${c.hex === '#ffffff' ? '#e9d5ff' : '#fff'};" title="${c.name}" onclick="window.setWrAvatarDressColor('${c.hex}')"></button>
         `).join('');
       }
       const dressPicker = document.getElementById('wr-dress-picker');
-      if (dressPicker && wrAvatarDressColor.startsWith('#')) dressPicker.value = wrAvatarDressColor;
+      { const cur = (wrAvatarOutfit === 'dress' ? wrAvatarDressColor : wrAvatarOutfitColor) || wrAvatarDressColor; if (dressPicker && cur.startsWith('#')) dressPicker.value = cur; }
+      const outOrig = document.getElementById('wr-outfit-orig');
+      if (outOrig) { outOrig.style.display = wrAvatarOutfit === 'dress' ? 'none' : ''; outOrig.classList.toggle('active', !wrAvatarOutfitColor); }
       // 액세서리 (슬롯별 선택 · 색상)
       const accWrap = document.getElementById('wr-acc-groups');
       if (accWrap) {
@@ -17996,7 +18139,13 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
 
     window.setWrAvatarDressColor = (hex) => {
       playClick();
-      wrAvatarDressColor = hex;
+      if (wrAvatarOutfit === 'dress') wrAvatarDressColor = hex;   // 기본 옷은 면 색이 바뀌고
+      else wrAvatarOutfitColor = hex;                             // 다른 옷은 그림의 주된 색이 바뀌어요
+      renderWaitingRoomScene();
+    };
+    window.setWrAvatarOutfitColor = (hex) => {
+      playClick();
+      wrAvatarOutfitColor = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '';
       renderWaitingRoomScene();
     };
 
@@ -18050,7 +18199,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       const rE = wrAvatarOddEye ? (wrAvatarEyeColor2 || '#0284c7') : lE;
       let body = '';
       try {
-        body = buildAvatarFigureSvg(wrAvatarHairStyle, g('expr', wrAvatarExpression), hairFill, shadeHexColor(hairFill, -28), lE, rE, wrAvatarDressColor, g('acc', wrAvatarAcc), wrAvatarAccColor, g('bangs', wrAvatarBangs), wrAvatarFlipBack, wrAvatarFlipFront, g('outfit', wrAvatarOutfit), wrAvatarBowColor, wrAvatarSkinColor, '', g('mouth', wrAvatarMouth), g('eyeShape', wrAvatarEyeShape), g('back', wrAvatarBackHair), g('side', wrAvatarSideHair), g('shoes', wrAvatarShoes), g('pupil', wrAvatarPupil), g('mark', wrAvatarPupilMark), wrAvatarPupilColor, g('brow', wrAvatarBrow), g('blush', wrAvatarBlush), wrAvatarBlushColor);
+        body = buildAvatarFigureSvg(wrAvatarHairStyle, g('expr', wrAvatarExpression), hairFill, shadeHexColor(hairFill, -28), lE, rE, wrAvatarDressColor, g('acc', wrAvatarAcc), wrAvatarAccColor, g('bangs', wrAvatarBangs), wrAvatarFlipBack, wrAvatarFlipFront, g('outfit', wrAvatarOutfit), wrAvatarBowColor, wrAvatarSkinColor, '', g('mouth', wrAvatarMouth), g('eyeShape', wrAvatarEyeShape), g('back', wrAvatarBackHair), g('side', wrAvatarSideHair), g('shoes', wrAvatarShoes), g('pupil', wrAvatarPupil), g('mark', wrAvatarPupilMark), wrAvatarPupilColor, g('brow', wrAvatarBrow), g('blush', wrAvatarBlush), wrAvatarBlushColor, wrAvatarOutfitColor);
       } catch (e) { console.warn(e); }
       return `<svg viewBox="${crop}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
     }
@@ -18119,6 +18268,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       wrAvatarOddEye = false;
       wrAvatarSkinColor = hexOf(WR_SKIN_COLORS);
       wrAvatarDressColor = hexOf(WR_DRESS_COLORS);
+      wrAvatarOutfitColor = '';
       wrAvatarPupilColor = '';
       wrAvatarBlushColor = '';
       wrAvatarBowColor = '';
@@ -18139,6 +18289,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       wrAvatarEyeColor = '#5b21b6';
       wrAvatarEyeColor2 = '#0284c7';
       wrAvatarDressColor = '#ff7eb3';
+      wrAvatarOutfitColor = '';
       wrAvatarOddEye = false;
       wrAvatarHairStyle = 'twintail';
       wrAvatarExpression = 'smile';
@@ -18461,6 +18612,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         eyeColor: wrAvatarEyeColor,
         eyeColor2: wrAvatarEyeColor2,
         dressColor: wrAvatarDressColor,
+        outfitColor: wrAvatarOutfitColor,
         oddEye: wrAvatarOddEye,
         hairStyle: wrAvatarHairStyle,
         expression: wrAvatarExpression,
@@ -18524,7 +18676,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       if (wrVisitTarget) return;
       playClick();
       const msgEl = document.getElementById('wr-avatar-save-msg');
-      const avatarKeys = ['skinColor', 'hairColor', 'eyeColor', 'eyeColor2', 'dressColor', 'oddEye', 'hairStyle', 'expression', 'bangs', 'hairBack', 'hairSide', 'shoes', 'pupil', 'pupilMark', 'pupilColor', 'blushColor', 'brow', 'blush', 'outfit', 'bowColor', 'flipFront', 'flipBack', 'acc', 'accColor'];
+      const avatarKeys = ['skinColor', 'hairColor', 'eyeColor', 'eyeColor2', 'dressColor', 'outfitColor', 'oddEye', 'hairStyle', 'expression', 'bangs', 'hairBack', 'hairSide', 'shoes', 'pupil', 'pupilMark', 'pupilColor', 'blushColor', 'mouth', 'eyeShape', 'brow', 'blush', 'outfit', 'bowColor', 'flipFront', 'flipBack', 'acc', 'accColor'];
       const cur = wrCollectData();
       let base = null;
       try { base = wrReadSaved(); } catch (_) {}   // 계정에 저장된 배치를 기준으로 아바타만 바꿔요
@@ -18587,6 +18739,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       wrAvatarEyeColor = wrHex(p.eyeColor, '#5b21b6');
       wrAvatarEyeColor2 = wrHex(p.eyeColor2, '#0284c7');
       wrAvatarDressColor = wrHex(p.dressColor, '#ff7eb3');
+      wrAvatarOutfitColor = wrHex(p.outfitColor, '');
       wrAvatarOddEye = Boolean(p.oddEye);
       wrAvatarHairStyle = WR_HAIR_STYLES.some(h => h.id === p.hairStyle) ? p.hairStyle : 'twintail';
       wrAvatarExpression = 'smile';
@@ -22061,7 +22214,7 @@ const academyFloors = [
       gl && (gl.baseExpr = baseExpr);
       return `<svg viewBox="-32 -56 64 82" aria-hidden="true">
         <ellipse cx="0" cy="24" rx="18" ry="4.5" fill="rgba(74,21,75,0.22)"/>
-        ${buildAvatarFigureSvg(style, useExpr, hair, stroke, eyeL, eyeR, dress, sanitizeWrAcc(p.acc), accColor, sanitizeWrBangs(p.bangs), Boolean(p.flipBack), Boolean(p.flipFront), sanitizeWrOutfit(p.outfit), wrHex(p.bowColor, ''), wrHex(p.skinColor, '#fff1f2'), '', sanitizeWrMouth(p.mouth), wrEyeShapeCompat(p.eyeShape, p.expression), sanitizeWrBackHair(p.hairBack), sanitizeWrSideHair(p.hairSide), sanitizeWrShoes(p.shoes), sanitizeWrPupil(p.pupil), sanitizeWrPupilMark(p.pupilMark), wrHex(p.pupilColor, ''), sanitizeWrBrow(p.brow), sanitizeWrBlush(p.blush), wrHex(p.blushColor, ''))}
+        ${buildAvatarFigureSvg(style, useExpr, hair, stroke, eyeL, eyeR, dress, sanitizeWrAcc(p.acc), accColor, sanitizeWrBangs(p.bangs), Boolean(p.flipBack), Boolean(p.flipFront), sanitizeWrOutfit(p.outfit), wrHex(p.bowColor, ''), wrHex(p.skinColor, '#fff1f2'), '', sanitizeWrMouth(p.mouth), wrEyeShapeCompat(p.eyeShape, p.expression), sanitizeWrBackHair(p.hairBack), sanitizeWrSideHair(p.hairSide), sanitizeWrShoes(p.shoes), sanitizeWrPupil(wrMigratePupil(p.pupil, p.pupilMark).pupil), sanitizeWrPupilMark(wrMigratePupil(p.pupil, p.pupilMark).mark), wrHex(p.pupilColor, ''), sanitizeWrBrow(p.brow), sanitizeWrBlush(p.blush), wrHex(p.blushColor, ''), wrHex(p.outfitColor, ''))}
       </svg>`;
     }
     function glSetExpr(expr) {
