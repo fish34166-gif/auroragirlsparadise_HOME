@@ -19284,6 +19284,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     function wApply() {
       const on = wOwned() && localStorage.getItem('gp_winter_on') === '1';
       document.documentElement.classList.toggle('gp-winter', on); wSnow(on || xActive());
+      try { if (window.gpBgmRefresh) window.gpBgmRefresh(); } catch (_) {}
       const b = document.getElementById('gp-winter-btn');
       if (b) b.innerHTML = '겨울 눈 ' + (wOwned() ? (on ? '· 켜짐 ✓' : '· 눌러서 켜기') : `· ${WINTER_PRICE}P로 구매`);
     }
@@ -28022,14 +28023,17 @@ const academyFloors = [
   document.addEventListener('visibilitychange', function () { if (!document.hidden) twilight(); });
 
   /* 테마별 BGM: 낮은 기본곡, 밤·새벽은 느린 버전 */
-  var a = document.getElementById('bgm-audio'), DAY = a.getAttribute('src'), SLOW = './걸즈파라_테마곡_느린ver_.mp3', XMAS = './songs/Shiny_Starry_Xmas_.mp3', XMAS_NIGHT = './songs/Shiny_Starry_Xmas_-2.mp3';
+  var a = document.getElementById('bgm-audio'), DAY = a.getAttribute('src'), SLOW = './걸즈파라_테마곡_느린ver_.mp3', XMAS = './songs/Shiny_Starry_Xmas_.mp3', XMAS_NIGHT = './songs/Shiny_Starry_Xmas_-2.mp3', WINTER = './걸즈파라_겨울눈_테마.mp3';
   /* 크리스마스 테마: 낮에는 기본 크리스마스 곡, 밤·새벽에는 두 번째 곡이 나와요 */
-  function want(t) { return window.gpXmasOn ? (t === 'day' ? XMAS : XMAS_NIGHT) : (t === 'day' ? DAY : SLOW); }
-  function fade(from, to, ms, cb) { var t0 = performance.now(); (function f(n) { var k = Math.min(1, (n - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(f); else if (cb) cb(); })(t0); }
+  /* 겨울 눈 테마: 켜져 있으면 낮·밤·새벽 모두 겨울 곡이 나와요 */
+  function want(t) { if (window.gpXmasOn) return t === 'day' ? XMAS : XMAS_NIGHT; if (root.classList.contains('gp-winter')) return WINTER; return t === 'day' ? DAY : SLOW; }
+  var vol = a.volume, fadeId = 0;   // 곡을 연달아 바꿔도 원래 음량으로 돌아오게 해요
+  function fade(from, to, ms, cb) { var id = ++fadeId, t0 = performance.now(); (function f(n) { if (id !== fadeId) return; var k = Math.min(1, (n - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(f); else if (cb) cb(); })(t0); }
   function swapBgm(t) {
-    var u = want(t); if (a.getAttribute('src') === u) return;
-    if (a.paused) { a.src = u; return; }
-    var v = a.volume; fade(v, 0, 700, function () { a.src = u; a.load(); a.play().catch(function () {}); fade(0, v, 1000); });
+    var u = want(t);
+    if (a.paused) { fadeId++; a.volume = vol; if (a.getAttribute('src') !== u) a.src = u; return; }
+    if (a.getAttribute('src') === u) { fade(a.volume, vol, 500); return; }
+    fade(a.volume, 0, 700, function () { a.src = u; a.load(); a.play().catch(function () {}); fade(0, vol, 1000); });
   }
   swapBgm(cur());
   window.gpBgmRefresh = function () { swapBgm(cur()); };   // 크리스마스 테마를 켜고 끌 때 곡을 바꿔 줘요
