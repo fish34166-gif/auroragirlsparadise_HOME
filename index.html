@@ -29161,15 +29161,21 @@ window.openTvLive = () => { play = null; msg = ''; root.hidden = false; connect(
 })();
 </script>
 <style id="me-book-style">
-#page-me:not(.hidden){background:radial-gradient(circle at 13px 14px,#fff 0 5px,#c9779f 6px 7px,transparent 8px) 0 0/26px 34px repeat-y,linear-gradient(135deg,#ffb9d8,#d9c2ff);border-radius:26px;padding:12px 12px 14px 30px;gap:10px!important;box-shadow:0 8px 0 #d995bd}
+/* 파스텔 프리즘 다꾸 바인더: 홈페이지 색·둥근 흰 테두리·반짝이 무늬를 그대로 써요 */
+#page-me:not(.hidden){position:relative;gap:12px!important;margin-top:18px;padding:30px 16px 18px 40px;border:4px solid #fff;border-radius:22px 38px 38px 22px;background:var(--pp-tile,none),linear-gradient(150deg,#ffd3e9 0%,#eadcff 58%,#d6ecff 100%);box-shadow:0 0 0 2px #f6cfe5,0 9px 0 #e6c3e4,0 22px 34px -16px rgba(150,100,180,.45)}
+/* 표지 위 이름표 */
+#page-me:not(.hidden)::before{content:"✦ MY PRISM DIARY ✦";position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 22px;border-radius:999px;background:#fff;border:2px solid #f6cfe5;box-shadow:0 4px 0 #e9c3e6;color:#bf4a86;font-size:12.5px;font-weight:800;letter-spacing:.12em}
+/* 진주 바인더 링 */
+#page-me:not(.hidden)::after{content:"";position:absolute;left:8px;top:40px;bottom:30px;width:24px;pointer-events:none;background:radial-gradient(circle at 36% 30%,#fff 0 3px,#eadcff 5px,#bda4ee 8px,transparent 9px) 0 0/24px 38px repeat-y}
 #page-me>.me-book-off{display:none!important}
-#page-me>.panel{margin:0;box-shadow:4px 4px 0 #fff3f9,8px 8px 0 #f3cfe2;margin-right:8px}
-.me-book-tabs{display:flex;gap:4px;overflow-x:auto;padding:2px 2px 0}
-.me-book-tabs button,.me-book-nav button{font:inherit;font-size:12.5px;font-weight:800;border:0;cursor:pointer;background:#fbe3ef;color:#7a2d5c;white-space:nowrap}
-.me-book-tabs button{padding:9px 12px;border-radius:14px 14px 4px 4px;flex:1 0 auto}
-.me-book-tabs button[aria-selected="true"]{background:#fff;color:#c2255c;box-shadow:inset 0 4px 0 #ff7eb3}
-.me-book-nav{display:flex;justify-content:space-between;align-items:center;color:#5b2148;font-size:12px;font-weight:800;margin-top:6px}
-.me-book-nav button{padding:8px 16px;border-radius:99px;background:#fff}
+#page-me>.panel{margin:0 8px 6px 0!important;border:3px solid #fff!important;border-radius:14px 30px 30px 14px!important;outline:2px dashed #f4c6e0;outline-offset:-11px;box-shadow:4px 4px 0 #ffeaf5,8px 8px 0 #e8d9fb!important}
+.me-book-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 5px}
+.me-book-tabs button,.me-book-nav button{font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;color:#7f61c0;background:#fffafd;border:2px solid #fff;border-radius:999px;box-shadow:0 3px 0 #dccdf7}
+.me-book-tabs button{padding:8px 12px;flex:1 0 auto}
+.me-book-tabs button[aria-selected="true"]{color:#fff;background:linear-gradient(135deg,#ff8fc4,#b79cf0);box-shadow:0 3px 0 #a785d8;text-shadow:0 1px 2px rgba(90,40,110,.35)}
+.me-book-nav{display:flex;justify-content:space-between;align-items:center;margin-top:4px;color:#5d4575;font-size:12px;font-weight:800}
+.me-book-nav button{padding:8px 18px;color:#bf4a86;box-shadow:0 3px 0 #f1c3dd}
+.me-book-nav span{background:#fff;border-radius:999px;padding:4px 12px}
 .me-book-nav button:disabled{opacity:.4;cursor:default}
 #page-me>.me-flip-next{animation:meFlipN .35s ease-out}
 #page-me>.me-flip-prev{animation:meFlipP .35s ease-out}
