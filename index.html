@@ -5747,7 +5747,22 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     </div>
   </div>
 
-  <!-- ==================== 3-B4. 오로라 스타 아카데미 별관 1층 식당 모달 ==================== -->
+  <!-- 별관 1층 매점 모달 -->
+<div id="annex-mart-modal" class="cafe-menu-modal hidden" onclick="if(event.target===this) window.closeAnnexMart()">
+<div class="cafe-menu-sheet">
+<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:2px dashed #f9b8d7; padding-bottom:14px;">
+<div>
+<span class="badge-pill">AURORA STAR ACADEMY · ANNEX 1F</span>
+<h2 class="font-title" style="font-size:24px; color:#5d4575;">🏪 별관 1층 매점</h2>
+<p style="font-size:12.5px; color:#7c6693;">수업 사이에 들르는 아카데미 매점이에요. 간식을 골라 보세요!</p>
+</div>
+<button class="btn btn-pink" style="padding:7px 14px;" onclick="window.closeAnnexMart()">✕ 닫기</button>
+</div>
+<p id="annex-mart-msg" role="status" style="margin:12px 0 0; font-weight:700; color:#bf4a86;"></p>
+<div id="annex-mart-list" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-top:8px;"></div>
+</div>
+</div>
+<!-- ==================== 3-B4. 오로라 스타 아카데미 별관 1층 식당 모달 ==================== -->
   <div id="academy-cafeteria-modal" class="cafe-menu-modal hidden" onclick="if(event.target===this) window.closeAcademyCafeteria()">
     <div class="cafe-menu-sheet">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:2px dashed #bbf7d0; padding-bottom:14px;">
@@ -13742,6 +13757,26 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         </div>`;
     }
 
+    /* 별관 1층 매점: 상품과 가격은 여기서 바꿔요 [그림, 이름, 가격] */
+    const ANNEX_MART = [['🍙','참치마요 삼각김밥',5], ['🥪','딸기 생크림 샌드위치',8], ['🍞','소보로빵',4], ['🥛','바나나우유',5], ['🧃','복숭아 주스',4], ['🍫','별사탕 초콜릿',3], ['🍭','무지개 막대사탕',2], ['🍦','바닐라 아이스크림',6]];
+    let annexMartBusy = false;
+    window.openAnnexMart = () => {
+      playClick();
+      document.getElementById('annex-mart-msg').textContent = '';
+      document.getElementById('annex-mart-list').innerHTML = ANNEX_MART.map(([e, n, p], i) => `<button type="button" class="btn btn-soft" style="padding:12px 8px; line-height:1.6;" onclick="window.annexMartBuy(${i})"><span style="font-size:30px;">${e}</span><br>${n}<br><strong>${p} P</strong></button>`).join('');
+      document.getElementById('annex-mart-modal').classList.remove('hidden');
+    };
+    window.closeAnnexMart = () => { playClick(); document.getElementById('annex-mart-modal').classList.add('hidden'); };
+    window.annexMartBuy = async (i) => {
+      const it = ANNEX_MART[i];
+      if (!it || annexMartBusy) return;
+      annexMartBusy = true;
+      try {
+        const ok = await processPointPurchase({ source: 'annexmart', itemName: `아카데미 매점: ${it[1]}`, cost: it[2], detail: '별관 1층 매점', noticeId: 'annex-mart-msg' });
+        if (ok) setPurchaseNotice('annex-mart-msg', `${it[0]} ${it[1]} 맛있게 먹어요! (-${it[2]} P)`, true);
+      } finally { annexMartBusy = false; }
+    };
+
     window.openAcademyCafeteria = () => {
       playClick();
       document.getElementById('acad-meal-result').innerHTML = '';
@@ -16540,7 +16575,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     const INV_FOLD_KEY = 'gp_inv_fold_v1';
     const INV_SRC = {
       shop: ['', '걸즈파라 상점'], bookshop: ['', '별빛서점'], propshop: ['', '리본파스텔 소품샵'],
-      donut: ['', '슈가링 도넛가게'], onsen: ['', '구름온천 매점'], cinema: ['', '오로라 시네마 매점'],
+      donut: ['', '슈가링 도넛가게'], onsen: ['', '구름온천 매점'], annexmart: ['', '아카데미 매점'], cinema: ['', '오로라 시네마 매점'],
       studycafe: ['', '드림 스터디카페'], gacha: ['', '코디뽑기'], winter_theme: ['', '배경 테마'], summer_theme: ['', '배경 테마']
     };
     function invFoldLoad() { try { return JSON.parse(localStorage.getItem(INV_FOLD_KEY) || '{}') || {}; } catch (_) { return {}; } }
@@ -21545,7 +21580,7 @@ const academyFloors = [
         <div style="margin-bottom:10px;">
           <strong style="font-size:15px; color:#4a154b;">🏢 ${item.title}</strong>
           <p style="font-size:12px; color:#6c5ce7; font-weight:700; margin-top:2px;">${item.summary}</p>
-          ${id === 'annex-1f' ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="window.openAcademyCafeteria()">🍽️ 별관 1층 식당 입장</button></div>` : ''}
+          ${id === 'annex-1f' ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="window.openAcademyCafeteria()">🍽️ 별관 1층 식당 입장</button> <button type="button" class="btn btn-pink" onclick="window.openAnnexMart()">🏪 별관 1층 매점 입장</button></div>` : ''}
           ${id === 'main-1f' ? `<div style="margin-top:10px;"><button type="button" class="btn btn-primary" onclick="window.openCounselingRoom()">🌿 본관 1층 상담실 입장</button></div>` : ''}
         </div>
         <img src="${item.img}" alt="${item.title} 평면도" style="width:100%; max-width:760px; border-radius:12px; border:2px solid #f3e8ff; background:#fff; display:block; margin:0 auto;" />
@@ -29162,11 +29197,9 @@ window.openTvLive = () => { play = null; msg = ''; root.hidden = false; connect(
 </script>
 <style id="me-book-style">
 /* 파스텔 프리즘 다꾸 바인더: 홈페이지 색·둥근 흰 테두리·반짝이 무늬를 그대로 써요 */
-#page-me:not(.hidden){position:relative;gap:12px!important;margin-top:18px;padding:30px 16px 18px 40px;border:4px solid #fff;border-radius:22px 38px 38px 22px;background:var(--pp-tile,none),linear-gradient(150deg,#ffd3e9 0%,#eadcff 58%,#d6ecff 100%);box-shadow:0 0 0 2px #f6cfe5,0 9px 0 #e6c3e4,0 22px 34px -16px rgba(150,100,180,.45)}
-/* 표지 위 이름표 */
-#page-me:not(.hidden)::before{content:"✦ MY PRISM DIARY ✦";position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 22px;border-radius:999px;background:#fff;border:2px solid #f6cfe5;box-shadow:0 4px 0 #e9c3e6;color:#bf4a86;font-size:12.5px;font-weight:800;letter-spacing:.12em}
+#page-me:not(.hidden){position:relative;gap:12px!important;margin-top:6px;padding:16px 16px 18px 40px;border:4px solid #fff;border-radius:22px 38px 38px 22px;background:var(--pp-tile,none),linear-gradient(150deg,#ffd3e9 0%,#eadcff 58%,#d6ecff 100%);box-shadow:0 0 0 2px #f6cfe5,0 9px 0 #e6c3e4,0 22px 34px -16px rgba(150,100,180,.45)}
 /* 진주 바인더 링 */
-#page-me:not(.hidden)::after{content:"";position:absolute;left:8px;top:40px;bottom:30px;width:24px;pointer-events:none;background:radial-gradient(circle at 36% 30%,#fff 0 3px,#eadcff 5px,#bda4ee 8px,transparent 9px) 0 0/24px 38px repeat-y}
+#page-me:not(.hidden)::after{content:"";position:absolute;left:8px;top:28px;bottom:30px;width:24px;pointer-events:none;background:radial-gradient(circle at 36% 30%,#fff 0 3px,#eadcff 5px,#bda4ee 8px,transparent 9px) 0 0/24px 38px repeat-y}
 #page-me>.me-book-off{display:none!important}
 #page-me>.panel{margin:0 8px 6px 0!important;border:3px solid #fff!important;border-radius:14px 30px 30px 14px!important;outline:2px dashed #f4c6e0;outline-offset:-11px;box-shadow:4px 4px 0 #ffeaf5,8px 8px 0 #e8d9fb!important}
 .me-book-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 5px}
