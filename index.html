@@ -6496,51 +6496,10 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       tone(880.00, t + 0.12, 0.4, 'sine', 0.22);
     };
 
-    // 크리스마스 테마가 켜져 있으면 썰매 방울(징글벨) 소리로 바뀌어요
-    // 금속 방울은 '띵'처럼 깔끔한 음이 아니라 ① 정수배가 아닌 배음들 ② 부딪힐 때의 '차락' 잡음
-    // ③ 안의 구슬이 짧게 여러 번 구르는 떨림이 섞여 있어서, 그 세 가지를 직접 합성해요.
-    function playJingleClick(t) {
-      if (!isSoundOn) return;
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      if (!playJingleClick._noise) {
-        const len = Math.floor(ctx.sampleRate * 0.2);
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
-        playJingleClick._noise = buf;
-      }
-      const PARTIALS = [[1, 1], [1.47, 0.75], [2.02, 0.55], [2.74, 0.6], [3.9, 0.32], [5.4, 0.22], [7.1, 0.12]];
-      const bell = (when, base, vol) => {
-        PARTIALS.forEach(([r, g]) => {
-          const o = ctx.createOscillator(), gn = ctx.createGain();
-          const dur = 0.42 / Math.pow(r, 0.55);          // 높은 배음일수록 빨리 사라져요
-          o.type = 'sine';
-          o.frequency.value = base * r * (1 + (Math.random() - 0.5) * 0.004);
-          gn.gain.setValueAtTime(0.0001, when);
-          gn.gain.exponentialRampToValueAtTime(vol * g, when + 0.002);
-          gn.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-          o.connect(gn); gn.connect(ctx.destination);
-          o.start(when); o.stop(when + dur + 0.03);
-        });
-        // 부딪히는 순간의 '차락' (높은 쪽만 남긴 짧은 잡음)
-        const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), ng = ctx.createGain();
-        src.buffer = playJingleClick._noise;
-        hp.type = 'highpass'; hp.frequency.value = 5500;
-        ng.gain.setValueAtTime(vol * 2.4, when);
-        ng.gain.exponentialRampToValueAtTime(0.0001, when + 0.045);
-        src.connect(hp); hp.connect(ng); ng.connect(ctx.destination);
-        src.start(when); src.stop(when + 0.06);
-      };
-      // 방울 두 개가 번갈아 짧게 흔들리는 느낌 (간격·음높이를 조금씩 흩뜨려요)
-      const hits = [[0, 2500, 0.05], [0.026, 1900, 0.042], [0.052, 2600, 0.036], [0.083, 2000, 0.028], [0.118, 2450, 0.02]];
-      hits.forEach(([dt, f, v]) => bell(t + dt + Math.random() * 0.004, f * (1 + (Math.random() - 0.5) * 0.06), v));
-    }
     function playClick() {
       const ctx = ensureAudio();
       if (!ctx) return;
       const t = ctx.currentTime;
-      if (window.gpXmasOn) { playJingleClick(t); return; }
       tone(783.99, t, 0.12, 'sine', 0.14);
       tone(1046.5, t + 0.06, 0.18, 'sine', 0.14);
     }
@@ -19428,7 +19387,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       const on = sOwned() && localStorage.getItem('gp_summer_on') === '1';
       document.documentElement.classList.toggle('gp-summer', on); sBeach(on);
       const b = document.getElementById('gp-summer-btn');
-      if (b) b.innerHTML = '<svg width="16" height="16" viewBox="0 0 20 20" style="vertical-align:-3px;margin-right:4px" aria-hidden="true"><circle cx="14" cy="6" r="4" fill="#ffc94d"/><path d="M1 13q3-4 6 0t6 0t6 0v6H1Z" fill="#38bde0"/></svg>여름 해변 ' + (sOwned() ? (on ? '· 켜짐 ✓' : '· 눌러서 켜기') : `· ${SUMMER_PRICE}P로 구매`);
+      if (b) b.innerHTML = '여름 해변 ' + (sOwned() ? (on ? '· 켜짐 ✓' : '· 눌러서 켜기') : `· ${SUMMER_PRICE}P로 구매`);
     }
     // 눈과 해변은 한 번에 하나만 켜져요
     function sTurnOn() { localStorage.setItem('gp_summer_on', '1'); localStorage.setItem('gp_winter_on', '0'); localStorage.setItem('gp_xmas_on', '0'); wApply(); sApply(); xApply(); }
@@ -19498,7 +19457,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     }
     function xApply() {
       const on = xActive();
-      window.gpXmasOn = on;   // 클릭음이 징글벨로 바뀌는 기준
+      window.gpXmasOn = on;
       document.documentElement.classList.toggle('gp-xmas', on); wApply(); xScene(on);
       try { if (window.gpBgmRefresh) window.gpBgmRefresh(); } catch (_) {}
       const b = document.getElementById('gp-xmas-btn');
