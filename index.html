@@ -7315,7 +7315,8 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         fashion: window.openFashionStreetModal,
         cafe: window.openTownCafeMenu,
         tv: window.openWaitingRoomModal,
-        library: window.openLibraryModal
+        library: window.openLibraryModal,
+        fountain: window.openFountainPlaza
       }[id];
       if (typeof enter === 'function') enter();
       else document.getElementById('town-detail-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -7345,13 +7346,136 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
             : (item.id === 'library'
               ? `<div style="margin-top:12px;"><button class="btn btn-primary" onclick="window.openLibraryModal()">📚 도서관 책장 둘러보기</button></div>`
               : '')));
+      const plazaBtn = item.id === 'fountain'
+        ? `<div style="margin-top:12px;"><button class="btn btn-primary" onclick="window.openFountainPlaza()">⛲ 분수광장 산책하기</button></div>`
+        : '';
       document.getElementById('town-detail-panel').innerHTML = `
         <span class="badge-pill" style="background:#f3e8ff; color:#6c5ce7;">${item.zone}</span>
         <h3 style="font-size:18px; color:#4a154b; margin:4px 0 8px;">${item.icon} ${item.name}</h3>
         <p style="font-size:13.5px; color:#444;">${item.desc}</p>
-        ${cafeBtn}
+        ${cafeBtn}${plazaBtn}
       `;
     };
+    // ================= 분수광장 도트 산책 =================
+    window.openFountainPlaza = () => {
+      if (document.getElementById('fp-modal')) return;
+      try { loadWaitingRoomState(); } catch (e) { console.warn(e); }
+      const W = 240, H = 180;
+      const modal = document.createElement('div');
+      modal.id = 'fp-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-label', '분수광장');
+      modal.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(40,16,50,.75);display:flex;align-items:center;justify-content:center;padding:12px;';
+      const pad = (d, t, area) => `<button type="button" data-d="${d}" aria-label="${d}" style="grid-area:${area};height:44px;font-size:18px;border:2px solid #8a4a72;border-radius:8px;background:#fff;color:#4a154b;touch-action:none;user-select:none;">${t}</button>`;
+      modal.innerHTML = `<div style="width:min(720px,100%,calc((100vh - 190px) * 1.333));min-width:260px;background:#fff6fb;border-radius:14px;padding:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#4a154b;">
+          <strong>⛲ 분수광장</strong><button type="button" id="fp-close" class="btn btn-pink">닫기</button></div>
+        <canvas width="${W}" height="${H}" style="width:100%;display:block;image-rendering:pixelated;border-radius:8px;"></canvas>
+        <div style="display:grid;grid-template-areas:'. u .' 'l d r';grid-template-columns:repeat(3,56px);gap:4px;justify-content:center;margin-top:8px;">
+          ${pad('up','▲','u')}${pad('left','◀','l')}${pad('down','▼','d')}${pad('right','▶','r')}</div></div>`;
+      document.body.appendChild(modal);
+      const ctx = modal.querySelector('canvas').getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+      const oval = (c, cx, cy, rx, ry) => {
+        for (let y = -ry; y <= ry; y++) {
+          const w = Math.round(rx * Math.sqrt(1 - (y * y) / ((ry + .5) * (ry + .5))));
+          box(c, cx - w, cy + y, w * 2, 1);
+        }
+      };
+      const ground = () => {
+        for (let y = 0; y < H; y += 12) for (let x = 0; x < W; x += 12) {
+          box((x + y) % 24 ? '#f3d9e6' : '#ecc9da', x, y, 12, 12);
+          box('#dbaec6', x, y + 11, 12, 1);
+        }
+        box('#8fd07a', 0, 0, W, 30); box('#6fb862', 0, 28, W, 3);
+        for (let x = 6; x < W; x += 30) {             // 나무
+          box('#8a5a44', x + 8, 18, 4, 12);
+          oval('#3f9a5c', x + 10, 13, 12, 11); oval('#5cbb70', x + 8, 10, 7, 6);
+        }
+        [[8,44],[20,50],[212,42],[226,52],[10,158],[24,166],[214,160],[228,150]].forEach(([x, y], i) => { // 꽃
+          box('#5cbb70', x, y + 4, 2, 4);
+          box(['#ff6fa8', '#ffd84d', '#a78bfa'][i % 3], x - 2, y, 6, 5); box('#fff', x, y + 2, 2, 2);
+        });
+        [[30,92],[190,92]].forEach(([x, y]) => {      // 벤치
+          box('#a8674a', x, y, 22, 5); box('#c98a63', x, y + 7, 22, 4);
+          box('#6b3f30', x + 2, y + 11, 3, 5); box('#6b3f30', x + 17, y + 11, 3, 5);
+        });
+      };
+      const fountain = (t) => {
+        oval('#8a6f9e', 120, 110, 48, 22); oval('#efe6f7', 120, 106, 48, 22);
+        oval('#4fb8e8', 120, 106, 40, 16);
+        for (let i = 0; i < 10; i++) box('#d9f4ff', 88 + (i * 23 + Math.floor(t / 180) * 5) % 62, 100 + (i * 7) % 14, 4, 1);
+        box('#cfc0e0', 115, 76, 10, 32); box('#efe6f7', 115, 76, 4, 32);
+        oval('#8a6f9e', 120, 78, 18, 6); oval('#efe6f7', 120, 76, 18, 6); oval('#4fb8e8', 120, 75, 14, 3);
+        for (let i = 0; i < 16; i++) {                 // 물줄기
+          const p = ((t / 900) + i / 16) % 1, side = i % 2 ? 1 : -1;
+          box(i % 3 ? '#9fe0ff' : '#fff', 120 + side * p * 28, 70 - Math.sin(p * Math.PI) * 24 + p * p * 30, 2, 3);
+        }
+        box('#ffd84d', 118, 60, 4, 8); box('#ffd84d', 116, 62, 8, 4);
+      };
+
+      // 내 아바타를 작은 그림으로 구워서 도트처럼 확대
+      const sprite = new Image();
+      const svg = wrPkSvg({}, '-32 -56 64 82').replace('<svg ', '<svg width="34" height="44" ');
+      sprite.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+
+      const me = { x: 120, y: 160, flip: false };
+      const held = new Set();
+      const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+      const onKey = (e) => {
+        if (e.key === 'Escape' && e.type === 'keydown') { close(); return; }
+        const d = KEYS[e.key];
+        if (!d) return;
+        e.preventDefault(); e.stopPropagation();
+        held[e.type === 'keydown' ? 'add' : 'delete'](d);
+      };
+      const release = () => held.clear();
+      let raf = 0, last = 0;
+      const close = () => {
+        cancelAnimationFrame(raf);
+        window.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('keyup', onKey, true);
+        window.removeEventListener('blur', release);
+        modal.remove();
+      };
+      window.addEventListener('keydown', onKey, true);
+      window.addEventListener('keyup', onKey, true);
+      window.addEventListener('blur', release);
+      modal.querySelector('#fp-close').onclick = close;
+      modal.querySelectorAll('[data-d]').forEach(b => {
+        b.onpointerdown = (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); held.add(b.dataset.d); };
+        b.onpointerup = b.onpointercancel = () => held.delete(b.dataset.d);
+      });
+
+      const blocked = (x, y) => ((x - 120) / 54) ** 2 + ((y - 109) / 25) ** 2 < 1;
+      const frame = (t) => {
+        const step = Math.min(t - (last || t), 50) * 0.065; last = t;
+        const dx = held.has('right') - held.has('left'), dy = held.has('down') - held.has('up');
+        const s = dx && dy ? step * 0.707 : step;
+        const nx = Math.max(17, Math.min(W - 17, me.x + dx * s));
+        const ny = Math.max(46, Math.min(H - 3, me.y + dy * s));
+        if (!blocked(nx, me.y)) me.x = nx;
+        if (!blocked(me.x, ny)) me.y = ny;
+        if (dx) me.flip = dx < 0;
+        const bob = (dx || dy) && Math.floor(t / 130) % 2 ? 2 : 0;
+        const avatar = () => {
+          oval('rgba(74,21,75,.22)', Math.round(me.x), Math.round(me.y), 10, 3);
+          if (!sprite.complete || !sprite.naturalWidth) return;
+          ctx.save();
+          ctx.translate(Math.round(me.x), Math.round(me.y) - 43 - bob);
+          if (me.flip) ctx.scale(-1, 1);
+          ctx.drawImage(sprite, -17, 0, 34, 44);
+          ctx.restore();
+        };
+        ground();
+        if (me.y < 109) { avatar(); fountain(t); } else { fountain(t); avatar(); }
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+    };
+
     // ================= 4-B. 걸즈파라 타운 카페 메뉴판 & SVG 일러스트 =================
     const townCafeMenus = [
       {
