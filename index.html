@@ -942,10 +942,10 @@
 .fp-gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 6px 0 2px; }
 .fp-gallery figure { margin: 0; text-align: center; font-size: 11px; font-weight: 800; color: #4a154b; }
 .fp-tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin-top: 8px; }
-.fp-item { cursor: pointer; border: 2px solid #bbf7d0; background: linear-gradient(160deg, #fff, #ecfdf5); border-radius: 14px; padding: 4px 2px 6px; font-size: 11px; font-weight: 800; color: #4a154b; display: flex; flex-direction: column; align-items: center; gap: 0; font-family: inherit; }
-.fp-item svg { width: 54px; height: 58px; display: block; overflow: visible; }
-.fp-item:hover { background: #f0fdf4; border-color: #34d399; transform: translateY(-2px); }
-.fp-item:disabled { opacity: .45; cursor: default; transform: none; }
+.fp-hold { cursor: pointer; border: 2px solid #bbf7d0; background: linear-gradient(160deg, #fff, #ecfdf5); border-radius: 14px; padding: 4px 2px 6px; font-size: 11px; font-weight: 800; color: #4a154b; display: flex; flex-direction: column; align-items: center; gap: 0; font-family: inherit; }
+.fp-hold svg { width: 54px; height: 58px; display: block; overflow: visible; }
+.fp-hold:hover { background: #f0fdf4; border-color: #34d399; transform: translateY(-2px); }
+.fp-hold:disabled { opacity: .45; cursor: default; transform: none; }
 .fp-shake { animation: fpShake .35s ease; }
 @keyframes fpPop { from { transform: translateY(10px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fpShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
@@ -6201,7 +6201,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       </div>
       <div id="wr-edit-area">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; font-size:11.5px; color:#6c5ce7; font-weight:700;">
-        <span>💡 소품을 클릭해 선택한 뒤 방향을 돌리거나 좌우 반전할 수 있고, 드래그로 이동 · 더블클릭으로 삭제할 수 있어요!</span>
+        <span>소품을 클릭해 선택한 뒤 방향을 돌리거나 좌우 반전할 수 있고, 드래그로 이동 · 더블클릭으로 삭제할 수 있어요!</span>
         <span id="wr-item-count">배치 소품: 0 / 8개</span>
       </div>
 
@@ -6209,25 +6209,26 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       <div class="grid-2" style="margin-top:10px; gap:10px; grid-template-columns:1fr;">
         <div class="info-card" style="background:#fff; padding:12px 14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-            <strong style="font-size:12.5px; color:#5f27cd;">🔄 선택한 소품 방향 조절</strong>
+            <strong style="font-size:12.5px; color:#5f27cd;">선택한 소품 방향 조절</strong>
             <span id="wr-selected-prop-label" style="font-size:11px; font-weight:700; color:#e84393;">소품을 클릭해 선택하세요</span>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:11.5px;" onclick="window.flipSelectedWrItem()">↔️ 좌우 반전</button>
+            <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:11.5px;" onclick="window.flipSelectedWrItem()">좌우 반전</button>
             <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:11.5px;" onclick="window.rotateSelectedWrItem(-15)">↺ -15°</button>
             <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:11.5px;" onclick="window.rotateSelectedWrItem(15)">↻ +15°</button>
-            <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:11.5px;" onclick="window.resetSelectedWrItemTransform()">↩️ 정면</button>
-            <button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:11.5px;" onclick="window.deleteSelectedWrItem()">🗑️ 삭제</button>
+            <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:11.5px;" onclick="window.resetSelectedWrItemTransform()">정면</button>
+            <button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:11.5px;" onclick="window.deleteSelectedWrItem()">삭제</button>
           </div>
         </div>
       </div>
 
       <!-- 아바타 꾸미기 (접이식 패널) -->
       <div class="info-card" id="wr-avatar-panel" style="margin-top:10px; background:#fff; padding:12px 14px;">
-        <button type="button" onclick="window.toggleWrAvatarPanel()" style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; background:none; border:none; padding:0; cursor:pointer; font-family:inherit; text-align:left;">
-          <strong style="font-size:13px; color:#5f27cd;">💇 내 아바타 꾸미기 <span style="font-size:11px; color:#a78bfa; font-weight:600;">(헤어 · 눈 · 얼굴 · 옷 · 꾸미기)</span></strong>
-          <span id="wr-avatar-panel-arrow" style="font-size:11.5px; font-weight:700; color:#e84393; white-space:nowrap;">▼ 펼치기</span>
-        </button>
+        <div class="wr-av-head">
+<button type="button" onclick="window.toggleWrAvatarPanel()" style="background:none;border:none;padding:0;cursor:pointer;font-family:inherit;text-align:left;"><strong style="font-size:13px; color:#5f27cd;">💇 내 아바타 꾸미기 <span style="font-size:11px; color:#a78bfa; font-weight:600;">(헤어 · 눈 · 얼굴 · 옷 · 꾸미기)</span></strong></button>
+<button type="button" class="btn btn-primary" style="padding:7px 16px; font-size:12.5px;" onclick="window.saveWaitingRoomAvatar()">💾 아바타 저장</button>
+<button type="button" onclick="window.toggleWrAvatarPanel()" style="background:none;border:none;padding:0;cursor:pointer;font-family:inherit;text-align:left;margin-left:auto;"><span id="wr-avatar-panel-arrow" style="font-size:11.5px; font-weight:700; color:#e84393; white-space:nowrap;">▼ 펼치기</span></button>
+</div>
         <div id="wr-avatar-panel-body" style="display:none; margin-top:12px;">
           <div class="wr-pk">
             <div class="wr-pk-left">
@@ -6314,7 +6315,6 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
             </div>
           </div>
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed #e9d5ff;">
-              <button type="button" class="btn btn-primary" style="padding:7px 16px; font-size:12.5px;" onclick="window.saveWaitingRoomAvatar()">💾 아바타 저장</button>
               <span style="font-size:11px; color:#6c5ce7; font-weight:600;">아바타 스타일만 저장돼요 (소품 배치와 벽지는 그대로)</span>
               <div id="wr-avatar-save-msg" class="purchase-feedback" style="width:100%;"></div>
             </div>
@@ -6324,17 +6324,17 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       <!-- 벽지 테마 & 소품 꾸미기 팔레트 -->
       <div class="info-card" style="margin-top:12px; background:#fff;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <strong style="font-size:13.5px; color:#5f27cd;">🎨 대기실 벽지 테마 &amp; 소품 배치</strong>
+          <strong style="font-size:13.5px; color:#5f27cd;">대기실 벽지 테마 &amp; 소품 배치</strong>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:11.5px;" onclick="window.resetWaitingRoomPreset()">🪄 기본 추천 배치로 초기화</button>
-            <button type="button" class="btn btn-pink" style="padding:5px 10px; font-size:11.5px;" onclick="window.clearWaitingRoomItems()">🧹 소품 모두 비우기</button>
-            <button type="button" class="btn btn-primary" style="padding:5px 12px; font-size:11.5px;" onclick="window.saveWaitingRoomLayout()">💾 대기실 인테리어 저장</button>
+            <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:11.5px;" onclick="window.resetWaitingRoomPreset()">기본 추천 배치로 초기화</button>
+            <button type="button" class="btn btn-pink" style="padding:5px 10px; font-size:11.5px;" onclick="window.clearWaitingRoomItems()">소품 모두 비우기</button>
+            <button type="button" class="btn btn-primary" style="padding:5px 12px; font-size:11.5px;" onclick="window.saveWaitingRoomLayout()">대기실 인테리어 저장</button>
           </div>
         </div>
 
         <div id="wr-theme-pills" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;"></div>
         <div id="wr-custom-colors" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; background:#fff; border:1.5px solid #f3e8ff; border-radius:14px; padding:10px 14px; margin-bottom:12px;">
-          <strong style="font-size:12.5px; color:#5f27cd;">🎨 직접 색 고르기</strong>
+          <strong style="font-size:12.5px; color:#5f27cd;">직접 색 고르기</strong>
           <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#4a154b;">벽 <input type="color" id="wr-cc-wall" value="#ffe4ef" oninput="window.setWrCustomColor('wall', this.value)" style="width:38px; height:28px; padding:0; border:1.5px solid #e9d5ff; border-radius:8px; background:#fff; cursor:pointer;"></label>
           <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#4a154b;">바닥 <input type="color" id="wr-cc-floor" value="#fce7f3" oninput="window.setWrCustomColor('floor', this.value)" style="width:38px; height:28px; padding:0; border:1.5px solid #e9d5ff; border-radius:8px; background:#fff; cursor:pointer;"></label>
           <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#4a154b;">테두리 <input type="color" id="wr-cc-trim" value="#f472b6" oninput="window.setWrCustomColor('trim', this.value)" style="width:38px; height:28px; padding:0; border:1.5px solid #e9d5ff; border-radius:8px; background:#fff; cursor:pointer;"></label>
@@ -6993,6 +6993,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     };
 
     window.handleLogout = async () => {
+      document.getElementById('fp-close')?.click();
       if (auth) await signOut(auth);
       window.returnToGate();
     };
@@ -7347,7 +7348,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
               ? `<div style="margin-top:12px;"><button class="btn btn-primary" onclick="window.openLibraryModal()">📚 도서관 책장 둘러보기</button></div>`
               : '')));
       const plazaBtn = item.id === 'fountain'
-        ? `<div style="margin-top:12px;"><button class="btn btn-primary" onclick="window.openFountainPlaza()">⛲ 분수광장 산책하기</button></div>`
+        ? `<div style="margin-top:12px;"><button class="btn btn-primary" onclick="window.openFountainPlaza()">분수광장 산책하기</button></div>`
         : '';
       document.getElementById('town-detail-panel').innerHTML = `
         <span class="badge-pill" style="background:#f3e8ff; color:#6c5ce7;">${item.zone}</span>
@@ -7356,76 +7357,497 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         ${cafeBtn}${plazaBtn}
       `;
     };
+    // ---- 분수광장 동시 접속 (Firebase Realtime Database: fountainPlaza/{uid}) ----
+    // 내 아바타 설정을 담아 보내고, 받은 설정은 검사한 뒤에 그려요 (남이 보낸 SVG는 그대로 넣지 않아요)
+    // 기분에 맞는 눈썹·입 파츠 (두꺼운 눈썹 brow4·5, ^ 입, 송곳니 입은 쓰지 않아요)
+const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1', sleepy: 'brow2', bored: 'brow2', squint: 'brow1' };
+    const FP_MOUTH = { smile: 'smile', excited: 'bowl', angry: 'frown', sad: 'slant', sleepy: 'arc', bored: 'flat', squint: 'bowl' };
+    function fpMyLook() {
+      return {
+        exp: wrAvatarExpression, hs: wrAvatarHairStyle, hc: wrAvatarHairColor, ec: wrAvatarEyeColor, ec2: wrAvatarEyeColor2, odd: wrAvatarOddEye,
+        dc: wrAvatarDressColor, oc: wrAvatarOutfitColor, sk: wrAvatarSkinColor, ac: wrAvatarAccColor, acc: wrAvatarAcc,
+        bg: wrAvatarBangs, bk: wrAvatarBackHair, sd: wrAvatarSideHair, sh: wrAvatarShoes, pu: wrAvatarPupil, pm: wrAvatarPupilMark,
+        puc: wrAvatarPupilColor, blc: wrAvatarBlushColor, mo: wrAvatarMouth, es: wrAvatarEyeShape, br: wrAvatarBrow,
+        bl: wrAvatarBlush, of: wrAvatarOutfit, bow: wrAvatarBowColor, ff: wrAvatarFlipFront, fb: wrAvatarFlipBack
+      };
+    }
+
+    function fpLookSvg(look) {
+      const L = look || {};
+      const col = (v, d) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) ? v : d;
+      const hair = col(L.hc, '#fef08a'), eye = col(L.ec, '#5b21b6');
+      let body = '';
+      try {
+        body = buildAvatarFigureSvg(
+          WR_HAIR_STYLES.some(h => h.id === L.hs) ? L.hs : 'twintail', WR_EXPRESSIONS.some(e => e.id === L.ex) ? L.ex : WR_EXPRESSIONS.some(e => e.id === L.exp) ? L.exp : 'smile', hair, shadeHexColor(hair, -28),
+          eye, L.odd ? col(L.ec2, '#0284c7') : eye, col(L.dc, '#ff7eb3'), sanitizeWrAcc(L.acc), col(L.ac, '#ff7eb3'),
+          sanitizeWrBangs(L.bg), !!L.fb, !!L.ff, sanitizeWrOutfit(L.of), col(L.bow, ''), col(L.sk, '#fff1f2'), '',
+          FP_MOUTH[L.ex] === 'frown' ? 'frown' : sanitizeWrMouth(FP_MOUTH[L.ex] || L.mo), sanitizeWrEyeShape(L.es), sanitizeWrBackHair(L.bk), sanitizeWrSideHair(L.sd),
+          sanitizeWrShoes(L.sh), sanitizeWrPupil(L.pu), sanitizeWrPupilMark(L.pm), col(L.puc, ''),
+          sanitizeWrBrow(FP_BROW[L.ex] || L.br), sanitizeWrBlush(L.bl), col(L.blc, ''), col(L.oc, ''));
+      } catch (e) { console.warn(e); }
+      return `<svg width="100%" height="100%" viewBox="-32 -56 64 82" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
+    }
+
+    async function fpConnect({ uid, name, me, onPlayer, onLeave, onStatus }) {
+      const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+      const [{ getApp }, R] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-database.js')]);
+      const rtdb = R.getDatabase(getApp());
+      const room = R.ref(rtdb, 'fountainPlaza');
+      const mine = R.ref(rtdb, 'fountainPlaza/' + uid);
+      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, g: me.g || null }) });
+      const fail = (e) => { console.warn('분수광장 접속 실패:', e); onStatus('접속 실패 · 혼자 산책 중'); };
+      let online = false, sent = '', sentAt = 0;
+      const offs = [
+        R.onValue(R.ref(rtdb, '.info/connected'), async (snap) => {
+          online = snap.val() === true;
+          if (!online) { onStatus('연결 중…'); return; }
+          try {
+            await R.onDisconnect(mine).remove();   // 창을 닫거나 끊기면 자동 퇴장
+            await R.set(mine, state());
+            onStatus('');
+          } catch (e) { fail(e); }
+        }),
+        R.onChildAdded(room, s => { if (s.key !== uid) onPlayer(s.key, s.val()); }, fail),
+        R.onChildChanged(room, s => { if (s.key !== uid) onPlayer(s.key, s.val()); }),
+        R.onChildRemoved(room, s => {
+          if (s.key !== uid) onLeave(s.key);
+          else if (online) R.set(mine, state()).catch(fail);   // 다른 탭을 닫아서 내 자리가 지워진 경우
+        })
+      ];
+      return {
+        send(now) {
+          if (!online || now - sentAt < 120) return;
+          const s = state(), key = s.x + ',' + s.y + ',' + s.f + s.a;
+          if (key === sent) return;
+          sent = key; sentAt = now;
+          R.update(mine, s).catch(fail);
+        },
+        leave() {
+          online = false;
+          offs.forEach(off => off());
+          R.onDisconnect(mine).cancel().catch(() => {});
+          R.remove(mine).catch(() => {});
+        }
+      };
+    }
+
     // ================= 분수광장 도트 산책 =================
     window.openFountainPlaza = () => {
       if (document.getElementById('fp-modal')) return;
       try { loadWaitingRoomState(); } catch (e) { console.warn(e); }
-      const W = 240, H = 180;
+      const W = 320, H = 300, OX = 40, OY = 30, VW = W + OX * 2, VH = H + OY;
       const modal = document.createElement('div');
       modal.id = 'fp-modal';
       modal.setAttribute('role', 'dialog');
       modal.setAttribute('aria-label', '분수광장');
       modal.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(40,16,50,.75);display:flex;align-items:center;justify-content:center;padding:12px;';
       const pad = (d, t, area) => `<button type="button" data-d="${d}" aria-label="${d}" style="grid-area:${area};height:44px;font-size:18px;border:2px solid #8a4a72;border-radius:8px;background:#fff;color:#4a154b;touch-action:none;user-select:none;">${t}</button>`;
-      modal.innerHTML = `<div style="width:min(720px,100%,calc((100vh - 190px) * 1.333));min-width:260px;background:#fff6fb;border-radius:14px;padding:10px;">
+      modal.innerHTML = `<div style="width:min(1100px,100%,calc((100vh - 310px) * 1.21));min-width:260px;background:#fff6fb;border-radius:14px;padding:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#4a154b;">
-          <strong>⛲ 분수광장</strong><button type="button" id="fp-close" class="btn btn-pink">닫기</button></div>
-        <canvas width="${W}" height="${H}" style="width:100%;display:block;image-rendering:pixelated;border-radius:8px;"></canvas>
-        <div style="display:grid;grid-template-areas:'. u .' 'l d r';grid-template-columns:repeat(3,56px);gap:4px;justify-content:center;margin-top:8px;">
+          <strong>분수광장 <span id="fp-count" style="font-size:12px;font-weight:600;" aria-live="polite"></span></strong><span><button type="button" id="fp-shot" class="btn btn-soft">사진찍기</button> <button type="button" id="fp-close" class="btn btn-pink">닫기</button></span></div>
+        <div style="position:relative;overflow:hidden;border-radius:8px;isolation:isolate;">
+          <canvas width="${VW}" height="${VH}" style="width:100%;display:block;image-rendering:pixelated;"></canvas>
+          <div id="fp-me" style="position:absolute;width:${34 / VW * 100}%;aspect-ratio:64/82;pointer-events:none;line-height:0;"></div>
+          <canvas width="${VW}" height="${VH}" style="position:absolute;left:0;top:0;z-index:1000;width:100%;pointer-events:none;image-rendering:pixelated;"></canvas>
+        </div>
+        <div id="fp-acts" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px;"></div>
+<div style="display:grid;grid-template-areas:'. u .' 'l d r';grid-template-columns:repeat(3,56px);gap:4px;justify-content:center;margin-top:8px;">
           ${pad('up','▲','u')}${pad('left','◀','l')}${pad('down','▼','d')}${pad('right','▶','r')}</div></div>`;
       document.body.appendChild(modal);
-      const ctx = modal.querySelector('canvas').getContext('2d');
-      ctx.imageSmoothingEnabled = false;
+      // 마우스를 쓰는 화면에서는 화살표 버튼을 숨기고 그만큼 지도를 크게
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        modal.querySelector('[data-d]').parentNode.style.display = 'none';
+        modal.firstElementChild.style.width = 'min(1200px, 100%, calc((100vh - 180px) * 1.21))';
+      }
+      const [base, top] = modal.querySelectorAll('canvas');
+      let ctx = base.getContext('2d');
 
-      const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+      // 도트 2배 해상도: 좌표는 320x260 그대로, 0.5 단위가 도트 1개
+      const snap = v => Math.round(v * 2) / 2;
+      const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(snap(x), snap(y), w, h); };
       const oval = (c, cx, cy, rx, ry) => {
-        for (let y = -ry; y <= ry; y++) {
-          const w = Math.round(rx * Math.sqrt(1 - (y * y) / ((ry + .5) * (ry + .5))));
-          box(c, cx - w, cy + y, w * 2, 1);
+        for (let y = -ry; y <= ry; y += .5) {
+          const w = snap(rx * Math.sqrt(Math.max(0, 1 - (y * y) / ((ry + .25) * (ry + .25)))));
+          box(c, cx - w, cy + y, w * 2, .5);
         }
       };
-      const ground = () => {
-        for (let y = 0; y < H; y += 12) for (let x = 0; x < W; x += 12) {
-          box((x + y) % 24 ? '#f3d9e6' : '#ecc9da', x, y, 12, 12);
-          box('#dbaec6', x, y + 11, 12, 1);
+      
+      const block = (c, x, y, w, h, hi = 'rgba(255,255,255,.5)', sh = 'rgba(74,21,75,.22)') => { // 외곽선+음영
+        box(c, x, y, w, h);
+        box(hi, x, y, w, 1); box(sh, x, y + h - 1.5, w, 1.5);
+      };
+      const ball = (c, x, y, rx, ry) => { oval(c, x, y, rx, ry); oval('rgba(255,255,255,.7)', x - rx * .35, y - ry * .4, rx * .25, ry * .25); };
+      const flower = (c, x, y) => {
+        [[-1.5,0],[1.5,0],[0,-1.5],[0,1.5]].forEach(([dx, dy]) => box(c, x + dx, y + dy, 1.5, 1.5));
+        box('#fff3a0', x, y, 1.5, 1.5);
+      };
+      // 리본 화단: 별 분수 왼쪽은 리본 한쪽, 오른쪽은 반대쪽 (좌우 대칭)
+      const bowLoop = [[122,130],[108,123],[92,117],[74,114],[60,113],[57,116],[55,128],[54.5,140],[55,152],[57,164],[60,167],[74,166],[92,161],[108,154],[122,147]];
+      // 좁은 쪽이 별의 옆 꼭짓점을 감싸듯 바짝 붙어요 (rim: 테두리, lawn: 잔디)
+      const mirror = p => [p, p.map(([x, y]) => [320 - x, y])];
+      const curve = (p0, p1, p2, p3) => Array.from({ length: 16 }, (_, n) => {
+const t = n / 16, u = 1 - t;
+return [0, 1].map(k => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]);
+});
+// 원래 리본 윤곽: 위쪽 절반만 정하고 아래는 그대로 뒤집어 반듯하게
+const half = (a, b, c, d, e, f, g) => [[a, b, c, d], [d, e, f, g]].flatMap(([p0, p1, p2, p3]) =>
+Array.from({ length: 16 }, (_, n) => {
+const t = n / 16, u = 1 - t;
+return [0, 1].map(k => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]);
+})).concat([g]);
+const ribbon = top => [...top, ...top.map(([x, y]) => [x, 278 - y]).reverse()]
+.map(([x, y]) => [138 + (x - 138) * .7, 139 + (y - 139) * .7]);
+const rim = ribbon(half([138,130], [108,122], [78,105], [56,105], [42,105], [38,115], [38,139]));
+const lawn = ribbon(half([134,135], [106,128], [78,111], [57,111], [47,111], [43,119], [43,139]));
+const bows = mirror(rim), lawns = mirror(lawn);
+const inPoly = (pts, x, y) => pts.reduce((inside, [x1, y1], i) => {
+        const [x2, y2] = pts[(i + 1) % pts.length];
+        return (y1 > y) !== (y2 > y) && x < x1 + (y - y1) / (y2 - y1) * (x2 - x1) ? !inside : inside;
+      }, false);
+      const fillPts = (c, pts, dy = 0) => {
+        const ys = pts.map(p => p[1]);
+        for (let y = Math.min(...ys); y <= Math.max(...ys); y += .5) {
+          const xs = [];
+          pts.forEach(([x1, y1], i) => {
+            const [x2, y2] = pts[(i + 1) % pts.length];
+            if ((y1 > y + .25) !== (y2 > y + .25)) xs.push(x1 + (y + .25 - y1) / (y2 - y1) * (x2 - x1));
+          });
+          xs.sort((a, b) => a - b);
+          for (let i = 0; i + 1 < xs.length; i += 2) box(c, xs[i], y + dy, snap(xs[i + 1] - xs[i]), .5);
         }
-        box('#8fd07a', 0, 0, W, 30); box('#6fb862', 0, 28, W, 3);
-        for (let x = 6; x < W; x += 30) {             // 나무
-          box('#8a5a44', x + 8, 18, 4, 12);
-          oval('#3f9a5c', x + 10, 13, 12, 11); oval('#5cbb70', x + 8, 10, 7, 6);
+      };
+      const shrink = (pts, k, ox = 0) => {
+        const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+        return pts.map(([x, y]) => [cx + (x - cx) * k + ox, cy + (y - cy) * k]);
+      };
+      const disc = (c, rx, ry) => oval(c, 160, 140, rx, ry);
+      const ribbonBeds = () => { // 지도 그대로: 별 분수 양옆의 리본 화단
+        bows.forEach((pts, i) => {
+          fillPts('#d3b3d8', pts, 2); fillPts('#fbe9f7', pts);
+          fillPts('#8fe36a', lawns[i]);
+          for (let y = 112; y < 168; y += 4) for (let x = 45; x < 276; x += 7) { // 풀결
+            const gx = x + (y * 3) % 7;
+            if (inPoly(lawns[i], gx, y) && inPoly(lawns[i], gx + 1.5, y + 1)) box((gx + y) % 2 ? '#74d152' : '#b4f27f', gx, y, 1.5, .5);
+          }
+          [[52,122],[68,129],[53,150],[82,125],[83,151],[65,155],[99,140],[65,141]].forEach(([x, y], n) => {
+const fx = 138 + (x - 138) * .7, fy = 139 + (y - 139) * .7;
+flower(['#ff6fa8', '#fff', '#ff9cc4', '#b9a3e3'][n % 4], (i ? 320 - fx : fx) - .5, fy - .5);
+});
+});
+};
+// [가운데 x, 좌판 y, 기울기] : 위 4개는 둥근 잔디 둘레, 아래 2개는 정면
+const BENCHES = [[102, 99, -.43], [132, 90, -.17], [188, 90, .17], [218, 99, .43], [69, 194, 0], [251, 194, 0]];
+const bench = (x, y, k) => {
+ctx.save(); ctx.transform(1, k, 0, 1, x, y); // 기울여도 다리와 기둥은 수직
+box('#6b3f30', -10, -9, 2, 10); box('#6b3f30', 8, -9, 2, 10); // 등받이 기둥
+box('#d59a70', -11, -10, 22, 3); box('#e8b48c', -11, -10, 22, 1);
+box('#d59a70', -11, -6, 22, 2.5);
+box('#e8b48c', -11, 0, 22, 4); box('#c98a63', -11, 2, 22, .5); // 좌판 윗면
+box('#8a5540', -11, 4, 22, 2); // 좌판 앞 모서리
+box('#6b3f30', -10, 6, 2.5, 5); box('#6b3f30', 7.5, 6, 2.5, 5);
+ctx.restore();
+};
+const arc = x => 62 * ((x - 160) / 200) ** 2;
+const SHOPS = [[160,84,.96], [111,89,.99], [209,89,.99], [64,103,1.05], [256,103,1.05], [22,126,1.11], [298,126,1.11], [-11,160,1.17], [331,160,1.17], [-22,203,1.22], [342,203,1.22]];
+const ground = (theme) => {
+        // 벽돌 바닥
+        box('#adc6de', -OX, 62 - OY, VW, H - 62 + OY);
+        for (let y = 62 - OY, r = 0; y < H; y += 8, r++) for (let x = -OX - (r % 2) * 8, n = 0; x < W + OX; x += 16, n++) {
+          box(['#e2eefa', '#d6e6f6', '#e9f3fc', '#dae9f7'][(n * 3 + r * 5) % 4], x, y, 15.5, 7.5);
+          box('#f5faff', x, y, 15.5, .5); box('#c0d6ea', x, y + 7, 15.5, .5);
+          if ((n + r * 3) % 5 === 0) box('#b3cbe3', x + 4 + r % 3 * 2, y + 3, 1.5, .5);
         }
-        [[8,44],[20,50],[212,42],[226,52],[10,158],[24,166],[214,160],[228,150]].forEach(([x, y], i) => { // 꽃
-          box('#5cbb70', x, y + 4, 2, 4);
-          box(['#ff6fa8', '#ffd84d', '#a78bfa'][i % 3], x - 2, y, 6, 5); box('#fff', x, y + 2, 2, 2);
+        // 분수 둘레 동그란 잔디밭과 안쪽 흰 원, 위쪽 벤치 4개 (지도와 같은 모양)
+        disc('#c6ef78', 112, 62); disc('#f6f4ff', 76, 42);
+        for (let y = 80; y < 202; y += 4) for (let x = 50; x < 270; x += 8) {
+          const gx = x + (y * 5) % 8, d = (rx, ry) => ((gx - 160) / rx) ** 2 + ((y - 140) / ry) ** 2;
+          if (d(109, 60) < 1 && d(79, 44) > 1) box((gx + y) % 3 ? '#a9e266' : '#e2fb9a', gx, y, 1.5, .5);
+        }
+        BENCHES.forEach(([x, y, k]) => { // 벤치 그림자
+ctx.save(); ctx.transform(1, k, 0, 1, x, y); oval('rgba(74,21,75,.18)', 0, 10, 13, 2.5); ctx.restore();
+});
+// 하늘: 홈페이지 배경 테마를 따라가요
+        const sky = { night: ['#141b4d', '#1d2663', '#2a3378', '#3b418c'], dawn: ['#4b4a8f', '#8a589c', '#c96a9c', '#ffb38a'] }[theme]
+          || ['#a9dcff', '#b7e3ff', '#c6eaff', '#d8f2ff'];
+        ctx.save(); ctx.translate(0, -OY); // 하늘과 가게는 위로
+// 도트 하늘: 2칸 크기 픽셀, 색 띠 사이는 체크무늬로 섞어요
+const skyAt = (x, y) => { // 그 자리의 하늘색
+const v = y / 20, n = Math.min(3, Math.floor(v)), f = v - n, odd = (x + y) / 2 & 1, sparse = !(x / 2 & 1) && !(y / 2 & 1);
+const up = n < 3 && (f > .8 ? !sparse : f > .6 ? odd : f > .4 ? sparse : false);
+return sky[up ? n + 1 : n];
+};
+for (let x = -OX; x < W + OX; x += 2) for (let y = 0; y < 62 + arc(x + 1); y += 2) box(skyAt(x + OX, y), x, y, 2, 2);
+const sprite = (rows, ox, oy, colors) => rows.forEach((row, j) => [...row].forEach((v, i) => { if (colors[v]) box(colors[v], ox + i * 2, oy + j * 2, 2, 2); }));
+if (theme === 'night' || theme === 'dawn') {
+[[-30,6],[8,26],[58,8],[70,30],[60,48],[122,4],[134,22],[126,42],[186,34],[200,50],[250,6],[262,26],[254,44],[312,12],[318,38],[30,0],[94,2],[222,0],[344,22]]
+.slice(0, theme === 'night' ? 19 : 7).forEach(([x, y], i) => sprite(i % 3 ? ['#'] : ['.#.', '###', '.#.'], x, y, { '#': '#fff8d0' }));
+}
+if (theme === 'night') sprite(['..###..', '.##....', '###....', '###....', '###....', '.##...#', '..####.'], 190, 6, { '#': '#ffeeb0' });
+else sprite(['..###..', '.#ooo#.', '#oo*oo#', '#o*ooo#', '#ooooo#', '.#ooo#.', '..###..'], 186, theme === 'dawn' ? 44 : 4, { '#': '#ffb84d', o: '#ffe066', '*': '#fff8c8' });
+const CLOUD = ['......####........', '....##oooo##......', '...#oooooooo###...', '.##ooooooooo#oo#..', '#oooooooooooooooo#', '#--oooooooo----oo#', '.###----------###.', '....##########....'];
+const PUFF = ['....###.....', '..##ooo##...', '.#ooooooo##.', '#oo----oooo#', '.##########.'];
+const tone = theme === 'night' ? { '#': '#59609f', o: '#7a80bd', '-': '#6a70ae' }
+: theme === 'dawn' ? { '#': '#d9849f', o: '#ffd3dd', '-': '#ffb3c4' } : { '#': '#8cc4ee', o: '#ffffff', '-': '#d6ecff' };
+[[-38,4,CLOUD],[4,24,PUFF],[62,0,CLOUD],[128,16,PUFF],[214,2,CLOUD],[262,28,PUFF],[322,6,CLOUD]].forEach(([x, y, rows]) => sprite(rows, x, y, tone));
+// 지평선
+for (let x = -OX; x < W + OX; x++) { box('#7f97b8', x, 60 + arc(x), 1, 1); box('#c3d7ec', x, 61 + arc(x), 1, 2); }
+// 가게: 분수를 중심으로 둥글게. [가운데 x, 밑선 y, 크기] 뒤(작게)부터 앞(크게) 순서로 그려요
+const COLORS = [['#c4b5fd','#7c5cd6'], ['#ffd9a8','#e0784a'], ['#bfe3c0','#3f8f6a'], ['#ffc2da','#e84b8a'], ['#fff0b8','#c9452f']];
+SHOPS.forEach(([cx, by, s], n) => {
+const i = [2,1,3,0,4,3,1,2,0,4,3][n], [wall, roof] = COLORS[i], x = 0;
+oval('rgba(74,21,75,.2)', cx, by, 26 * s, 4 * s); // 바닥 그림자
+ctx.save(); ctx.transform(s, 0, 0, s, cx - 22 * s, by - 60.5 * s); // 기울이지 않고 반듯하게
+const flat = (c, x, y, w, h) => { box(c, x, y, w, h); box('rgba(255,255,255,.4)', x, y, w, 1); box('rgba(74,21,75,.18)', x, y + h - 1.5, w, 1.5); };
+          box(roof, x + 5, 4, 34, 6); box(roof, x - 1, 9, 46, 9); box('rgba(255,255,255,.4)', x + 5, 4, 34, 1); box('rgba(74,21,75,.2)', x + 5, 9, 34, 1);
+          for (let r = 0; r < 4; r++) for (let n = r % 2 * 2; n < 43; n += 5) box('rgba(255,255,255,.28)', x + n, 10 + r * 2, 3, .5);
+          box(wall, x, 17.5, 44.5, 44);
+          for (let y = 23; y < 58; y += 5) box('rgba(255,255,255,.35)', x, y, 44, .5);
+          box('rgba(74,21,75,.22)', x, 18, 44, 2); box('rgba(74,21,75,.2)', cx > 160 ? x + 43 : x, 18, 1, 43); // 처마 그늘 · 가게 사이 경계
+          flat('#fffaf0', x + 11, 20, 22, 8);
+          [0, 1, 2].forEach(n => flower(roof, x + 15 + n * 6, 23));
+          for (let n = 0; n < 8; n++) { const c = n % 2 ? '#fff' : roof; box(c, x + 2 + n * 5, 31, 5, 6); oval(c, x + 4.5 + n * 5, 37, 2.5, 2.5); }
+          box('rgba(74,21,75,.2)', x + 2, 40, 40, 2.5); // 차양 그늘
+          flat('#8a5a44', x + 6, 43, 12, 17); box('#a8735a', x + 8, 45, 8, 6); box('#a8735a', x + 8, 53, 8, 5); oval('#ffd84d', x + 15.5, 52, 1, 1);
+          flat('#8fd8f5', x + 23, 44, 16, 11); box('#d9f4ff', x + 24, 45, 5, 2); box('#d9f4ff', x + 24, 47, 2, 3); box('#fff', x + 30.5, 44, 1, 11);
+          oval(['#a78bfa', '#c98a63', '#e84b8a', '#ff6fa8', '#ffd84d'][(i + 5) % 5], x + 27, 51, 2.5, 2.5);
+          oval(['#ffd84d', '#fff', '#3f8f6a', '#a78bfa', '#c9452f'][(i + 5) % 5], x + 35, 52, 2.5, 2);
+          flat('#fff', x + 22, 56, 18, 2.5);
+ctx.restore();
+});
+// 지붕 사이를 잇는 가랜드: 둥근 배치를 따라 걸려요
+const eaves = SHOPS.slice(0, 9).map(([cx, by, s]) => [cx, by - 43 * s, 23 * s]).sort((p, q) => p[0] - q[0]);
+eaves.slice(1).forEach(([cx, y, half], n) => {
+const [px, py, ph] = eaves[n], x0 = px + ph - 3, x1 = cx - half + 3, len = Math.max(8, x1 - x0);
+for (let d = 0; d <= len; d++) {
+const u = d / len, gy = py + (y - py) * u + Math.sin(u * Math.PI) * 4;
+box('#8a5a7a', x0 + d, gy, 1, .5);
+if (d % 4 === 2) box(['#ff6fa8', '#ffd84d', '#7cc8f0'][(d + n) % 3], x0 + d - 1, gy + .5, 2.5, 2.5);
+}
+});
+ctx.restore();
+[[-34,'#ff6fa8'], [318,'#7c5cd6']].forEach(([x, c]) => { // 노점
+          oval('rgba(74,21,75,.18)', x + 18, 211, 22, 4);
+          block('#8a5a44', x + 2, 187, 2, 14); block('#8a5a44', x + 32, 187, 2, 14);
+          block('#fff', x, 178, 36, 8);
+          for (let n = 0; n < 6; n++) { const k = n % 2 ? '#fff' : c; box(k, x + n * 6, 178, 6, 8); oval(k, x + n * 6 + 3, 186, 3, 2.5); }
+          block('#c98a63', x, 199, 36, 12); for (let n = 6; n < 36; n += 6) box('#a8674a', x + n, 200, .5, 10);
         });
-        [[30,92],[190,92]].forEach(([x, y]) => {      // 벤치
-          box('#a8674a', x, y, 22, 5); box('#c98a63', x, y + 7, 22, 4);
-          box('#6b3f30', x + 2, y + 11, 3, 5); box('#6b3f30', x + 17, y + 11, 3, 5);
+        ball('#ffb3d1', -25, 194, 5, 4); ball('#b3e0ff', -15, 194, 5, 4);
+        [['#ff6fa8',326,192], ['#ffd84d',336,190], ['#7cc8f0',346,193]].forEach(([c, x, y]) => {
+          box('#a87798', x, y + 5, .5, 6); oval(c, x, y, 4, 5); box('#fff', x - 2, y - 3, 1, 1.5); box(c, x - .5, y + 5.5, 1.5, .5);
         });
+        [52, 266].forEach(x => oval('rgba(74,21,75,.2)', x + 1, 148, 6, 2)); // 가로등 그림자
+        [[64,278],[224,278]].forEach(([x, y]) => { // 화단
+          oval('rgba(74,21,75,.18)', x + 16, y + 11, 19, 3);
+          for (let n = 0; n < 6; n++) ball(n % 2 ? '#3f9a5c' : '#55b56f', x + 3.5 + n * 5, y + 3, 3.5, 3.5);
+          block('#b9765a', x, y + 5, 32, 6);
+          for (let n = 0; n < 5; n++) flower(['#ff6fa8', '#ffd84d', '#fff'][n % 3], x + 3 + n * 6, y + (n % 2) * 2);
+        });
+        [[-30,272],[-14,284],[330,280],[344,270]].forEach(([x, y], i) => { // 꽃
+          box('#4ea864', x + .5, y + 2, 1, 7); box('#6fcf82', x - 2, y + 6, 2.5, 1.5); box('#6fcf82', x + 1.5, y + 5, 2.5, 1.5);
+          flower(['#ff6fa8', '#ffd84d', '#a78bfa'][i % 3], x, y + 1);
+        });
+        ribbonBeds();
+// 아래쪽: 산책길, 파라솔 테이블, 둥근 화단, 나무
+for (let y = 188, r = 0; y < H; y += 7, r++) for (let n = 0; n < 4; n++) {
+const x = 138 + n * 11 + (r % 2 ? 2 : -2);
+box('#d9a9c4', x, y, 10, 6); box((n + r) % 2 ? '#ffd9e8' : '#fff0d9', x, y, 10, 5); box('#fff', x, y, 10, .5);
+}
+[44, 276].forEach(x => oval('rgba(74,21,75,.18)', x, 249, 25, 5)); // 파라솔 그림자
+[[100, 252], [220, 252]].forEach(([x, y]) => {
+oval('rgba(74,21,75,.18)', x, y + 6, 25, 9); oval('#b39bca', x, y + 3, 23, 11); oval('#f4edfb', x, y, 23, 11); oval('#8a5a44', x, y, 19, 8);
+[[-12,0],[-4,-4],[5,-4],[13,0],[5,3],[-5,3]].forEach(([dx, dy], n) => { ball(n % 2 ? '#3f9a5c' : '#55b56f', x + dx, y + dy, 5, 4); flower(['#ff6fa8', '#ffd84d', '#fff', '#a78bfa'][n % 4], x + dx, y + dy - 2); });
+});
+[[-18, 254], [338, 254]].forEach(([x, y]) => {
+oval('rgba(74,21,75,.2)', x, y + 23, 18, 5); block('#8a5a44', x - 3, y, 7, 23);
+[[-9,2],[9,2],[0,-12],[-8,-9],[8,-9],[0,0]].forEach(([dx, dy], n) => ball(['#3f9a5c', '#55b56f', '#6fcf82'][n % 3], x + dx, y + dy, 11, 10));
+[[-10,-4],[6,-14],[9,3],[-2,-2]].forEach(([dx, dy]) => flower('#ffb3d1', x + dx, y + dy));
+});
+[126, 194].forEach(x => oval('rgba(74,21,75,.2)', x, 291, 6, 2));
+      };
+      const starPts = (k, cy) => Array.from({ length: 10 }, (_, i) => {
+        const a = (i * 36 - 90) * Math.PI / 180, r = (i % 2 ? .55 : 1) * k;
+        return [160 + Math.cos(a) * 60 * r, cy + Math.sin(a) * 32 * r];
+      });
+      const poly = (c, k, cy) => {
+        const pts = starPts(k, cy);
+        for (let y = snap(cy - 32 * k); y <= cy + 32 * k; y += .5) {
+          const xs = [];
+          pts.forEach(([x1, y1], i) => {
+            const [x2, y2] = pts[(i + 1) % 10];
+            if ((y1 > y + .25) !== (y2 > y + .25)) xs.push(x1 + (y + .25 - y1) / (y2 - y1) * (x2 - x1));
+          });
+          xs.sort((a, b) => a - b);
+          for (let i = 0; i + 1 < xs.length; i += 2) box(c, xs[i], y, snap(xs[i + 1] - xs[i]), .5);
+        }
       };
       const fountain = (t) => {
-        oval('#8a6f9e', 120, 110, 48, 22); oval('#efe6f7', 120, 106, 48, 22);
-        oval('#4fb8e8', 120, 106, 40, 16);
-        for (let i = 0; i < 10; i++) box('#d9f4ff', 88 + (i * 23 + Math.floor(t / 180) * 5) % 62, 100 + (i * 7) % 14, 4, 1);
-        box('#cfc0e0', 115, 76, 10, 32); box('#efe6f7', 115, 76, 4, 32);
-        oval('#8a6f9e', 120, 78, 18, 6); oval('#efe6f7', 120, 76, 18, 6); oval('#4fb8e8', 120, 75, 14, 3);
-        for (let i = 0; i < 16; i++) {                 // 물줄기
-          const p = ((t / 900) + i / 16) % 1, side = i % 2 ? 1 : -1;
-          box(i % 3 ? '#9fe0ff' : '#fff', 120 + side * p * 28, 70 - Math.sin(p * Math.PI) * 24 + p * p * 30, 2, 3);
+        // 별 모양 수조
+        for (let d = 5; d > 0; d -= .5) poly('#b39bca', 1, 137 + d);
+        poly('#f4edfb', 1, 137);
+        poly('#c9b6dc', .83, 137); poly('#2f9fd6', .8, 137.5); poly('#4fc0ea', .68, 138); poly('#72d2f2', .48, 139);
+        starPts(.91, 137).forEach(([x, y], i) => oval(i % 2 ? '#b9a3e3' : '#ff9cc4', x, y, 1.5, 1));
+        for (let i = 0; i < 3; i++) { const q = (t / 1600 + i / 3) % 1; // 잔물결
+          for (let n = 0; n < 28; n++) { const a = n / 28 * Math.PI * 2; box(`rgba(255,255,255,${.7 * (1 - q)})`, 160 + Math.cos(a) * (8 + q * 16), 139 + Math.sin(a) * (3 + q * 6), 1.5, .5); }
         }
-        box('#ffd84d', 118, 60, 4, 8); box('#ffd84d', 116, 62, 8, 4);
+        // 기둥과 별 모양 윗단
+        oval('#d9c9ea', 160, 136, 9, 3.5);
+        box('#d9c9ea', 155, 108, 10, 28); box('#f7f1fd', 156, 108, 3, 28); box('#b39bca', 163, 108, 2, 28);
+        for (let d = 3.5; d > 0; d -= .5) poly('#b39bca', .4, 106 + d);
+        poly('#f4edfb', .4, 106); poly('#4fc0ea', .3, 106.5); poly('#72d2f2', .18, 107);
+        starPts(.4, 106).filter((_, i) => i >= 2 && i <= 8).forEach(([x, y], i) => { // 별 끝에서 넘치는 물
+          const q = (t / 500 + i * .37) % 1, len = 137 - y;
+          box('rgba(159,224,255,.55)', x - .5, y + 3, 1.5, len - 3); box('#fff', x - .5, y + 3 + q * (len - 5), 1, 2.5);
+        });
+        box('#d9c9ea', 157.5, 95, 5, 11); box('#f7f1fd', 158, 95, 1.5, 11);
+        for (let i = 0; i < 36; i++) { // 솟는 물줄기
+          const q = (t / 1100 + i / 36) % 1, side = i % 2 ? 1 : -1, far = 18 + i % 3 * 8;
+          box(i % 4 ? '#9fe0ff' : '#fff', 160 + side * q * far, 92 - Math.sin(q * Math.PI) * (18 + i % 3 * 4) + q * q * 36, q < .7 ? 1.5 : 1, q < .7 ? 2 : 1);
+        }
+        // 별 장식
+        const star = ['......#......', '.....###.....', '.....###.....', '#############', '.###########.', '...#######...', '...#######...', '..####.####..', '..##.....##..'];
+        const put = (c, ox, oy) => star.forEach((row, j) => [...row].forEach((v, i) => { if (v === '#') box(c, 154 + i + ox, 86 + j + oy, 1, 1); }));
+        put('#ffd84d', 0, 0); box('#fff8c8', 159, 89, 2, 2);
+        [[120,128],[196,143],[143,100],[180,93],[171,149]].forEach(([x, y], i) => { // 반짝임
+          if (Math.floor(t / 260 + i * 2) % 5 < 2) { box('#fff', x, y - 2, 1, 5); box('#fff', x - 2, y, 5, 1); }
+        });
       };
+      // 바닥은 한 번만 그려 두고 재사용
+      const bg = document.createElement('canvas');
+      bg.width = VW * 2; bg.height = VH * 2;
+      const bgCtx = bg.getContext('2d'); bgCtx.scale(2, 2); bgCtx.translate(OX, OY);
+      let bgTheme = '';
+      const paintBg = () => { // 테마가 바뀌었을 때만 다시 그려요
+        const theme = document.documentElement.getAttribute('data-bg') || 'day';
+        if (theme === bgTheme) return;
+        bgTheme = theme; ctx = bgCtx; ground(theme);
+      };
+      [base, top].forEach(c => { c.width = VW * 2; c.height = VH * 2; const x = c.getContext('2d'); x.scale(2, 2); x.translate(OX, OY); });
 
-      // 내 아바타를 작은 그림으로 구워서 도트처럼 확대
-      const sprite = new Image();
-      const svg = wrPkSvg({}, '-32 -56 64 82').replace('<svg ', '<svg width="34" height="44" ');
-      sprite.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      BENCHES.forEach(([x, y, k]) => {
+const c = document.createElement('canvas'), gy = y + 10;
+c.width = 64; c.height = 72; // 32x36 칸, 2배 해상도
+c.style.cssText = `position:absolute;pointer-events:none;image-rendering:pixelated;left:${(x - 16 + OX) / VW * 100}%;top:${(y - 18 + OY) / VH * 100}%;width:${32 / VW * 100}%;z-index:${gy + (gy < 139 ? 0 : 1000)};`;
+ctx = c.getContext('2d'); ctx.scale(2, 2); bench(16, 18, k);
+base.parentNode.appendChild(c);
+});
 
-      const me = { x: 120, y: 160, flip: false };
+// 가로등·파라솔: 밑동 높이(gy)로 앞뒤를 정해서 뒤로 지나갈 수 있어요
+const standing = (x0, y0, w, h, gy, draw) => {
+const c = document.createElement('canvas');
+c.width = w * 2; c.height = h * 2;
+c.style.cssText = `position:absolute;pointer-events:none;image-rendering:pixelated;left:${(x0 + OX) / VW * 100}%;top:${(y0 + OY) / VH * 100}%;width:${w / VW * 100}%;z-index:${gy + 1000};`;
+ctx = c.getContext('2d'); ctx.scale(2, 2); ctx.translate(-x0, -y0); draw();
+base.parentNode.appendChild(c);
+};
+[52, 266].forEach(x => standing(x - 12, 100, 28, 50, 147, () => {
+oval('rgba(255,230,128,.3)', x + 1, 112, 11, 11);
+block('#5b4a6e', x, 116, 2, 30); block('#5b4a6e', x - 2, 145, 6, 2.5); ball('#ffe680', x + 1, 112, 5, 5); block('#5b4a6e', x - 2, 105.5, 6, 1.5);
+}));
+[126, 194].forEach(x => standing(x - 8, 256, 16, 38, 291, () => {
+block('#5b4a6e', x - 1, 267, 2, 23); block('#5b4a6e', x - 3, 289, 6, 2.5); ball('#ffe680', x, 263, 4.5, 4.5);
+}));
+[[44, 232, '#ff6fa8'], [276, 232, '#7c5cd6']].forEach(([x, y, c]) => standing(x - 26, 200, 52, 52, 249, () => {
+[-21, 15].forEach(dx => { block('#d59a70', x + dx, y + 2, 6, 9); block('#e8b48c', x + dx - 1, y + 10, 8, 4); block('#8a5540', x + dx + 2, y + 14, 2, 4); });
+block('#8a5a44', x - 1, y - 12, 2, 29); block('#fffaf0', x - 12, y + 6, 24, 4);
+[6, 11, 15, 18, 20].forEach((w, row) => { for (let n = -w; n < w; n += 1) box(Math.floor((n + 20) / 8) % 2 ? '#fff' : c, x + n, y - 24 + row * 3, 1, 3); });
+for (let n = -20; n < 20; n += 8) oval(c, x + n + 4, y - 9, 3.5, 2);
+block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); block('#ffc2da', x + 4, y + 2, 4, 4);
+}));
+
+// 내 아바타: 대기실과 같은 SVG를 화면에 직접 넣어요 (얼굴·머리 부품 연결이 유지돼요)
+      const who = modal.querySelector('#fp-me');
+      who.innerHTML = wrPkSvg({}, '-32 -56 64 82').replace('<svg ', '<svg width="100%" height="100%" ');
+
+      const me = { x: 130 + Math.random() * 60, y: 195 + Math.random() * 30, flip: false };
+
+      // 이름표와 다른 접속자
+      const stage = who.parentNode;
+      const myName = String(myRegisteredIdol?.name || profile.name || '아이돌').slice(0, 20);
+      const others = new Map();
+      // 풍선 들기 (손 위치는 아바타 viewBox 기준 12, 7)
+      const BALLOONS = [['#ff6fa8', 326, 192], ['#ffd84d', 336, 190], ['#7cc8f0', 346, 193]];
+      const setBalloon = (el, color) => {
+        el.querySelector('.fp-bal')?.remove();
+        if (!BALLOONS.some(b => b[0] === color)) return;
+        const px = (c, x, y, w = 1, h = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+        let art = '';
+        for (let i = 0; i <= 35; i++) art += px('#a87798', Math.round(12 + 11 * i / 35), 7 - i); // 끈
+        for (let y = -11; y <= 11; y++) { // 1칸 = 광장 도트 1개
+          const w = Math.round(9.5 * Math.sqrt(1 - y * y / 132));
+          art += px(color, 23 - w, -40 + y, w * 2 + 1);
+        }
+        art += px(color, 22, -28, 3) + px('#fff', 18, -47, 2, 3) + px('#fff', 20, -49, 2);
+        el.insertAdjacentHTML('beforeend', `<svg class="fp-bal" viewBox="-32 -56 64 82" shape-rendering="crispEdges" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;">${art}</svg>`);
+      };
+      const countEl = modal.querySelector('#fp-count');
+      let net = null, closed = false, status = '';
+      const showCount = () => { countEl.textContent = status || `${others.size + 1}명`; };
+      const makeTag = (name) => {
+        const el = document.createElement('div');
+        el.textContent = name;
+        el.style.cssText = 'position:absolute;z-index:3000;transform:translate(-50%,-100%);white-space:nowrap;font-size:11px;line-height:1.4;padding:0 6px;border-radius:8px;background:rgba(255,255,255,.88);color:#4a154b;pointer-events:none;';
+        stage.appendChild(el);
+        return el;
+      };
+      const myTag = makeTag(myName);
+      myTag.style.background = '#ffe680';
+      // 분수 뒤(y<139)는 분수 그림 아래, 앞은 위에. 아래쪽에 있을수록 앞에 보여요
+      const place = (el, tag, p, bob) => {
+        el.style.left = (p.x - 17 + OX) / VW * 100 + '%';
+        el.style.top = (p.y - 40 - bob + OY) / VH * 100 + '%';
+        el.style.transform = p.flip ? 'scaleX(-1)' : '';
+        el.style.zIndex = Math.round(p.y) + (p.y < 139 ? 0 : 1000);
+        tag.style.left = (p.x + OX) / VW * 100 + '%';
+        tag.style.top = (p.y - 38 - bob + OY) / VH * 100 + '%';
+if (p.say) { p.say.style.left = tag.style.left; p.say.style.top = tag.style.top; }
+      };
+      const num = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || lo));
+      const onPlayer = (id, d) => {
+        if (closed || !d) return;
+        let p = others.get(id);
+        const x = num(d.x, 17 - OX, W + OX - 17), y = num(d.y, 68 - OY, H - 3);
+        if (!p) {
+          const el = who.cloneNode(false);
+          el.removeAttribute('id');
+          stage.appendChild(el);
+          p = { x, y, el, tag: makeTag(String(d.n || '아이돌').slice(0, 20)), look: null };
+          others.set(id, p);
+          showCount();
+        }
+        p.tx = x; p.ty = y; p.flip = !!d.f;
+        if (p.look !== d.a) {
+          p.look = d.a;
+          let look = {};
+          try { if (String(d.a).length < 4000) look = JSON.parse(d.a); } catch (_) {}
+          p.el.innerHTML = fpLookSvg(look);
+const gid = Number(look?.g?.id) || 0;
+if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.to), Date.now()]; say(p, greeting(look.g.m, look.g.to)); }
+          setBalloon(p.el, look?.bal);
+          setItem(p.el, look?.item);
+          p.seat = Number(look?.seat) || 0;
+        }
+      };
+      const onLeave = (id) => {
+        const p = others.get(id);
+        if (!p) return;
+        p.el.remove(); p.tag.remove(); p.say?.remove(); clearTimeout(p.sayTimer); others.delete(id);
+        showCount();
+      };
+      if (currentUser && isFirebaseReady) {
+        status = '연결 중…';
+        fpConnect({ uid: currentUser.uid, name: myName, me, onPlayer, onLeave, onStatus: (t) => { status = t; showCount(); } })
+          .then(n => { if (closed) n.leave(); else net = n; })
+          .catch(e => { console.warn(e); status = '접속 실패 · 혼자 산책 중'; showCount(); });
+      } else status = '로그인하면 친구들이 보여요';
+      showCount();
       const held = new Set();
       const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
       const onKey = (e) => {
-        if (e.key === 'Escape' && e.type === 'keydown') { close(); return; }
+        if (e.key === 'Escape' && e.type === 'keydown') { if (inside) leaveShop(); else close(); return; }
+        if (e.key === 'Enter' && e.type === 'keydown' && atDoor && !inside) { e.preventDefault(); enterShop(atDoor); return; }
+        if (inside) return;
         const d = KEYS[e.key];
         if (!d) return;
         e.preventDefault(); e.stopPropagation();
@@ -7434,6 +7856,8 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       const release = () => held.clear();
       let raf = 0, last = 0;
       const close = () => {
+        closed = true;
+        net?.leave();
         cancelAnimationFrame(raf);
         window.removeEventListener('keydown', onKey, true);
         window.removeEventListener('keyup', onKey, true);
@@ -7443,34 +7867,518 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       window.addEventListener('keydown', onKey, true);
       window.addEventListener('keyup', onKey, true);
       window.addEventListener('blur', release);
+// 표정 바꾸기와 인사하기 (정해진 말만 보내요)
+const GREETS = ['안녕!', '반가워!', '같이 놀자!', '같이 사진 찍자!', '다음에 또 봐!'];
+const greeting = (m, to) => (to ? String(to).slice(0, 20) + '님, ' : '') + (GREETS[m] || GREETS[0]);
+const bubble = (text) => {
+const el = document.createElement('canvas'), c = el.getContext('2d'), font = '700 12px sans-serif';
+c.font = font;
+const w = Math.ceil((c.measureText(text).width + 20) / 4) * 4, h = 34;
+el.width = w * 2; el.height = h * 2;
+el.style.cssText = `position:absolute;z-index:3001;width:${w}px;height:${h}px;transform:translate(-50%,-100%);margin-top:-18px;pointer-events:none;image-rendering:pixelated;`;
+c.scale(2, 2);
+const px = (color, x, y, bw, bh) => { c.fillStyle = color; c.fillRect(x, y, bw, bh); };
+const frame = (color, i) => { // 모서리를 계단 모양으로 깎은 네모 (i = 안쪽 여백)
+px(color, 6, i, w - 12, 26 - i * 2); px(color, 4, i + 2, w - 8, 22 - i * 2); px(color, 2 + i, 6, w - 4 - i * 2, 14);
+};
+frame('#4a154b', 0); frame('#fff', 2);
+const m = Math.round(w / 4) * 2;
+[[12, 24], [8, 26], [4, 28]].forEach(([tw, y]) => { px('#4a154b', m - tw / 2 - 2, y, tw + 4, 2); px('#fff', m - tw / 2, y, tw, 2); });
+px('#4a154b', m - 2, 30, 4, 2);
+c.font = font; c.fillStyle = '#4a154b'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w / 2, 13.5);
+el.setAttribute('role', 'img'); el.setAttribute('aria-label', text);
+stage.appendChild(el);
+return el;
+};
+function say(p, text) {
+p.say?.remove(); clearTimeout(p.sayTimer);
+const el = bubble(text);
+el.style.left = (p.x + OX) / VW * 100 + '%'; el.style.top = (p.y - 38 + OY) / VH * 100 + '%';
+p.say = el;
+p.sayTimer = setTimeout(() => { el.remove(); p.say = null; if (p === me) me.g = null; }, 3000);
+}
+const acts = modal.querySelector('#fp-acts');
+const actButton = (label, title, onClick) => {
+const b = document.createElement('button');
+b.type = 'button'; b.textContent = label; b.title = title; b.setAttribute('aria-label', title);
+b.style.cssText = 'min-height:34px;padding:4px 9px;border:2px solid #8a4a72;border-radius:8px;background:#fff;color:#4a154b;font-size:13px;font-weight:700;cursor:pointer;';
+b.onclick = () => { onClick(); b.blur(); };
+group.appendChild(b);
+return b;
+};
+// 표정 / 인사 / 소품을 색과 이름이 다른 칸으로 나눠요
+let group = acts;
+const startGroup = (title, bg, line) => {
+const wrap = document.createElement('div'), name = document.createElement('strong');
+wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', title);
+wrap.style.cssText = `flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 8px;border:2px solid ${line};border-radius:10px;background:${bg};`;
+name.textContent = title; name.style.cssText = 'min-width:52px;font-size:12px;color:#4a154b;';
+group = document.createElement('div'); group.style.cssText = 'flex:1;display:flex;flex-wrap:wrap;gap:4px;';
+wrap.append(name, group); acts.appendChild(wrap);
+};
+const EX_LABEL = { smile: '기본', angry: '화남', sad: '슬픔', sleepy: '잠듦', excited: '신남', bored: '따분', squint: '><' };
+startGroup('표정', '#ffe9f3', '#f5a3c7');
+WR_EXPRESSIONS.forEach(e => { actButton(EX_LABEL[e.id] || e.id, e.name.slice(e.name.indexOf(' ') + 1), () => {
+me.ex = e.id === 'smile' ? '' : e.id; // 기본 = 내가 꾸며 둔 표정 그대로
+who.innerHTML = wrPkSvg(me.ex ? { expr: e.id, brow: FP_BROW[e.id], mouth: FP_MOUTH[e.id] } : {}, '-32 -56 64 82').replace('<svg ', '<svg width="100%" height="100%" ');
+setBalloon(who, me.bal); setItem(who, me.item);
+});
+});
+startGroup('인사', '#e6f3ff', '#93c5fd');
+GREETS.forEach((text, m) => actButton(text, text + ' 인사하기', () => {
+// 가까이(70칸 안)에 친구가 있으면 그 친구 이름을 불러요
+const near = [...others.values()].map(p => [Math.hypot(p.x - me.x, p.y - me.y), p.tag.textContent]).sort((a, b) => a[0] - b[0])[0];
+const to = near && near[0] < 70 ? near[1] : '';
+me.g = { id: Date.now(), m, to };
+say(me, greeting(m, to));
+}));
+// 파란 인사 상자는 여기서 끝나고, 내려놓기는 그 옆에 따로 놓아요
+const greetBox = group.parentNode;
+greetBox.style.flex = '1 1 0';
+group = acts;
+Object.assign(actButton('소품 내려놓기', '손에 든 것 내려놓기', () => { me.item = ''; me.bal = ''; setItem(who, ''); setBalloon(who, ''); }).style, { background: '#ffe680', borderColor: '#d9a400' });
+// ===== 가게 안 =====
+// 손에 드는 것: [그림, 색]. 왼손(-12, 7)에 들어요
+const FLOWER = ['.a.a.', 'aayaa', '.a.a.', '..g..', '.gg..', '..g..'], CONE = ['.aaa.', 'aaaaa', 'aaaaa', 'bbbbb', '.bbb.', '..b..'], CUP = ['..y..', 'bbbbb', 'aaaaab', 'aaaaab', 'aaaaa', '.bbb.'], BREAD = ['.aaaaa.', 'abaabaa', 'aaaaaaa', '.bbbbb.'];
+const ITEMS = { rose: [FLOWER, '#ff4d6d', '장미'], tulip: [FLOWER, '#a78bfa', '보라꽃'], daisy: [FLOWER, '#ffffff', '데이지'],
+straw: [CONE, '#ff9cc4', '딸기 콘'], mint: [CONE, '#8fe3c0', '민트 콘'], choco: [CONE, '#8a5a44', '초코 콘'],
+cocoa: [CUP, '#a8704a', '코코아'], ade: [CUP, '#ffb3c8', '딸기에이드'], soda: [CUP, '#8fe3c0', '메론소다'],
+bread: [BREAD, '#f2b968', '식빵'], melon: [BREAD, '#d9f08a', '메론빵'], berry: [BREAD, '#ffb3c8', '딸기빵'] };
+function setItem(el, id) {
+el.querySelector('.fz-inhand')?.remove();
+const item = Object.hasOwn(ITEMS, id) ? ITEMS[id] : null;
+if (!item) return;
+const colors = { a: item[1], b: '#c98a4a', g: '#3f9a5c', y: '#ffd84d' };
+const art = item[0].map((row, y) => [...row].map((v, x) => colors[v] ? `<rect x="${-17 + x * 2}" y="${-4 + y * 2}" width="2" height="2" fill="${colors[v]}"/>` : '').join('')).join('');
+el.insertAdjacentHTML('beforeend', `<svg class="fz-inhand" viewBox="-32 -56 64 82" shape-rendering="crispEdges" style="position:absolute;left:0;top:0;width:100%;height:100%;">${art}</svg>`);
+}
+const hold = (id) => () => { me.item = id; setItem(who, id); return ITEMS[id][2] + ' 받았어요.'; };
+const balloon = (color) => () => { me.bal = color; setBalloon(who, color); return '풍선을 받았어요.'; };
+// 가게 내부 도트 (좌표 160x100, 0.5 단위가 도트 1개)
+function fpDrawInside(c, shop) {
+c.setTransform(2, 0, 0, 2, 0, 0);
+const r = (color, x, y, w, h) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+const o = (color, cx, cy, rx, ry = rx) => { for (let y = -ry; y <= ry; y += .5) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - y * y / (ry * ry))) * 2) / 2; r(color, cx - w, cy + y, w * 2, .5); } };
+const b = (color, x, y, w, h) => { r('#4a2a4a', x - .5, y - .5, w + 1, h + 1); r(color, x, y, w, h); r('rgba(255,255,255,.4)', x, y, w, 1); r('rgba(74,21,75,.22)', x, y + h - 1.5, w, 1.5); };
+const PAL = ['#ff6fa8', '#ffd84d', '#7cc8f0', '#fff', '#a78bfa'];
+const bloom = (color, x, y) => { [[0,-2],[-2,0],[2,0],[0,2]].forEach(([dx, dy]) => o(color, x + dx, y + dy, 1.5)); o('#ffb000', x, y, 1); };
+const night = shop.name === '타로 가게';
+// 벽지·몰딩·바닥
+r(night ? '#3b2a63' : shop.wall, 0, 0, 160, 62);
+for (let x = 0; x < 160; x += 10) r('rgba(255,255,255,.18)', x, 0, 4, 62);
+for (let y = 8; y < 58; y += 9) for (let x = 2 + (y % 2) * 5; x < 160; x += 10) r(night ? '#ffe680' : 'rgba(255,255,255,.8)', x, y, 1, 1);
+r(shop.trim, 0, 0, 160, 3); for (let x = 0; x < 160; x += 8) o(shop.trim, x + 4, 3, 3.5, 2.5);
+r('rgba(74,21,75,.16)', 0, 46, 160, 14); for (let x = 3; x < 160; x += 8) r('rgba(255,255,255,.4)', x, 48, .5, 10);
+for (let y = 62, n = 0; y < 100; y += 6, n++) { r(n % 2 ? '#d9a579' : '#e8bd92', 0, y, 160, 6); r('#b9825c', 0, y, 160, .5); for (let x = (n * 17) % 34; x < 160; x += 34) r('#b9825c', x, y, .5, 6); }
+r(shop.trim, 0, 59, 160, 3);
+o(shop.trim, 80, 91, 30, 8); o('#fff0d9', 80, 91, 26, 6.5); o(shop.wall, 80, 91, 20, 4.5);
+// 간판
+b(shop.trim, 54, 9, 52, 17); r('#fffaf0', 56.5, 11.5, 47, 12);
+// 점원과 계산대
+if (shop.cafe) {
+[8, 118].forEach(x => { b('#fffaf0', x, 10, 34, 32); r('#bfe6ff', x + 2, 12, 30, 28); o('#fff', x + 10, 20, 6, 3); o('#fff', x + 15, 22, 5, 2.5); r('#fffaf0', x + 16, 12, 2, 28); r('#fffaf0', x + 2, 25, 30, 1.5); o('#55b56f', x + 7, 40, 5, 4); o('#ff6fa8', x + 8, 37, 1.5); b('#d98a63', x + 3, 42, 9, 5); });
+[47, 113].forEach(x => { r('#6b4230', x, 3, .5, 10); o('#ffd84d', x, 15, 3.5, 3); o('rgba(255,230,128,.3)', x, 17, 8); });
+[68, 80, 92].forEach(x => { b('#fff', x - 4, 15, 7, 6); r('#9a6a48', x - 3, 16, 5, 2); r('#fff', x + 3, 16.5, 2, 2.5); r('#c9a98f', x - 1, 12, .5, 2); });
+b('#2f4a3a', 58, 32, 44, 22); for (let y = 36; y < 52; y += 5) { r('#fff', 62, y, 20 + y % 7, 1); r('#ffd84d', 93, y, 5, 1); }
+return;
+}
+const clerk = (hat) => { b(shop.trim, 123, 52, 14, 12); r('#fff', 126, 54, 8, 10); o('#6b4230', 130, 45, 8, 7.5); o('#ffdcc2', 130, 47, 6, 5.5); r('#6b4230', 124, 41.5, 12, 3); r('#4a2a4a', 127, 46.5, 1.5, 2); r('#4a2a4a', 131.5, 46.5, 1.5, 2); r('#ff9ebb', 125, 49, 2, 1); r('#ff9ebb', 133, 49, 2, 1); r('#c9452f', 129, 50, 2, .5); b(hat, 124, 37, 12, 4); };
+const counter = () => { b('#a8704a', 108, 66, 48, 24); for (let x = 116; x < 156; x += 10) r('#8a5a44', x, 68, .5, 20); b('#e8b48c', 105, 62, 54, 5); b('#8fa3b8', 143, 55, 11, 7); r('#4a2a4a', 145, 51, 7, 4); r('#b7f7c9', 146, 52, 5, 2); };
+if (shop.name === '꽃집') {
+[[4, 34], [4, 56], [4, 78]].forEach(([x, y], row) => { b('#8a5a44', x, y + 12, 46, 2.5); [0, 1, 2].forEach(k => { const px = x + 3 + k * 15; [[2, -5], [6, -8], [9, -4]].forEach(([dx, dy], n) => { r('#3f9a5c', px + dx, y + dy, 1, 8 - dy); r('#6fcf82', px + dx - 1.5, y + 1, 3, 1.5); bloom(PAL[(row + k + n) % 3 === 1 ? 4 : (row + k + n) % 3], px + dx + .5, y + dy); }); b(['#c9d6e2', '#d98a63', '#f4edfb'][(row + k) % 3], px, y + 3, 11, 9); }); });
+[118, 146].forEach((x, k) => { r('#8a5a44', x, 3, .5, 20); for (let n = 0; n < 7; n++) o(n % 2 ? '#3f9a5c' : '#55b56f', x - 6 + n * 2, 24 + (n % 3) * 3, 3); b('#d98a63', x - 5, 22, 10, 6); bloom(PAL[k], x, 21); });
+clerk('#55b56f'); counter(); b('#ffc2da', 110, 55, 8, 7); [[111, 53], [115, 51], [118, 54]].forEach(([x, y], n) => bloom(PAL[n], x, y));
+b('#7cc8f0', 40, 90, 10, 7); r('#7cc8f0', 49, 89, 6, 2);
+} else if (shop.name === '빵집') {
+[26, 46, 66].forEach((y, row) => { b('#8a5a44', 4, y + 9, 46, 2.5); [0, 1, 2].forEach(k => { const x = 12 + k * 15; if (row === 0) { b('#d99a52', x - 6, y + 2, 12, 7); [-3, 0, 3].forEach(d => r('#f7d59a', x + d, y + 3, 1, 3)); } else if (row === 1) { o('#e9d36a', x, y + 4, 6, 5); r('#c9a83c', x - 4, y + 3, 8, .5); r('#c9a83c', x, y, .5, 8); } else { o('#d99a52', x, y + 5, 6, 4); o('#fff0d9', x, y + 3, 4, 2); o('#ff4d6d', x, y + 1, 1.5); } }); });
+b('#c96a4a', 134, 10, 24, 30); for (let y = 14; y < 40; y += 5) r('#e8a58c', 134, y, 24, .5); o('#4a2a4a', 146, 30, 8, 7); o('#ff8a3d', 146, 33, 5, 3.5); o('#ffe066', 146, 34, 2.5, 2);
+clerk('#fff'); o('#fff', 130, 35, 6, 3); counter(); b('#dff3ff', 108, 51, 28, 11); [114, 122, 130].forEach(x => { o('#d99a52', x, 58, 3.5, 2.5); o('#f7d59a', x, 57, 2, 1); });
+} else if (shop.name === '아이스크림 가게') {
+b('#f4edfb', 4, 56, 48, 34); b('#dff3ff', 6, 46, 44, 14); ['#ff8fb8', '#b7f7c9', '#8a5540', '#fff0b8'].forEach((color, k) => { b('#c9d6e2', 8 + k * 10.5, 53, 9, 6); o(color, 12.5 + k * 10.5, 52, 4, 3); r('#fff', 10.5 + k * 10.5, 50.5, 2, 1); });
+for (let x = 4; x < 52; x += 8) { r(shop.trim, x, 62, 4, 8); o(shop.trim, x + 2, 70, 2); }
+for (let n = 0; n < 16; n++) r('#d99a52', 138 + n / 2, 26 + n, 16 - n, 1); o('#ff8fb8', 146, 23, 9, 6); o('#b7f7c9', 146, 15, 7.5, 5.5); o('#fff0b8', 146, 8, 5.5, 4.5); o('#ff4d6d', 146, 4, 2);
+clerk('#ffc2da'); counter(); [112, 120].forEach((x, k) => { for (let n = 0; n < 6; n++) r('#d99a52', x - 3 + n / 2, 56 + n, 6 - n, 1); o(k ? '#b7f7c9' : '#ff8fb8', x, 54, 3.5, 3); });
+} else if (shop.name === '풍선 가게') {
+const bal = (x, y, color) => { r('#8a5a7a', x, y + 8, .5, 66 - y); o('#4a2a4a', x, y, 7, 8.5); o(color, x, y, 6.5, 8); o('#fff', x - 2.5, y - 3, 1.5, 2); r(color, x - 1, y + 8, 2, 2); };
+[[13, 28], [31, 18], [44, 34], [22, 42]].forEach(([x, y], n) => bal(x, y, PAL[[0, 1, 2, 4][n]])); [[144, 17], [153, 32], [112, 22]].forEach(([x, y], n) => bal(x, y, PAL[[2, 0, 1][n]]));
+[[6, 72, 18, 18, 0], [26, 78, 14, 12, 2], [10, 61, 12, 11, 1], [42, 82, 11, 9, 4]].forEach(([x, y, w, h, k]) => { b(PAL[k], x, y, w, h); r('#e84b8a', x + w / 2 - 1, y, 2, h); o('#e84b8a', x + w / 2 - 2.5, y - 1.5, 2.5, 1.5); o('#e84b8a', x + w / 2 + 2.5, y - 1.5, 2.5, 1.5); });
+clerk('#a78bfa'); counter(); b('#fff', 109, 54, 8, 8); [0, 1, 2].forEach(k => o(PAL[k], 111 + k * 2.5, 53, 1.5));
+} else {
+[0, 138].forEach(x => { r('#7a2f5c', x, 3, 22, 56); for (let n = 3; n < 22; n += 6) r('#9a3f74', x + n, 3, 2.5, 56); b('#ffd84d', x + 2, 40, 18, 3); });
+o('#ffe680', 37, 18, 8); o('#3b2a63', 41, 15, 7);
+b('#8a5a44', 27, 44, 22, 2.5); [31, 38, 45].forEach((x, n) => { b(PAL[[4, 2, 0][n]], x - 2.5, 35, 5, 9); r('#8a5a44', x - 1, 32.5, 2, 2.5); });
+clerk('#7c5cd6'); [0, 1, 2, 3].forEach(n => r('#7c5cd6', 127 + n * .8, 33 - n * 3, 6 - n * 1.6, 3)); r('#ffe680', 129.5, 34, 2, 2);
+b('#5f3b8a', 106, 64, 48, 24); for (let x = 108; x < 154; x += 7) { o('#5f3b8a', x + 3, 88, 3.5, 2.5); r('#ffd84d', x + 3, 78, 1.5, 1.5); }
+b('#ffd84d', 120, 60, 20, 4); o('rgba(185,230,255,.35)', 130, 52, 13); o('#b9e6ff', 130, 52, 9); o('#d9c8ff', 132, 54, 5); o('#fff', 126.5, 48.5, 2);
+[110, 123, 136].forEach(x => { b('#fff6e0', x, 68, 10, 15); r('#7c5cd6', x + 1.5, 69.5, 7, 12); o('#ffd84d', x + 5, 75.5, 2); });
+[10, 148].forEach(x => { b('#fffaf0', x, 74, 4, 14); o('#ff8a3d', x + 2, 70, 2, 3); o('#ffe066', x + 2, 71, 1, 1.5); b('#ffd84d', x - 2, 89, 8, 2); });
+}
+// 간판 그림
+if (shop.name === '꽃집') [68, 80, 92].forEach((x, k) => bloom(PAL[[0, 4, 1][k]], x, 17.5));
+else if (shop.name === '빵집') [68, 80, 92].forEach(x => { o('#d99a52', x, 18, 5, 3.5); r('#f7d59a', x - 2, 16, 1, 3); r('#f7d59a', x + 1, 16, 1, 3); });
+else if (shop.name === '아이스크림 가게') [68, 80, 92].forEach((x, k) => { for (let n = 0; n < 5; n++) r('#d99a52', x - 2.5 + n / 2, 18 + n, 5 - n, 1); o(['#ff8fb8', '#b7f7c9', '#8a5540'][k], x, 16.5, 3.5, 3); });
+else if (shop.name === '풍선 가게') [68, 80, 92].forEach((x, k) => { o(PAL[k], x, 16, 3.5, 4); r('#8a5a7a', x, 20, .5, 3); });
+else [68, 80, 92].forEach(x => { r('#7c5cd6', x - .5, 13, 1.5, 9); r('#7c5cd6', x - 4, 17, 8.5, 1.5); o('#ffd84d', x, 17.5, 2); });
+}
+const TAROT = [['바보','새로운 시작. 가볍게 첫발을 내디뎌 보세요.'],['마법사','필요한 재능은 이미 손 안에 있어요.'],['여사제','조용히 마음의 목소리를 들어 보세요.'],['여황제','풍요로운 날. 나를 듬뿍 아껴 주세요.'],['황제','계획을 세우면 든든하게 이뤄져요.'],['교황','믿을 만한 사람의 조언이 도움이 돼요.'],['연인','마음이 통하는 만남과 선택의 때예요.'],['전차','망설이지 말고 앞으로! 승리가 가까워요.'],['힘','부드러운 용기가 가장 강해요.'],['은둔자','혼자만의 시간에서 답을 찾아요.'],['운명의 수레바퀴','흐름이 바뀌어요. 기회를 잡으세요.'],['정의','정직한 선택이 좋은 결과를 불러요.'],['매달린 사람','잠시 멈추고 다르게 바라보세요.'],['죽음','하나가 끝나고 새 모습으로 바뀌는 때예요.'],['절제','균형을 맞추면 모든 게 편안해져요.'],['악마','나를 붙잡는 습관을 살펴보세요.'],['탑','뜻밖의 변화가 새 길을 열어요.'],['별','희망이 반짝여요. 소원을 믿어 보세요.'],['달','헷갈릴 땐 서두르지 말고 확인해요.'],['태양','밝고 신나는 일이 가득해요!'],['심판','미뤄 둔 일을 다시 시작할 신호예요.'],['세계','하나를 멋지게 완성하는 날이에요.']];
+// 타로 카드 그림 (카드 안 68~92 x 14~37, 가운데 80)
+function drawTarotArt(r, n) {
+const Y = '#ffd84d', W = '#fff', P = '#ff6fa8', B = '#7cc8f0', G = '#55b56f', K = '#2b1838', S = '#ffdcc2', N = '#8a5a44', R = '#e8455a', A = '#c9d6e2';
+const o = (color, cx, cy, rx, ry = rx) => { for (let y = -ry; y <= ry; y += .5) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - y * y / (ry * ry))) * 2) / 2; r(color, cx - w, cy + y, w * 2, .5); } };
+const tri = (color, x, y, w, h, down) => { for (let i = 0; i < h; i += .5) { const k = Math.round(w * (down ? 1 - i / h : (i + .5) / h) * 2) / 2; r(color, x - k / 2, y + i, k, .5); } };
+const person = (x, y, robe) => { tri(robe, x, y + 4, 10, 9); o(S, x, y + 2.5, 2.5); r(K, x - 1.5, y + 2, .5, 1); r(K, x + 1, y + 2, .5, 1); };
+const star = (color, x, y, k) => { tri(color, x, y - k, k * .8, k); tri(color, x, y, k * .8, k, true); r(color, x - k, y - .5, k * 2, 1); };
+const crown = (x, y) => { r(Y, x - 4, y, 8, 2.5); [-4, -1, 2].forEach(d => tri(Y, x + d + 1, y - 3, 2.5, 3)); r(R, x - .5, y + .5, 1, 1); };
+const heart = (color, x, y) => { o(color, x - 2, y, 2.5); o(color, x + 2, y, 2.5); tri(color, x, y + .5, 9, 5, true); };
+[() => { r(N, 68, 33, 15, 4); person(77, 20, G); r(N, 82, 18, .5, 10); o(R, 84, 18, 2.5); o(W, 88, 32, 2.5, 2); },
+() => { person(77, 20, R); r(N, 83, 19, 1, 14); star(Y, 83.5, 18, 3.5); r(N, 68, 34, 24, 2); o(Y, 72, 32, 2); },
+() => { r(A, 69, 15, 4, 22); r(K, 87, 15, 4, 22); person(80, 20, B); r(W, 76, 29, 8, 5); r(K, 80, 29, .5, 5); o(Y, 80, 18, 2); },
+() => { person(80, 20, P); crown(80, 19); [70, 90].forEach(x => { r(G, x, 29, 1, 8); o(Y, x + .5, 28, 2.5); }); },
+() => { r(N, 71, 20, 18, 17); r(Y, 71, 20, 3, 3); r(Y, 86, 20, 3, 3); person(80, 21, R); crown(80, 20); },
+() => { o(Y, 76, 20, 4); o('#5f3b8a', 76, 20, 2); r(Y, 75, 23, 2, 13); r(Y, 77, 31, 3, 1.5); r(Y, 77, 34, 4, 1.5); o(A, 85, 21, 4); o('#5f3b8a', 85, 21, 2); r(A, 84, 24, 2, 12); r(A, 81, 32, 3, 1.5); },
+() => { heart(P, 80, 18); person(73, 23, B); person(87, 23, R); },
+() => { person(80, 14, B); r(Y, 71, 25, 18, 7); r(N, 71, 30, 18, 2); [74, 86].forEach(x => { o(K, x, 34, 3); o(A, x, 34, 1); }); },
+() => { o('#d9822b', 80, 26, 10); o(Y, 80, 26, 7); r(K, 76.5, 23, 1.5, 2); r(K, 82, 23, 1.5, 2); tri(N, 80, 26.5, 4, 2.5, true); r(N, 78, 30, 4, .5); },
+() => { person(78, 18, '#6b6480'); r(N, 71, 18, 1, 19); r(N, 84, 22, .5, 5); r(Y, 82, 27, 5, 6); star(W, 84.5, 30, 2); },
+() => { o(Y, 80, 25.5, 11); o('#5f3b8a', 80, 25.5, 8.5); r(Y, 79.5, 15, 1, 21); r(Y, 70, 25, 20, 1); [-1, 1].forEach(k => { for (let i = -7; i <= 7; i++) r(Y, 80 + i, 25.5 + i * k, 1, 1); }); o(R, 80, 25.5, 3); },
+() => { r(Y, 79.5, 15, 1, 20); r(Y, 71, 18, 18, 1); r(N, 75, 35, 10, 2); [72, 88].forEach(x => { r(A, x, 19, .5, 8); tri(A, x, 27, 8, 3, true); }); },
+() => { r(N, 70, 15, 20, 2); r(N, 71, 17, 1.5, 20); r(N, 87.5, 17, 1.5, 20); r(N, 79.5, 17, 1, 4); r(B, 77, 21, 6, 5); tri(P, 80, 26, 8, 4, true); o(S, 80, 32, 3); o(Y, 80, 34.5, 3, 1.5); },
+() => { [[-1, P], [1, B]].forEach(([k, color]) => { o(color, 80 + k * 6, 21, 5.5, 5); o(color, 80 + k * 4.5, 29, 4, 3.5); o(W, 80 + k * 6, 21, 1.5); }); r(K, 79.5, 18, 1, 16); r(K, 77.5, 15, .5, 3); r(K, 82, 15, .5, 3); },
+() => { person(80, 14, W); [[73, 25, A], [87, 30, Y]].forEach(([x, y, color]) => { r(color, x - 3, y, 6, 5); r(K, x - 3, y, 6, .5); }); for (let i = 0; i < 9; i++) r(B, 76 + i, 27 + i / 2, 1.5, 1); },
+() => { tri(R, 73, 16, 6, 7); tri(R, 87, 16, 6, 7); o('#9a3f74', 80, 27, 8); r(Y, 76, 24, 2, 2); r(Y, 82, 24, 2, 2); r(K, 76, 30, 8, 1.5); r(W, 77, 31.5, 1, 1.5); r(W, 82, 31.5, 1, 1.5); },
+() => { r(A, 75, 20, 10, 17); r(K, 78.5, 31, 3, 6); r(K, 77, 23, 2, 3); r(K, 81, 23, 2, 3); tri(R, 80, 14.5, 13, 6); r(Y, 88, 14, 2, 5); r(Y, 86, 18, 2, 5); o(R, 72, 29, 2, 3); },
+() => { star(Y, 80, 23, 8); o(W, 80, 23, 2); [[71, 17], [89, 18], [72, 30], [88, 29]].forEach(([x, y]) => star(W, x, y, 2)); r(B, 68, 34, 24, 3); },
+() => { o(Y, 80, 23, 8); o('#5f3b8a', 83.5, 21, 7); star(W, 87, 17, 2); [68, 76, 84].forEach((x, i) => r(B, x, 33 + i % 2, 8, 2)); },
+() => { [[80, 14], [80, 34.5], [69, 25], [88.5, 25]].forEach(([x, y]) => r(Y, x, y, 2, 3)); [[72, 17], [86, 17], [72, 32], [86, 32]].forEach(([x, y]) => r(Y, x, y, 2, 2)); o(Y, 80, 25.5, 8); r(K, 76.5, 23, 1.5, 2); r(K, 82, 23, 1.5, 2); r(R, 77, 28, 6, 1); r(P, 74, 26, 2, 1.5); r(P, 84, 26, 2, 1.5); },
+() => { o(W, 74, 18, 5, 3); o(W, 86, 18, 5, 3); person(80, 14, W); for (let i = 0; i < 12; i++) r(Y, 70 + i, 30 - i / 3, 1, 1 + i / 2.5); r(R, 74, 29, 4, 4); },
+() => { o(G, 80, 25.5, 11); o('#5f3b8a', 80, 25.5, 9); o(B, 80, 25.5, 7); o(G, 77, 23, 3, 2.5); o(G, 83, 28, 3.5, 2.5); r(R, 78, 14, 4, 2); r(R, 78, 35.5, 4, 2); }
+][n]();
+}
+// 키워드, 해설, 조언 (카드 번호 순서)
+const TAROT_MORE = [
+['시작, 자유, 모험','아직 정해진 것이 없어서 무엇이든 될 수 있는 때예요. 서툴러도 호기심을 따라가면 생각지 못한 즐거움을 만나요.','출발 전에 발밑만 한 번 살펴보세요.'],
+['재능, 집중, 실행','원하는 일을 현실로 만들 힘이 모였어요. 흩어진 아이디어를 하나에 모으면 눈에 보이는 결과가 나와요.','미뤄 둔 것 하나를 오늘 바로 해 보세요.'],
+['직감, 비밀, 지혜','겉으로 드러나지 않은 이야기가 있어요. 말보다 관찰이 힘이 되고, 문득 드는 느낌이 잘 맞아요.','답을 재촉하지 말고 하루만 더 지켜보세요.'],
+['풍요, 사랑, 성장','정성을 들인 것들이 무럭무럭 자라요. 주변을 따뜻하게 돌볼수록 좋은 것이 돌아와요.','좋아하는 것을 나에게 선물해 보세요.'],
+['질서, 책임, 안정','흔들리던 일에 기준이 생겨요. 차근차근 정리하고 약속을 지키면 사람들이 믿고 따라요.','순서를 적어 두고 하나씩 지워 보세요.'],
+['배움, 조언, 신뢰','먼저 경험한 사람에게서 실마리를 얻어요. 기본을 다시 익히는 것이 가장 빠른 길이 될 수 있어요.','궁금한 점은 솔직하게 물어보세요.'],
+['인연, 조화, 선택','서로의 마음이 가까워지는 흐름이에요. 중요한 갈림길에서는 진짜 좋아하는 쪽이 보여요.','고마운 마음을 말로 전해 보세요.'],
+['전진, 의지, 승리','목표를 향해 속도가 붙어요. 서로 다른 마음을 잘 다잡으면 경쟁에서도 앞서 나가요.','방향을 먼저 정하고 힘차게 달리세요.'],
+['용기, 인내, 다정함','억지로 누르기보다 부드럽게 다스릴 때 길이 열려요. 당신 안에는 생각보다 단단한 힘이 있어요.','화가 날 땐 숨을 한 번 고르고 말하세요.'],
+['성찰, 탐구, 고요','잠깐 떨어져 있어야 잘 보이는 것이 있어요. 조용한 시간이 흐릿하던 생각을 또렷하게 해 줘요.','혼자 산책하며 질문을 다시 떠올려 보세요.'],
+['전환, 기회, 인연','멈춰 있던 바퀴가 돌기 시작해요. 우연처럼 온 일이 큰 흐름의 시작일 수 있어요.','낯선 제안도 한 번은 귀 기울여 보세요.'],
+['공정, 균형, 결정','행동한 만큼 결과가 돌아오는 때예요. 감정보다 사실을 차분히 보면 바른 답이 나와요.','양쪽 이야기를 모두 듣고 정하세요.'],
+['기다림, 새 시선, 양보','지금은 멈춘 듯해도 헛된 시간이 아니에요. 관점을 뒤집으면 막힌 일의 다른 문이 보여요.','서두르던 것을 잠시 내려놓아 보세요.'],
+['마무리, 변화, 재탄생','나쁜 일이 아니라 한 장이 끝난다는 뜻이에요. 지나간 것을 보내 주면 새 모습이 자라날 자리가 생겨요.','안 쓰는 것부터 정리해 보세요.'],
+['조율, 치유, 적당함','서로 다른 것이 천천히 섞여 알맞은 맛이 나요. 무리하지 않는 꾸준함이 가장 큰 힘이에요.','쉬는 시간도 계획에 넣어 주세요.'],
+['유혹, 집착, 자각','자꾸 끌리지만 지치게 하는 것이 있을지 몰라요. 알아차리는 순간부터 사슬은 느슨해져요.','오늘 하루만 한 가지를 줄여 보세요.'],
+['격변, 깨달음, 해방','당연하던 것이 갑자기 흔들릴 수 있어요. 놀랍지만 무너진 자리에는 더 튼튼한 것을 세울 수 있어요.','당황스러우면 가까운 사람과 함께 정리하세요.'],
+['희망, 회복, 영감','어두운 뒤에 맑은 별빛이 비쳐요. 당장은 작아 보여도 바라는 방향으로 가고 있어요.','소원 하나를 구체적으로 적어 보세요.'],
+['불안, 꿈, 상상','안개 속처럼 모든 것이 또렷하지 않아요. 걱정이 상상을 키울 수 있으니 확인한 것만 믿어 보세요.','밤에 내린 결론은 아침에 다시 보세요.'],
+['성공, 활력, 기쁨','숨길 것 없이 환하게 빛나는 때예요. 솔직하게 다가가면 일도 사람도 시원하게 풀려요.','즐거움을 친구와 나눠 보세요.'],
+['부름, 결심, 부활','지난 노력이 다시 평가받는 순간이 와요. 마음속에서 미루던 목소리에 대답할 때예요.','다시 도전하고 싶던 일을 꺼내 보세요.'],
+['완성, 성취, 여행','긴 여정이 아름답게 하나로 이어져요. 해낸 것을 충분히 기뻐하면 더 넓은 다음 무대가 열려요.','마지막 한 걸음까지 정성을 들이세요.']];
+const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+// n < 0 이면 뒷면. 카드 좌표 40x64
+function tarotCard(n) {
+const cv = document.createElement('canvas'); cv.width = 240; cv.height = 384;
+const c = cv.getContext('2d'); c.scale(6, 6);
+const r = (color, x, y, w, h) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+const g = c.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, '#120a33'); g.addColorStop(.5, '#3b1d6b'); g.addColorStop(1, '#160b38');
+r(g, 0, 0, 40, 64);
+const gold = '#e9c46a';
+[[1, .8], [2.8, .4]].forEach(([p, t]) => { r(gold, p, p, 40 - p * 2, t); r(gold, p, 64 - p - t, 40 - p * 2, t); r(gold, p, p, t, 64 - p * 2); r(gold, 40 - p - t, p, t, 64 - p * 2); });
+for (let i = 0; i < 34; i++) { const x = 4 + (i * 13 + 5) % 32, y = 4 + (i * 29 + 7) % 56; r(i % 3 ? '#b9a8ff' : '#fff3b0', x, y, .5, .5); if (i % 7 === 0) { r('#fff3b0', x - .5, y, 1.5, .5); r('#fff3b0', x, y - .5, .5, 1.5); } }
+const glow = c.createRadialGradient(20, 31, 4, 20, 31, 22); glow.addColorStop(0, 'rgba(216,180,254,.75)'); glow.addColorStop(1, 'rgba(216,180,254,0)');
+r(glow, 3.5, 9, 33, 44);
+for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, far = i % 2 ? 17 : 19; for (let d = 15.5; d < far; d += .5) r(gold, 20 + Math.cos(a) * d, 31 + Math.sin(a) * d, .5, .5); }
+[[6, 6], [34, 6], [6, 58], [34, 58]].forEach(([x, y]) => { r(gold, x - 1.5, y - .5, 3, 1); r(gold, x - .5, y - 1.5, 1, 3); });
+c.textAlign = 'center'; c.textBaseline = 'middle';
+if (n < 0) { // 뒷면: 초승달과 눈
+for (let y = -9; y <= 9; y += .5) for (let x = -9; x <= 9; x += .5) if (x * x + y * y <= 81 && (x - 4) ** 2 + (y + 2) ** 2 > 60) r(gold, 20 + x, 31 + y, .5, .5);
+for (let x = -5; x <= 5; x += .5) { const h = Math.round((1 - x * x / 25) * 6) / 2; r('#fff3b0', 22 + x, 31 - h, .5, h * 2 + .5); }
+r('#3b1d6b', 20.5, 29.5, 3, 3); r('#b9a8ff', 21.5, 30.5, 1, 1);
+return cv;
+}
+r('#5f3b8a', 8, 19.5, 24, 23);
+c.save(); c.translate(-60, 5.5); drawTarotArt(r, n); c.restore();
+[[8, 19], [8, 42.5]].forEach(([x, y]) => r(gold, x, y, 24, .5)); [8, 31.5].forEach(x => r(gold, x, 19, .5, 24));
+c.fillStyle = '#fff3b0'; c.font = '700 5px serif'; c.fillText(ROMAN[n], 20, 8.5); c.font = '700 4.5px sans-serif'; c.fillText(TAROT[n][0], 20, 55, 32);
+return cv;
+}
+function drawTarot(box) {
+const stageEl = box.querySelector('canvas').parentNode, status = box.querySelector('[role=status]');
+stageEl.querySelector('.fp-tarot')?.remove();
+const panel = document.createElement('div');
+panel.className = 'fp-tarot';
+panel.style.cssText = 'position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:rgba(26,12,58,.72);';
+const grid = document.createElement('div');
+grid.style.cssText = 'display:grid;grid-template-columns:repeat(11,1fr);gap:3px;width:96%;';
+const back = tarotCard(-1).toDataURL(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const deck = TAROT.map((_, n) => n);
+for (let i = deck.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [deck[i], deck[k]] = [deck[k], deck[i]]; }
+const show = (n) => {
+const [title, text] = TAROT[n], [keys, more, tip] = TAROT_MORE[n], card = tarotCard(n);
+card.style.cssText = 'height:94%;border-radius:8px;box-shadow:0 0 20px #b794f6;';
+card.setAttribute('role', 'img'); card.setAttribute('aria-label', title + ' 카드');
+panel.replaceChildren(card);
+if (!still) card.animate([{ transform: 'rotateY(90deg)' }, { transform: 'rotateY(0deg)' }], { duration: 500, easing: 'ease-out' });
+status.innerHTML = `<span style="display:block;max-height:24vh;overflow:auto;line-height:1.7;font-size:14px;font-weight:500;"><strong style="font-size:16px;">${ROMAN[n]}. ${title}</strong><br><span style="color:#7c5cd6;">${keys}</span><br>${text} ${more}<br><strong>${tip}</strong></span>`;
+};
+deck.forEach((n, i) => {
+const b = document.createElement('button');
+b.type = 'button'; b.setAttribute('aria-label', (i + 1) + '번째 카드');
+b.style.cssText = `padding:0;border:0;aspect-ratio:5/8;cursor:pointer;border-radius:4px;background:url(${back}) center/cover;transition:transform .15s;`;
+b.onmouseenter = b.onfocus = () => { b.style.transform = 'translateY(-5px)'; };
+b.onmouseleave = b.onblur = () => { b.style.transform = ''; };
+b.onclick = () => show(n);
+grid.appendChild(b);
+});
+panel.appendChild(grid);
+stageEl.appendChild(panel);
+if (!still) panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350 });
+return '질문을 떠올리고, 끌리는 카드 한 장을 골라 주세요.';
+}
+// SHOPS 앞의 다섯 곳 (순서: 가운데, 왼쪽, 오른쪽, 왼쪽 끝, 오른쪽 끝)
+const INSIDE = [
+{ name: '꽃집', wall: '#bfe3c0', trim: '#3f8f6a', hello: '마음에 드는 꽃을 골라 보세요.', acts: [['장미', hold('rose')], ['보라꽃', hold('tulip')], ['데이지', hold('daisy')]] },
+{ name: '빵집', wall: '#ffd9a8', trim: '#e0784a', hello: '갓 구운 빵이 나왔어요.', acts: [['식빵', hold('bread')], ['메론빵', hold('melon')], ['딸기빵', hold('berry')]] },
+{ name: '아이스크림 가게', wall: '#ffc2da', trim: '#e84b8a', hello: '어떤 맛을 드릴까요?', acts: [['딸기', hold('straw')], ['민트', hold('mint')], ['초코', hold('choco')]] },
+{ name: '풍선 가게', wall: '#c4b5fd', trim: '#7c5cd6', hello: '풍선 색을 골라 보세요.', acts: [['분홍', balloon('#ff6fa8')], ['노랑', balloon('#ffd84d')], ['하늘', balloon('#7cc8f0')]] },
+{ name: '타로 가게', wall: '#fff0b8', trim: '#c9452f', hello: '마음속으로 질문을 떠올리고 카드를 골라 보세요.', acts: [['타로 카드 펼치기', drawTarot]] },
+{ name: '카페', cafe: true, wall: '#f3dcc0', trim: '#9a6a48', hello: '빈 자리를 눌러 앉아 보세요. 친구도 같이 앉을 수 있어요.', acts: [['코코아', hold('cocoa')], ['딸기에이드', hold('ade')], ['메론소다', hold('soda')]] }
+];
+const DOORS = SHOPS.slice(0, 6).map(([cx, by, s], n) => ({ x: cx - 10 * s, y: by - 30, s, shop: INSIDE[n] }));
+let atDoor = null, inside = null;
+const enterBtn = document.createElement('button');
+enterBtn.type = 'button';
+enterBtn.style.cssText = 'display:none;position:absolute;z-index:3100;transform:translate(-50%,0);white-space:nowrap;padding:5px 10px;border:2px solid #4a154b;border-radius:4px;background:#ffe680;color:#4a154b;font-weight:800;font-size:13px;cursor:pointer;';
+stage.appendChild(enterBtn);
+enterBtn.onclick = () => atDoor && enterShop(atDoor);
+function doorCheck(t) {
+const bob = Math.floor(t / 300) % 2;
+DOORS.forEach(d => { // 들어갈 수 있는 문 위의 화살표
+const y = d.y - 26 * d.s + bob;
+[9, 7, 5, 3, 1].forEach((w, row) => { box('#4a154b', d.x - w / 2 - 1, y + row, w + 2, 1); box('#ffe066', d.x - w / 2, y + row - .5, w, 1); });
+});
+DOORS.filter(d => d.shop.cafe).forEach(d => { box('#4a154b', d.x - 13, d.y - 44 * d.s, 26, 12); box('#fff6e0', d.x - 12, d.y - 44 * d.s + 1, 24, 10); ctx.fillStyle = '#4a154b'; ctx.font = '700 7px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('카페', d.x, d.y - 44 * d.s + 6.5); });
+atDoor = DOORS.find(d => Math.abs(me.x - d.x) < 14 && me.y >= d.y && me.y < d.y + 18) || null;
+enterBtn.style.display = atDoor && !inside ? 'block' : 'none';
+if (atDoor) {
+enterBtn.textContent = atDoor.shop.name + ' 들어가기';
+enterBtn.style.left = (atDoor.x + OX) / VW * 100 + '%';
+enterBtn.style.top = (atDoor.y + 6 + OY) / VH * 100 + '%';
+}
+}
+// 카페 좌석 6개 (탁자 3개에 두 자리씩). 앉은 자리는 다른 접속자에게도 보여요
+function cafeSeats(box) {
+const canvas = box.querySelector('canvas'), room = canvas.parentNode;
+box.querySelector('.fp-inside-avatar').style.display = 'none';
+const layer = document.createElement('div');
+layer.style.cssText = 'position:absolute;inset:0;';
+const SEATS = [20, 40, 70, 90, 120, 140];
+// 뒤(의자) → 캐릭터 → 앞(접은 다리·탁자) 순서로 겹쳐요
+const sheet = () => {
+const cv = document.createElement('canvas'); cv.width = 320; cv.height = 200;
+cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;';
+const c = cv.getContext('2d'); c.scale(2, 2);
+const r = (color, x, y, w, h) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+const b = (color, x, y, w, h) => { r('#4a2a4a', x - .5, y - .5, w + 1, h + 1); r(color, x, y, w, h); };
+return { cv, c, r, b };
+};
+const back = sheet(), front = sheet();
+[30, 80, 130].forEach(x => {
+// 아담한 2인용 소파
+back.b('#c96a7e', x - 19, 65, 38, 13); back.r('#e8909f', x - 19, 65, 38, 1.5);
+back.b('#e8909f', x - 19, 78, 38, 5); back.r('#f4aab6', x - 19, 78, 38, 1); back.r('#a84f66', x, 78, .5, 5);
+back.b('#b75a70', x - 19, 83, 38, 4);
+[-21, 18].forEach(d => { back.b('#c96a7e', x + d, 74, 3, 13); back.b('#6b4230', x + d + .5, 87.5, 2, 2); });
+// 소파 앞 카페 테이블: 케이크와 커피
+front.b('#8a5a44', x - 1, 84, 2, 8); front.b('#8a5a44', x - 4, 92, 8, 1.5);
+front.b('#e8b48c', x - 6, 81, 12, 2.5); front.r('#fff0d9', x - 6, 81, 12, .5);
+front.b('#fff', x - 4.5, 77.5, 3.5, 3); front.r('#8a5a44', x - 4, 78, 2.5, 1);
+front.b('#fff0b8', x + 1, 78, 3.5, 2.5); front.r('#ff9cc4', x + 1, 78, 3.5, 1); front.r('#e8455a', x + 2, 76.5, 1.5, 1.5);
+});
+const seats = SEATS.map((x, i) => {
+const who2 = document.createElement('div'), say2 = document.createElement('div'), b = document.createElement('button');
+who2.style.cssText = `position:absolute;left:${(x - 14) / 1.6}%;top:47%;width:17.5%;aspect-ratio:64/82;line-height:0;pointer-events:none;`;
+say2.style.cssText = `position:absolute;left:${x / 1.6}%;top:${i % 2 ? 36 : 44}%;transform:translateX(-50%);z-index:2;white-space:nowrap;font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:#fff;color:#4a154b;display:none;`;
+b.type = 'button';
+b.style.cssText = `position:absolute;left:${(x - 9.5) / 1.6}%;bottom:1%;width:11.9%;z-index:2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:2px 0;border:2px solid #9a6a48;border-radius:6px;font-size:11px;font-weight:800;color:#4a154b;cursor:pointer;`;
+b.onclick = () => { me.seat = me.seat === i + 1 ? 0 : i + 1; render(); };
+layer.append(who2, say2);
+return { who2, say2, b, sig: '' };
+});
+room.append(back.cv, layer, front.cv, ...seats.map(q => q.b));
+let mySay = null;
+const render = () => {
+seats.forEach((q, i) => {
+const mine = me.seat === i + 1, p = mine ? null : [...others.values()].find(v => v.seat === i + 1);
+const html = mine ? who.innerHTML : p ? p.el.innerHTML : '';
+if (q.sig !== html) { q.sig = html; q.who2.innerHTML = html; }
+q.b.textContent = mine ? '일어나기' : p ? p.tag.textContent : '앉기';
+q.b.disabled = !!p;
+q.b.style.background = mine ? '#ffe680' : '#fff';
+const talk = mine ? mySay : p?.cafeSay, on = talk && Date.now() - talk[1] < 4000;
+q.say2.style.display = on ? 'block' : 'none';
+if (on) q.say2.textContent = talk[0];
+});
+};
+const list = box.querySelector('[data-acts]');
+setTimeout(() => GREETS.forEach((text, m) => {
+const b = document.createElement('button');
+b.type = 'button'; b.className = 'btn btn-soft'; b.textContent = '' + text;
+b.onclick = () => { me.g = { id: Date.now(), m, to: '' }; mySay = [text, Date.now()]; say(me, text); render(); };
+list.appendChild(b);
+if (m === GREETS.length - 1) list.appendChild([...list.children].find(v => v.textContent === '나가기'));
+}));
+const timer = setInterval(() => { if (!box.isConnected) clearInterval(timer); else render(); }, 300);
+render();
+}
+function leaveShop() { me.seat = 0; inside?.remove(); inside = null; }
+function enterShop({ shop }) {
+held.clear();
+inside = document.createElement('div');
+inside.style.cssText = 'position:absolute;inset:0;z-index:4;display:flex;overflow:auto;padding:12px;background:rgba(40,16,50,.8);';
+inside.innerHTML = `<div style="position:relative;margin:auto;width:min(520px,100%);background:#fff6fb;border:4px solid ${shop.trim};border-radius:8px;padding:10px;text-align:center;color:#4a154b;">
+<strong>${shop.name}</strong><button type="button" data-exit class="btn btn-pink" style="position:absolute;right:8px;top:6px;padding:3px 10px;font-size:12px;">나가기</button>
+<div style="position:relative;margin:8px 0;"><canvas width="320" height="200" style="width:100%;display:block;image-rendering:pixelated;"></canvas>
+<div class="fp-inside-avatar" style="position:absolute;left:38%;bottom:2%;width:24%;aspect-ratio:64/82;line-height:0;"></div></div>
+<p role="status" style="margin:0 0 8px;font-weight:700;">${shop.hello}</p><div data-acts style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;"></div></div>`;
+modal.appendChild(inside);
+inside.querySelector('[data-exit]').onclick = leaveShop;
+fpDrawInside(inside.querySelector('canvas').getContext('2d'), shop);
+const show = () => { if (!shop.cafe) inside.querySelector('.fp-inside-avatar').innerHTML = who.innerHTML; };
+if (shop.cafe) cafeSeats(inside);
+show();
+const acts = inside.querySelector('[data-acts]');
+[...shop.acts, ['나가기', null]].forEach(([label, run]) => {
+const b = document.createElement('button');
+b.type = 'button'; b.className = run ? 'btn btn-soft' : 'btn btn-pink'; b.textContent = label;
+b.onclick = () => { if (!run) { leaveShop(); return; } inside.querySelector('[role=status]').textContent = run(inside); show(); };
+acts.appendChild(b);
+});
+}
+// 사진찍기: 화면에 겹쳐 있는 것들을 순서대로 한 장에 합쳐요
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+const svgImg = async (svg, w, h) => {
+const copy = svg.cloneNode(true);
+const from = svg.querySelectorAll('*'), to = copy.querySelectorAll('*');
+from.forEach((el, i) => { const cs = getComputedStyle(el); ['fill', 'stroke', 'stroke-width', 'opacity', 'display', 'visibility'].forEach(k => to[i].style.setProperty(k, cs.getPropertyValue(k))); });
+// 바깥에 정의된 부품(#id)과 그림 파일도 함께 담아요
+const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs'), seen = new Set();
+const scan = node => [...node.outerHTML.matchAll(/(?:href="|url\((?:&quot;|["'])?)#([^"'&)\s]+)/g)].forEach(([, id]) => {
+if (seen.has(id)) return;
+seen.add(id);
+const found = document.getElementById(id);
+if (found && !svg.contains(found)) { defs.appendChild(found.cloneNode(true)); scan(found); }
+});
+scan(svg); copy.prepend(defs);
+for (const im of copy.querySelectorAll('image')) {
+const url = im.getAttribute('href') || im.getAttribute('xlink:href');
+if (!url || url.startsWith('data:')) continue;
+try {
+const blob = await (await fetch(url)).blob();
+im.setAttribute('href', await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); }));
+} catch (e) { console.warn(e); }
+}
+copy.setAttribute('width', w); copy.setAttribute('height', h);
+// 그림 속 그림이 늦게 풀리는 브라우저가 있어서, 실제로 그려질 때까지 기다려요
+const img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy)));
+await img.decode?.().catch(() => {});
+const test = document.createElement('canvas'); test.width = w; test.height = h;
+const tg = test.getContext('2d');
+for (let n = 0; n < 8; n++) {
+await new Promise(res => setTimeout(res, 120));
+tg.clearRect(0, 0, w, h); tg.drawImage(img, 0, 0, w, h);
+const px = tg.getImageData(0, 0, w, h).data;
+if (n > 0 && px.some((v, k) => k % 4 === 3 && v)) break;
+}
+return img;
+};
+const shotBtn = modal.querySelector('#fp-shot');
+shotBtn.onclick = async () => {
+shotBtn.disabled = true;
+try {
+const br = base.getBoundingClientRect(), k = base.width * 2 / br.width;
+const out = document.createElement('canvas');
+out.width = base.width * 2; out.height = base.height * 2;
+const g = out.getContext('2d');
+const layers = [];
+for (const el of [...stage.children].filter(c => c !== enterBtn)) {
+const r = el.getBoundingClientRect();
+const L = { el, z: parseInt(el.style.zIndex) || 0, x: (r.left - br.left) * k, y: (r.top - br.top) * k, w: r.width * k, h: r.height * k };
+if (el.tagName === 'DIV') L.imgs = await Promise.all([...el.querySelectorAll(':scope > svg')].map(v => svgImg(v, Math.ceil(L.w), Math.ceil(L.h)).catch(() => null)));
+layers.push(L);
+}
+layers.sort((a, b) => a.z - b.z).forEach(({ el, x, y, w, h, imgs }) => {
+g.save(); g.imageSmoothingEnabled = false;
+if (el.tagName === 'CANVAS') g.drawImage(el, x, y, w, h);
+else if (imgs.length) {
+if (el.style.transform.includes('scaleX(-1)')) { g.translate(2 * x + w, 0); g.scale(-1, 1); }
+g.imageSmoothingEnabled = true;
+imgs.forEach(im => im && g.drawImage(im, x, y, w, h));
+} else if (el.textContent) { // 이름표
+g.fillStyle = getComputedStyle(el).backgroundColor; g.fillRect(x, y, w, h);
+g.fillStyle = getComputedStyle(el).color; g.font = `700 ${11 * k}px sans-serif`;
+g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(el.textContent, x + w / 2, y + h / 2);
+}
+g.restore();
+});
+const url = out.toDataURL('image/png');
+const view = document.createElement('div');
+view.style.cssText = 'position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;background:rgba(40,16,50,.9);';
+view.innerHTML = `<img alt="분수광장 사진" style="max-width:100%;max-height:75vh;border:6px solid #fff;border-radius:6px;"><div><a class="btn btn-soft" download="fountain-plaza-${Date.now()}.png">저장하기</a> <button type="button" class="btn btn-pink">돌아가기</button></div>`;
+view.querySelector('img').src = url; view.querySelector('a').href = url;
+view.querySelector('button').onclick = () => view.remove();
+modal.appendChild(view);
+} catch (e) { console.warn(e); alert('사진을 찍지 못했어요. 다시 시도해 주세요.'); }
+shotBtn.disabled = false;
+};
       modal.querySelector('#fp-close').onclick = close;
       modal.querySelectorAll('[data-d]').forEach(b => {
         b.onpointerdown = (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); held.add(b.dataset.d); };
         b.onpointerup = b.onpointercancel = () => held.delete(b.dataset.d);
       });
 
-      const blocked = (x, y) => ((x - 120) / 54) ** 2 + ((y - 109) / 25) ** 2 < 1;
+      const solid = [[-40, 192, 18, 214], [302, 192, 360, 214], [58, 196, 80, 205], [240, 196, 262, 205],
+        [54, 278, 106, 290], [214, 278, 266, 290], [-40, 112, -2, 124], [322, 112, 360, 124], [92, 100, 112, 108], [122, 92, 142, 100], [178, 92, 198, 100], [208, 100, 228, 108],
+[22, 238, 66, 250], [254, 238, 298, 250], [75, 239, 125, 266], [195, 239, 245, 266], [-40, 229, 2, 280], [318, 229, 360, 280], [121, 287, 131, 292], [189, 287, 199, 292], [-40, 176, 20, 214], [300, 176, 360, 214], [48, 143, 58, 148], [262, 143, 272, 148]]; // 노점·벤치·화단·테이블·나무
+      const edge = starPts(1, 140);
+      const inStar = (x, y) => edge.reduce((inside, [x1, y1], i) => {
+        const [x2, y2] = edge[(i + 1) % 10];
+        return (y1 > y) !== (y2 > y) && x < x1 + (y - y1) / (y2 - y1) * (x2 - x1) ? !inside : inside;
+      }, false);
+      const blocked = (x, y) => y < 38 + arc(x) // 가게 앞 곡선
+|| SHOPS.some(([cx, by, s]) => Math.abs(x - cx) < 23 * s + 6 && y < by - 30 + 3) // 가게 (밑선은 화면 좌표 -30)
+|| inStar(x, y)
+        || bows.some(p => inPoly(p, x, y)) // 리본 화단
+        || solid.some(([l, t, r, b]) => x > l && x < r && y > t && y < b);
       const frame = (t) => {
         const step = Math.min(t - (last || t), 50) * 0.065; last = t;
-        const dx = held.has('right') - held.has('left'), dy = held.has('down') - held.has('up');
+        const dx = inside ? 0 : held.has('right') - held.has('left'), dy = inside ? 0 : held.has('down') - held.has('up');
         const s = dx && dy ? step * 0.707 : step;
-        const nx = Math.max(17, Math.min(W - 17, me.x + dx * s));
-        const ny = Math.max(46, Math.min(H - 3, me.y + dy * s));
+        const nx = Math.max(17 - OX, Math.min(W + OX - 17, me.x + dx * s));
+        const ny = Math.max(68 - OY, Math.min(H - 3, me.y + dy * s));
         if (!blocked(nx, me.y)) me.x = nx;
         if (!blocked(me.x, ny)) me.y = ny;
         if (dx) me.flip = dx < 0;
         const bob = (dx || dy) && Math.floor(t / 130) % 2 ? 2 : 0;
-        const avatar = () => {
-          oval('rgba(74,21,75,.22)', Math.round(me.x), Math.round(me.y), 10, 3);
-          if (!sprite.complete || !sprite.naturalWidth) return;
-          ctx.save();
-          ctx.translate(Math.round(me.x), Math.round(me.y) - 43 - bob);
-          if (me.flip) ctx.scale(-1, 1);
-          ctx.drawImage(sprite, -17, 0, 34, 44);
-          ctx.restore();
-        };
-        ground();
-        if (me.y < 109) { avatar(); fountain(t); } else { fountain(t); avatar(); }
+        paintBg();
+        ctx = base.getContext('2d');
+        ctx.drawImage(bg, -OX, -OY, VW, VH);
+        oval('rgba(74,21,75,.22)', Math.round(me.x), Math.round(me.y), 10, 3);
+        ctx = top.getContext('2d');
+        ctx.clearRect(-OX, -OY, VW, VH);
+        fountain(t);
+        doorCheck(t);
+        place(who, myTag, me, bob);
+        others.forEach(p => {
+          const gx = p.tx - p.x, gy = p.ty - p.y;
+          p.x += gx * 0.25; p.y += gy * 0.25;    // 부드럽게 따라가기
+          place(p.el, p.tag, p, Math.hypot(gx, gy) > 1 && Math.floor(t / 130) % 2 ? 2 : 0);
+        });
+        net?.send(t);
         raf = requestAnimationFrame(frame);
       };
       raf = requestAnimationFrame(frame);
@@ -8453,7 +9361,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       const needIds = Object.keys(g.need);
       const tray = `<div class="fp-tray">${g.tray.map(id => {
         const f = fpFlower(id);
-        return `<button type="button" class="fp-item" ${g.state === 'build' ? '' : 'disabled'} onclick="window.fpPick('${id}')">${fpArtSvg(id)}<span>${f.name}</span></button>`;
+        return `<button type="button" class="fp-hold" ${g.state === 'build' ? '' : 'disabled'} onclick="window.fpPick('${id}')">${fpArtSvg(id)}<span>${f.name}</span></button>`;
       }).join('')}</div>`;
       fpBody().innerHTML = `
         <div class="pt-status"><span>👥 손님 ${g.round} / 3${g.test ? ' · 🧪 테스트' : ''}</span><span>${fpHearts()}</span></div>
@@ -15199,7 +16107,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     function buildAvatarAccessorySvg(slot, id, accFill, styleId) {
       if (!id || id === 'none') return '';
       // 얼굴 장식 좌우반전 (얼굴 중심 x=510 기준 거울상)
-      if (/^f(tear|sweat|band|dot)F$/.test(id) && typeof GP_AV !== 'undefined' && GP_AV && GP_AV['acc_' + id.slice(0, -1)]) {
+      if (/^(f(tear|sweat|band|dot)|monocle)F$/.test(id) && typeof GP_AV !== 'undefined' && GP_AV && GP_AV['acc_' + id.slice(0, -1)]) {
         const d = GP_AV['acc_' + id.slice(0, -1)];
         return `<g transform="${GP_AV_T}"><g transform="translate(1020 0) scale(-1 1)"><image x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" preserveAspectRatio="none" href="${d.full}"/></g></g>`;
       }
@@ -15911,6 +16819,10 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     }
     var GP_AV_MOUTH_KEY = { fang: 'mouth', bowl: 'm_bowl', teeth: 'm_teeth', flat: 'm_flat', arc: 'm_arc', smile: 'm_smile', caret: 'm_caret', slant: 'm_slant', omega: 'm_omega' };
     function gpAvMouth(ex, color, shape) {
+      if (shape === 'frown' && GP_AV.m_smile) { // 내려간 입: 미소 파츠를 위아래로 뒤집어요
+        const s = GP_AV.m_smile, cy = s.y + s.h / 2;
+        return `<g transform="translate(0 ${cy * 2}) scale(1 -1)">${gpAvMouth(ex, color, 'smile')}</g>`;
+      }
       const sel = GP_AV_MOUTH_KEY[shape];
       if (sel && GP_AV[sel]) {
         // 직접 고른 입은 그린 그대로 (표정에 따라 찌그러뜨리지 않아요)
@@ -17198,7 +18110,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     function wrGachaPaletteHtml(propBtn, sec) {
       const have = WR_GACHA_PROPS.filter(p => wrOwnedCount(p.id) > 0 && !p.door);
       const doorOwned = wrOwnedCount('g_portal') > 0;
-      const doorBtn = (skin, ic, nm, sub, locked) => `<button type="button" class="wr-prop-btn ${locked ? 'locked' : ''}" onclick="window.setWrDoor('${skin}')"><span style="font-size:20px;">${ic}</span><span>${nm}</span><span style="font-size:10px; color:${locked ? '#94a3b8' : '#6c5ce7'};">${sub}</span></button>`;
+      const doorBtn = (skin, ic, nm, sub, locked) => `<button type="button" class="wr-prop-btn ${locked ? 'locked' : ''}" onclick="window.setWrDoor('${skin}')"><span>${nm}</span><span style="font-size:10px; color:${locked ? '#94a3b8' : '#6c5ce7'};">${sub}</span></button>`;
       const doorRow = sec('door', '🚪 대기실 문 <span style="font-weight:600; color:#a78bfa;">(고른 뒤 인테리어 저장을 누르면 방문자에게도 보여요)</span>', doorBtn('basic', '🚪', '기본 문', wrDoorSkin === 'basic' ? '✔ 사용 중' : '선택', false) + doorBtn('fairy', doorOwned ? '🌈' : '🔒', '무지개 요정의 문', !doorOwned ? '🎁 SR · 뽑기' : wrDoorSkin === 'fairy' ? '✔ 사용 중' : '선택', !doorOwned));
       return doorRow + sec('gacha', `🎁 뽑기 소품 <span style="font-weight:600; color:#a78bfa;">(보관함 ${have.length}종 · 뽑을수록 늘어나요)</span>`, (have.length ? have.map(propBtn).join('') : '<div style="grid-column:1/-1; font-size:11.5px; color:#94a3b8;">아직 뽑은 소품이 없어요. 상점의 인테리어 소품 뽑기에서 뽑아 보세요!</div>'));
     }
@@ -17673,27 +18585,30 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     window.vipTvNext = () => { vipTvCh = (vipTvCh + 1) % 4; const e = document.getElementById('vip-tv-screen'); if (e) e.innerHTML = window.vipTvScreen(); };
     window.wrEnterVip = () => { wrView = 'vip'; renderWaitingRoomScene(); };
     window.wrLeaveVip = () => { wrView = 'main'; renderWaitingRoomScene(); };
+    // VIP룸 모노클 언니 : 아바타 꾸미기 파츠로만 만들어요 (앞머리 6 반전 + 오른쪽 긴 포니테일 + 터틀넥 & 팬츠 + 외알 안경 반전)
+    function vipUnniFigure() {
+      const hair = '#cfc9c3';
+      return buildAvatarFigureSvg('ponytail', 'smile', hair, shadeHexColor(hair, -28), '#6b6258', '#6b6258', '#ffffff',
+        { face: 'monocleF' }, '#d9a441', 'front5', false, true, 'out5', '', '#fff1e4', '', 'smile', 'V', 'hbk15', 'hsd3', '', 'pov', 'hl3', undefined, 'none', 'blush1', '#ffd3b8');
+    }
     window.vipCall = () => {
       const room = document.getElementById('wr-room-svg');
       if (document.getElementById('vip-call') || document.getElementById('vip-unni')) return;
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.id = 'vip-unni';
       g.style.cssText = 'pointer-events:none;transform:translate(84px,272px);transition:transform 1.6s ease-in-out';
-      const hf = '#cfc9c3';
-      // 목티 + 정장바지 (내 아바타 몸통 대신 따로 그린 옷)
-      const outfit = '<g stroke="#8a8279" stroke-width="1.1" stroke-linejoin="round"><path d="M-6 21L-7 11H0V21Z" fill="#4f4d5c"/><path d="M6 21L7 11H0V21Z" fill="#4f4d5c"/><path d="M-3.500 12V20M3.500 12V20" stroke="#6f6d7e" fill="none"/><rect x="-8.500" y="20.500" width="7" height="3" rx="1.500" fill="#2b2733"/><rect x="1.500" y="20.500" width="7" height="3" rx="1.500" fill="#2b2733"/><path d="M-8 12L-9 3Q-9 0 -5 -0.500H5Q9 0 9 3L8 12Z" fill="#fbfaf7"/><path d="M-9 4L-12 13L-9 14.500L-7 7ZM9 4L12 13L9 14.500L7 7Z" fill="#fbfaf7"/><rect x="-4.500" y="-3" width="9" height="5" rx="2" fill="#fbfaf7"/><path d="M-4 -2V1M-1.500 -2V1M1.500 -2V1M4 -2V1M-5 4V12M-2.500 4V12M0 4V12M2.500 4V12M5 4V12" stroke="#d8d2cc" stroke-width=".8" fill="none"/><path d="M-8 12H8" stroke="#6f6d7e" stroke-width="1.6"/></g>';
-      const base = buildAvatarFigureSvgLegacy('ponytail', 'smile', hf, shadeHexColor(hf, -28), '#6b6258', '#6b6258', '#fbfaf7', 'none', '#fff', 'eyecover', false, true, 'blazer', '#e84393', '#fff1e4');
-      const stock = buildAvatarOutfitSvg('blazer', '#fbfaf7', '#e84393');
-      g.innerHTML = `<ellipse cx="0" cy="24" rx="18" ry="4.5" fill="rgba(74,21,75,0.18)"/>${base.replace(stock, outfit)}
-        <circle cx="-4" cy="-12" r="5.2" fill="none" stroke="#d9a441" stroke-width="1.1"/><path d="M-8 -8Q-11 0 -8 8" fill="none" stroke="#d9a441" stroke-width=".7"/>`;
-      room.appendChild(g);
-      requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = 'translate(335px,272px)'; }));
+      g.innerHTML = `<ellipse cx="0" cy="24" rx="18" ry="4.5" fill="rgba(74,21,75,0.18)"/>${vipUnniFigure()}`;
+      // 내 아바타보다 뒤에 그려서 위로 지나가지 않게 하고, 자리가 겹치면 옆에 멈춰요
+      const me = room.querySelector('.wr-avatar-drag[data-view="vip"]');
+      if (me) me.parentNode.insertBefore(g, me); else room.appendChild(g);
+      const myX = wrAvXY('vip').x;
+      const stopX = Math.abs(myX - 335) < 90 ? (myX >= 200 ? myX - 100 : myX + 100) : 335;
+      requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(${stopX}px,272px)`; }));
       setTimeout(() => { if (g.isConnected) window.vipMenu(); }, 1900);
     };
     window.vipMenu = () => {
       if (document.getElementById('vip-call')) return;
       const menu = { '다과': ['마카롱 세트', '딸기 조각 케이크', '버터 스콘'], '차': ['홍차', '캐모마일 차', '복숭아 차'], '음료': ['딸기 라떼', '레몬에이드', '핫초코'] };
-      const face = (document.querySelector('.fit-figure img') || {}).src || window.GP_MONOCLE_UNNI_FACE || '';
       const vipArt = (name, size) => {
         const plate = '<ellipse cx="24" cy="39" rx="21" ry="5" fill="#fff"/>';
         const cup = c => `<ellipse cx="22" cy="40" rx="18" ry="4" fill="#fff"/><path d="M34 21Q46 20 42 29Q39 34 32 33" fill="none" stroke-width="3"/><path d="M8 18H36Q36 39 22 39T8 18Z" fill="#fff"/><ellipse cx="22" cy="18" rx="14" ry="4" fill="${c}"/><path d="M17 12Q13 8 18 4M27 12Q23 8 28 4" fill="none"/>`;
@@ -17726,7 +18641,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         .vm-board [hidden]{display:none !important}
         .vm-say{font-weight:800;font-size:13px;margin:6px 0;white-space:nowrap;overflow:hidden;line-height:1.5}</style>
         <div class="vm-title">VIP MENU</div>
-        <img src="${face}" alt="모노클 언니" style="height:90px;margin-top:8px">
+        <svg viewBox="-32 -56 64 82" width="80" height="102" role="img" aria-label="모노클 언니" style="margin-top:8px">${vipUnniFigure()}</svg>
         <div data-served></div><p data-say class="vm-say">어떤 게 필요해?</p>
         <div data-menu>${Object.entries(menu).map(([k, v]) => `<div class="vm-sec">${k}</div><div class="vm-row">${v.map(n => `<button type="button" class="vm-item" data-cat="${k}" data-order="${n}">${vipArt(n, 52)}<br>${n}</button>`).join('')}</div>`).join('')}
 </div>
@@ -17862,11 +18777,6 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         <g class="wr-avatar-drag" data-view="vip" transform="${wrAvTf(wrAvXY('vip').x, wrAvXY('vip').y)}" style="cursor:grab;">
           <ellipse cx="0" cy="24" rx="18" ry="4.5" fill="rgba(232,67,147,0.22)"/>
           ${buildAvatarFigureSvg(wrAvatarHairStyle, wrAvatarExpression, hairFill, hairStroke, leftEyeFill, rightEyeFill, wrAvatarDressColor, wrAvatarAcc, wrAvatarAccColor, wrAvatarBangs, wrAvatarFlipBack, wrAvatarFlipFront, wrAvatarOutfit, wrAvatarBowColor, wrAvatarSkinColor, '', wrAvatarMouth, wrAvatarEyeShape, wrAvatarBackHair, wrAvatarSideHair, wrAvatarShoes, wrAvatarPupil, wrAvatarPupilMark, wrAvatarPupilColor, wrAvatarBrow, wrAvatarBlush, wrAvatarBlushColor, wrAvatarOutfitColor)}
-          <!-- 이름표 -->
-          <g transform="translate(0, ${avatarTagDy})">
-            <rect x="-46" y="-43" width="92" height="16" rx="8" fill="rgba(255,255,255,0.92)" stroke="#ff7eb3" stroke-width="1.4"/>
-            <text x="0" y="-32" text-anchor="middle" fill="#4a154b" font-size="9.5" font-weight="700">🎀 ${idolBadgeName}</text>
-          </g>
         </g>
         <!-- 아바타 앞에 보이는 가구: 다과·차 테이블 / 안마의자 / 디저트 카트 / 화분 / 바닥 소품 (캐릭터가 뒤로 가요) -->
       <!-- 다과 · 차 테이블 -->
@@ -18150,11 +19060,6 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         <g class="wr-avatar-drag" data-view="main" transform="${wrAvTf(wrAvXY('main').x, wrAvXY('main').y)}" style="cursor:grab;">
           <ellipse cx="0" cy="24" rx="18" ry="4.5" fill="rgba(232,67,147,0.22)"/>
           ${buildAvatarFigureSvg(wrAvatarHairStyle, wrAvatarExpression, hairFill, hairStroke, leftEyeFill, rightEyeFill, wrAvatarDressColor, wrAvatarAcc, wrAvatarAccColor, wrAvatarBangs, wrAvatarFlipBack, wrAvatarFlipFront, wrAvatarOutfit, wrAvatarBowColor, wrAvatarSkinColor, '', wrAvatarMouth, wrAvatarEyeShape, wrAvatarBackHair, wrAvatarSideHair, wrAvatarShoes, wrAvatarPupil, wrAvatarPupilMark, wrAvatarPupilColor, wrAvatarBrow, wrAvatarBlush, wrAvatarBlushColor, wrAvatarOutfitColor)}
-          <!-- 이름표 -->
-          <g transform="translate(0, ${avatarTagDy})">
-            <rect x="-46" y="-43" width="92" height="16" rx="8" fill="rgba(255,255,255,0.92)" stroke="#ff7eb3" stroke-width="1.4"/>
-            <text x="0" y="-32" text-anchor="middle" fill="#4a154b" font-size="9.5" font-weight="700">🎀 ${idolBadgeName}</text>
-          </g>
         </g>
 
         <!-- 배치된 가구 & 소품 -->
@@ -18307,13 +19212,13 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       if (pupPicker && wrAvatarPupilColor) pupPicker.value = wrAvatarPupilColor;
       const esWrap = document.getElementById('wr-eyeshape-pills');
       if (esWrap) {
-        esWrap.innerHTML = WR_EYE_SHAPES.map(e => `
+        esWrap.innerHTML = WR_EYE_SHAPES.filter(e => e.id !== 'auto').map(e => `
           <button type="button" class="wr-theme-pill ${wrAvatarEyeShape === e.id ? 'active' : ''}" style="padding:5px 10px; font-size:11.5px;" onclick="window.setWrAvatarEyeShape('${e.id}')">${e.name}</button>
         `).join('');
       }
       const moWrap = document.getElementById('wr-mouth-pills');
       if (moWrap) {
-        moWrap.innerHTML = WR_MOUTHS.map(m => `
+        moWrap.innerHTML = WR_MOUTHS.filter(m => m.id !== 'auto').map(m => `
           <button type="button" class="wr-theme-pill ${wrAvatarMouth === m.id ? 'active' : ''}" style="padding:5px 10px; font-size:11.5px;" onclick="window.setWrAvatarMouth('${m.id}')">${m.name}</button>
         `).join('');
       }
@@ -18403,7 +19308,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         const reqLabel = pr.gacha ? `🎁 ${pr.rarity} · ${wrOwnedCount(pr.id) - wrPlacedCount(pr.id)}개 남음` : pr.reward ? `출석 ${(pr.reward - 1) * 10 + 5}일 보상` : tierBadgeMap[pr.minTier] || '';
         return `
           <button type="button" class="wr-prop-btn ${unlocked ? '' : 'locked'}" onclick="window.addWaitingRoomProp('${pr.id}')">
-            <span style="font-size:20px;">${unlocked ? pr.icon : '🔒'}</span>
+            ${unlocked ? '' : '<span style="font-size:10px;">잠김</span>'}
             <span>${unlocked ? '+ ' + pr.name : pr.name}</span>
             <span style="font-size:10px; color:${unlocked ? '#6c5ce7' : '#94a3b8'};">${reqLabel}</span>
           </button>
@@ -18420,6 +19325,11 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         + sec('floor', `🪑 기본 바닥 가구 · 소품 <span style="font-weight:600; color:#a78bfa;">(${wrFloorCnt} / ${tier.maxItems}개)</span>`, WR_PROPS.filter(p => !p.wall && !p.gacha).map(propBtn).join(''))
         + sec('wall', `🖼️ 기본 벽 꾸미기 소품 <span style="font-weight:600; color:#a78bfa;">(${wrWallCnt} / ${wallMax}개 · 벽 위쪽 영역에 걸려요)</span>`, WR_PROPS.filter(p => p.wall && !p.gacha).map(propBtn).join(''))
         + wrGachaPaletteHtml(propBtn, sec);
+      // 소품 목록에서는 이모지를 빼요
+      document.querySelectorAll('#wr-prop-palette, #wr-theme-pills, #wr-selected-prop-label').forEach(root => {
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]+ ?/gu, '');
+      });
     }
 
     // 드래그 앤 드롭 좌표 변환 및 이벤트 바인딩
@@ -18577,12 +19487,12 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
         { id: 'back', name: '뒷머리', list: () => WR_BACK_HAIRS, cur: () => wrAvatarBackHair, click: (id) => `window.setWrAvatarBackHair('${id}')`, ov: (id) => ({ back: id }), crop: WR_PK_CROP.hair, ratio: '1 / 1', w: 78, flip: 'Back' }
       ] },
       { id: 'eyes', icon: '👁️', name: '눈', colors: 'eyes', subs: () => [
-        { id: 'shape', name: '눈 모양', list: () => WR_EYE_SHAPES, cur: () => wrAvatarEyeShape, click: (id) => `window.setWrAvatarEyeShape('${id}')`, ov: (id) => ({ eyeShape: id }), crop: WR_PK_CROP.eye, ratio: '29 / 13', w: 104 },
+        { id: 'shape', name: '눈 모양', list: () => WR_EYE_SHAPES.filter(e => e.id !== 'auto'), cur: () => wrAvatarEyeShape, click: (id) => `window.setWrAvatarEyeShape('${id}')`, ov: (id) => ({ eyeShape: id }), crop: WR_PK_CROP.eye, ratio: '29 / 13', w: 104 },
         { id: 'pupil', name: '동공', list: () => WR_PUPILS, cur: () => wrAvatarPupil, click: (id) => `window.setWrAvatarPupil('${id}')`, ov: (id) => ({ pupil: id }), crop: WR_PK_CROP.eye, ratio: '29 / 13', w: 104 },
         { id: 'mark', name: '하이라이트', list: () => WR_PUPIL_MARKS, cur: () => wrAvatarPupilMark, click: (id) => `window.setWrAvatarPupilMark('${id}')`, ov: (id) => ({ mark: id }), crop: WR_PK_CROP.eye, ratio: '29 / 13', w: 104 }
       ] },
       { id: 'face', icon: '😊', name: '얼굴', colors: 'face', subs: () => [
-        { id: 'mouth', name: '입 모양', list: () => WR_MOUTHS, cur: () => wrAvatarMouth, click: (id) => `window.setWrAvatarMouth('${id}')`, ov: (id) => ({ mouth: id }), crop: WR_PK_CROP.mouth, ratio: '16 / 10', w: 84 },
+        { id: 'mouth', name: '입 모양', list: () => WR_MOUTHS.filter(m => m.id !== 'auto'), cur: () => wrAvatarMouth, click: (id) => `window.setWrAvatarMouth('${id}')`, ov: (id) => ({ mouth: id }), crop: WR_PK_CROP.mouth, ratio: '16 / 10', w: 84 },
         { id: 'brow', name: '눈썹', list: () => WR_BROWS, cur: () => wrAvatarBrow, click: (id) => `window.setWrAvatarBrow('${id}')`, ov: (id) => ({ brow: id }), crop: WR_PK_CROP.brow, ratio: '29 / 13', w: 104 },
         { id: 'blush', name: '홍조', list: () => WR_BLUSHES, cur: () => wrAvatarBlush, click: (id) => `window.setWrAvatarBlush('${id}')`, ov: (id) => ({ blush: id }), crop: WR_PK_CROP.blush, ratio: '29 / 13', w: 104 },
         { id: 'deco', name: '얼굴 장식', hint: '여러 개 고를 수 있어요 · 다시 누르면 없어져요', list: () => WR_FACE_DECO,
@@ -18674,10 +19584,10 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       wrAvatarSideHair = pick(WR_SIDE_HAIRS).id;
       wrAvatarBackHair = pick(WR_BACK_HAIRS).id;
       wrAvatarExpression = 'smile';
-      wrAvatarEyeShape = pick(WR_EYE_SHAPES).id;
+      wrAvatarEyeShape = pick(WR_EYE_SHAPES.filter(e => e.id !== 'auto')).id;
       wrAvatarBrow = pick(WR_BROWS).id;
       wrAvatarBlush = pick(WR_BLUSHES).id;
-      wrAvatarMouth = pick(WR_MOUTHS).id;
+      wrAvatarMouth = pick(WR_MOUTHS.filter(m => m.id !== 'auto')).id;
       wrAvatarPupil = pick(WR_PUPILS).id;
       wrAvatarPupilMark = pick(WR_PUPIL_MARKS).id;
       wrAvatarOutfit = pick(WR_AV_OUTFITS).id;
@@ -21804,6 +22714,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       setTimeout(() => { if (!window.__gpAuthReady) { window.__gpAuthReady = true; window.renderHomeAlerts?.(); } }, 4000); // 인증 응답이 늦어도 알림이 멈추지 않게
       onAuthStateChanged(auth, user => {
         currentUser = user; window.GP_UID = user ? user.uid : '';
+        if (!user) document.getElementById('fp-close')?.click();
         window.__gpAuthReady = true; window.renderHomeAlerts?.();
         const btnLogout = document.getElementById('btn-logout');
         if (user) {
@@ -29592,6 +30503,92 @@ window.openTvLive = () => { play = null; msg = ''; root.hidden = false; connect(
     later(end + 2200, function () { room.classList.add('out'); });
     later(end + 4200, function () { m.classList.add('hidden'); });
   };
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+#wr-avatar-panel{background:#fff5f9 radial-gradient(#fde2ee 2px,transparent 2.5px) 0 0/18px 18px!important;border:3px solid #f8c8dc!important;border-radius:26px!important;box-shadow:0 0 0 5px #fff,0 0 0 7px #fde2ee;font-family:'Jua','Malgun Gothic',sans-serif}
+#wr-avatar-panel button,#wr-avatar-panel span,#wr-avatar-panel strong{font-family:inherit}
+#wr-avatar-panel>button{background:#fff!important;border:2px dashed #f8c8dc!important;border-radius:999px;padding:8px 16px!important}
+#wr-avatar-panel>button strong{font-size:16px!important;color:#b5628a!important;font-weight:400}
+#wr-avatar-panel .wr-pk{background:#fff;border-radius:22px;padding:12px}
+#wr-avatar-panel .wr-pk-stage{position:relative;overflow:hidden;border:4px solid #fff;outline:3px solid #f8c8dc;border-radius:86px 86px 24px 24px;margin-top:12px;background:linear-gradient(transparent 76%,#ffd9e8 76%),repeating-linear-gradient(90deg,#fff0f6 0 14px,#ffe4ef 14px 28px)}
+#wr-avatar-panel .wr-pk-stage::after{content:'';position:absolute;left:0;right:0;top:0;height:18px;background:radial-gradient(circle at 10px 4px,#f8c8dc 11px,transparent 12px) 0 0/20px 18px}
+#wr-avatar-panel .wr-pk-left::before{content:'';width:70px;height:30px;margin-bottom:-26px;z-index:1;background:#f5a9c8;clip-path:polygon(0 0,42% 34%,58% 34%,100% 0,94% 100%,58% 68%,42% 68%,6% 100%)}
+#wr-avatar-panel .wr-pk-btn,#wr-avatar-panel .wr-pk-sub,#wr-avatar-panel .wr-pk-chip{border:2px solid #fff;border-radius:999px;background:#ffe3ef;color:#a8557a;box-shadow:0 3px 0 #fbd3e3;font-weight:400;font-size:13px}
+#wr-avatar-panel .wr-pk-sub.active,#wr-avatar-panel .wr-pk-chip.active{background:#f9bfd6;color:#fff;box-shadow:0 3px 0 #e79ab9}
+#wr-avatar-panel .wr-pk-cat{border:2px dashed #ddd3fb;border-radius:20px 20px 8px 8px;background:#f3effd;color:#7d6aa8;font-size:14px;font-weight:400}
+#wr-avatar-panel .wr-pk-cat.active{background:#f7b8d2;color:#fff;border:2px dashed #fff;box-shadow:0 0 0 3px #f7b8d2}
+#wr-avatar-panel .wr-pk-grid{background:#fff0f6;border:3px dotted #fbd3e3;border-radius:22px}
+#wr-avatar-panel .wr-pk-opt{border:2px solid #fde2ee;border-radius:20px;box-shadow:0 3px 0 #fde2ee}
+#wr-avatar-panel .wr-pk-opt.active{border-color:#f5a9c8;background:#ffe3ef}
+#wr-avatar-panel .wr-pk-opt.active::after{content:'♥';background:#f5a9c8}
+#wr-avatar-panel .wr-pk-thumb{border-radius:15px;background:#fff7fb}
+#wr-avatar-panel .wr-pk-thumb.none::after{content:'없음';font-size:13px;color:#b197c9}
+#wr-avatar-panel .wr-pk-lab{font-weight:400;font-size:12px}
+#wr-avatar-panel .wr-pk-colors{border:2px dashed #fbd3e3;border-radius:22px;background:#fffafc}
+#wr-avatar-panel button:focus-visible{outline:3px solid #6c5ce7;outline-offset:2px}
+
+#wr-avatar-panel{background:#fff9fb radial-gradient(#fde2ee 2px,transparent 2.5px) 0 0/22px 22px,radial-gradient(#d9f0ff 2px,transparent 2.5px) 11px 11px/22px 22px #fff9fb!important}
+#wr-avatar-panel .wr-pk-stage{background:linear-gradient(transparent 76%,#e3f6ec 76%),repeating-linear-gradient(90deg,#fff9fb 0 14px,#fdeef6 14px 28px)}
+#wr-avatar-panel .wr-pk-stage::after{background:radial-gradient(circle at 10px 4px,#fbd3e3 11px,transparent 12px) 0 0/20px 18px}
+#wr-avatar-panel .wr-pk-btn,#wr-avatar-panel .wr-pk-sub,#wr-avatar-panel .wr-pk-chip,#wr-avatar-panel .wr-pk-cat.active{color:#8a4a6b}
+#wr-avatar-panel .wr-pk-sub.active,#wr-avatar-panel .wr-pk-chip.active{background:#d9ccf7;color:#584683;box-shadow:0 3px 0 #c3b1ee}
+#wr-avatar-panel .wr-pk-cat:nth-child(4n+2):not(.active){background:#eaf6ff;border-color:#bfe0f7}
+#wr-avatar-panel .wr-pk-cat:nth-child(4n+3):not(.active){background:#eafaf1;border-color:#bfe8d2}
+#wr-avatar-panel .wr-pk-cat:nth-child(4n):not(.active){background:#fff8e1;border-color:#f7e3a1}
+#wr-avatar-panel .wr-pk-cat::before{content:'';width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:-9px 0 0 #fde2ee,9px 0 0 #d9f0ff}
+#wr-avatar-panel .wr-pk-opt:nth-child(3n+2):not(.active){border-color:#d9f0ff;box-shadow:0 3px 0 #d9f0ff}
+#wr-avatar-panel .wr-pk-opt:nth-child(3n):not(.active){border-color:#e3f6ec;box-shadow:0 3px 0 #e3f6ec}
+#wr-avatar-panel .wr-pk-grid{background:#fffdfd;border-color:#fbd3e3}
+/* 아바타 배경·패널 : 연파스텔 드레스룸 */
+#wr-avatar-panel .wr-pk-stage{background:#fff5f9 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20172%20232%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22172%22%20height%3D%22232%22%20fill%3D%22%23fff5f9%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22118%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2224%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2224%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2224%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2224%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%2224%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2294%22%20cy%3D%2224%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2224%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2224%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22142%22%20cy%3D%2224%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22158%22%20cy%3D%2224%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22174%22%20cy%3D%2224%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2240%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2240%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%2240%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2240%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2240%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%2240%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%2240%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22118%22%20cy%3D%2240%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%2240%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2240%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%2240%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2256%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2256%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2256%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2256%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%2256%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2294%22%20cy%3D%2256%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2256%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2256%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22142%22%20cy%3D%2256%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22158%22%20cy%3D%2256%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22174%22%20cy%3D%2256%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2272%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2272%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%2272%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2272%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2272%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%2272%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%2272%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22118%22%20cy%3D%2272%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%2272%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2272%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%2272%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2288%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2288%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2288%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2288%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%2288%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2294%22%20cy%3D%2288%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2288%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2288%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22142%22%20cy%3D%2288%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22158%22%20cy%3D%2288%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22174%22%20cy%3D%2288%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%22104%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%22104%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%22104%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%22104%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%22104%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%22104%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%22104%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22118%22%20cy%3D%22104%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%22104%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22104%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%22104%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2294%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22142%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22158%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22174%22%20cy%3D%22120%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%22136%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%22136%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%22136%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%22136%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%22136%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%22136%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%22136%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22118%22%20cy%3D%22136%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%22136%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22136%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%22136%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%22152%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%22152%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%22152%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22152%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%22152%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2294%22%20cy%3D%22152%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22152%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%22152%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22142%22%20cy%3D%22152%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22158%22%20cy%3D%22152%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22174%22%20cy%3D%22152%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%22168%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%22168%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%22168%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%22168%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%22168%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%22168%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%22168%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22118%22%20cy%3D%22168%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%22168%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22168%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%22168%22%20r%3D%222%22%20fill%3D%22%23fbe0ec%22/%3E%3Cpath%20d%3D%22M42%20184V82C42%2055%2061%2038%2086%2038S130%2055%20130%2082V184Z%22%20fill%3D%22%23f6fbff%22%20stroke%3D%22%23fbd9e8%22%20stroke-width%3D%225%22/%3E%3Crect%20y%3D%22184%22%20width%3D%22172%22%20height%3D%2248%22%20fill%3D%22%23fbeee7%22/%3E%3Crect%20y%3D%22183%22%20width%3D%22172%22%20height%3D%222%22%20fill%3D%22%23fff%22/%3E%3Cellipse%20cx%3D%2286%22%20cy%3D%22213%22%20rx%3D%2250%22%20ry%3D%2211%22%20fill%3D%22%23e9e2fb%22/%3E%3Cg%20transform%3D%22%22%3E%3Cpath%20d%3D%22M0%200H30C28%2038%2020%2070%208%2094C16%20124%2018%20160%2020%20196L0%20198Z%22%20fill%3D%22%23fcd9e8%22/%3E%3Cpath%20transform%3D%22translate%288%2095%29%22%20d%3D%22M0%204C-6%200-6-5-3-5Q-1-5%200-3Q1-5%203-5C6-5%206%200%200%204Z%22%20fill%3D%22%23f5b5d0%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28172%200%29%20scale%28-1%201%29%22%3E%3Cpath%20d%3D%22M0%200H30C28%2038%2020%2070%208%2094C16%20124%2018%20160%2020%20196L0%20198Z%22%20fill%3D%22%23fcd9e8%22/%3E%3Cpath%20transform%3D%22translate%288%2095%29%22%20d%3D%22M0%204C-6%200-6-5-3-5Q-1-5%200-3Q1-5%203-5C6-5%206%200%200%204Z%22%20fill%3D%22%23f5b5d0%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;border-color:#fff;outline:2px solid #fbd9e8}
+#wr-avatar-panel .wr-pk-stage::after{content:none}
+#wr-avatar-panel .wr-pk-left::before{background:#fbcfe0}
+#wr-avatar-panel{background:radial-gradient(#fff 3.5px,transparent 4px) 0 0/20px 20px,#fde4ee !important;border:2px solid #fbd9e8 !important}
+#wr-avatar-panel .wr-pk{background:#fffdfe;border:2px solid #fff}
+#wr-avatar-panel .wr-av-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#fff;border:2px dashed #f8c8dc;border-radius:999px;padding:8px 16px}
+#wr-avatar-panel .wr-av-head strong{font-size:16px !important;color:#b5628a !important;font-weight:400}
+/* 좌우반전 버튼 옆 배치 */
+#wr-avatar-panel .wr-pk-right{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:8px 6px}
+#wr-avatar-panel .wr-pk-cats,#wr-avatar-panel .wr-pk-grid,#wr-avatar-panel .wr-pk-colors{flex:0 0 100%;min-width:0}
+#wr-avatar-panel .wr-pk-subs,#wr-avatar-panel .wr-pk-extra{display:contents}
+#wr-edit-area .info-card:has(#wr-selected-prop-label){display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#wr-edit-area .info-card:has(#wr-selected-prop-label)>div{margin:0 !important}
+/* 소품 목록 : 연분홍 + 흰 도트 */
+#wr-edit-area .info-card:has(#wr-prop-palette){background:radial-gradient(#fff 3.5px,transparent 4px) 0 0/20px 20px,#fde4ee !important;border:2px solid #fbd9e8 !important}
+#wr-edit-area .info-card:has(#wr-prop-palette)>div:first-child{background:#fff;border-radius:18px;padding:8px 12px}
+#wr-theme-pills:not(:empty),#wr-prop-palette{background:#fff;border-radius:18px;padding:10px}
+#wr-custom-colors{border:2px solid #f0eafd !important;border-radius:18px !important}
+#wr-prop-palette .wr-pal-toggle{background:#fff0f6;border:2px solid #fbd9e8;border-radius:999px;color:#8a4a6b}
+#wr-prop-palette .wr-pal-caret{color:#b184a0}
+#wr-prop-palette .wr-prop-btn{border:2px solid #fde2ee;border-radius:20px;box-shadow:0 3px 0 #fde2ee;color:#8a4a6b}
+#wr-prop-palette .wr-prop-btn:hover{background:#fff0f6;border-color:#f9c6da}
+#wr-edit-area .wr-theme-pill{border:2px solid #f0eafd;color:#7d6aa8}
+#wr-edit-area .wr-theme-pill.active{background:#e9e2fb;color:#584683}
+#wr-edit-area .info-card .btn{background:#fbd5e5 !important;color:#8a4a6b !important;border-color:#fff !important;box-shadow:0 3px 0 #f4bfd5 !important}
+
+#wr-avatar-panel .btn-primary{background:#fbd5e5 !important;color:#8a4a6b !important;box-shadow:0 3px 0 #f4bfd5 !important}
+#wr-avatar-panel .wr-pk-grid,#wr-avatar-panel .wr-pk-colors{background:#fff;border:2px solid #f0eafd}
+#wr-avatar-panel .wr-pk-cat.active{background:#fbd5e5;box-shadow:0 0 0 3px #fbd5e5}
+#wr-avatar-panel .wr-pk-sub.active,#wr-avatar-panel .wr-pk-chip.active{background:#e9e2fb;box-shadow:0 3px 0 #dad0f5}
+#wr-avatar-panel .wr-pk-opt.active{border-color:#f9c6da;background:#fff0f6}
+#wr-avatar-panel .wr-pk-opt.active::after{background:#f7bdd4}
+
+</style>
+<script>
+// 아바타 꾸미기 패널의 글자에서 이모지 빼기 (그림 SVG는 그대로)
+(() => {
+const panel = document.getElementById('wr-avatar-panel');
+if (!panel) return;
+const E = /(?:[\u{1F000}-\u{1FAFF}\u{2194}-\u{21AA}\u{2600}-\u{2664}\u{2666}-\u{27BF}\u{2B00}-\u{2BFF}]|\u{FE0F}|\u{200D}) ?/gu;
+const clean = () => {
+const walk = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+for (let n; (n = walk.nextNode());) if (!n.parentElement.closest('svg')) { const t = n.nodeValue.replace(E, ''); if (t !== n.nodeValue) n.nodeValue = t; }
+panel.querySelectorAll('[title]').forEach(el => { const t = el.title.replace(E, ''); if (t !== el.title) el.title = t; });
+};
+new MutationObserver(clean).observe(panel, { childList: true, subtree: true });
+clean();
 })();
 </script>
 </body>
