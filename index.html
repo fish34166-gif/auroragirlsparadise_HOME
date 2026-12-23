@@ -18596,14 +18596,14 @@ shotBtn.disabled = false;
       if (document.getElementById('vip-call') || document.getElementById('vip-unni')) return;
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.id = 'vip-unni';
-      g.style.cssText = 'pointer-events:none;transform:translate(84px,272px);transition:transform 1.6s ease-in-out';
+      g.style.cssText = 'pointer-events:none;transform:translate(84px,267px) scale(1.2);transition:transform 1.6s ease-in-out';
       g.innerHTML = `<ellipse cx="0" cy="24" rx="18" ry="4.5" fill="rgba(74,21,75,0.18)"/>${vipUnniFigure()}`;
       // 내 아바타보다 뒤에 그려서 위로 지나가지 않게 하고, 자리가 겹치면 옆에 멈춰요
       const me = room.querySelector('.wr-avatar-drag[data-view="vip"]');
       if (me) me.parentNode.insertBefore(g, me); else room.appendChild(g);
       const myX = wrAvXY('vip').x;
       const stopX = Math.abs(myX - 335) < 90 ? (myX >= 200 ? myX - 100 : myX + 100) : 335;
-      requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(${stopX}px,272px)`; }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(${stopX}px,267px) scale(1.2)`; }));
       setTimeout(() => { if (g.isConnected) window.vipMenu(); }, 1900);
     };
     window.vipMenu = () => {
@@ -30547,6 +30547,9 @@ window.openTvLive = () => { play = null; msg = ''; root.hidden = false; connect(
 #wr-avatar-panel .wr-pk-left::before{background:#fbcfe0}
 #wr-avatar-panel{background:radial-gradient(#fff 3.5px,transparent 4px) 0 0/20px 20px,#fde4ee !important;border:2px solid #fbd9e8 !important}
 #wr-avatar-panel .wr-pk{background:#fffdfe;border:2px solid #fff}
+/* 스크롤바가 생겼다 사라지며 폭이 흔들리지 않게 자리를 항상 잡아 둬요 */
+#wr-avatar-panel .wr-pk-grid{overflow-y:scroll;scrollbar-gutter:stable}
+#waiting-room-modal,#waiting-room-modal .waiting-room-sheet{scrollbar-gutter:stable}
 #wr-avatar-panel .wr-av-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#fff;border:2px dashed #f8c8dc;border-radius:999px;padding:8px 16px}
 #wr-avatar-panel .wr-av-head strong{font-size:16px !important;color:#b5628a !important;font-weight:400}
 /* 좌우반전 버튼 옆 배치 */
