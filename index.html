@@ -19658,16 +19658,16 @@ shotBtn.disabled = false;
     let wrPkCat = 'hair';
     const wrPkSub = {};
 
-    // 로그인 화면 다이어리 오른쪽 위: 내 아바타와 랜덤 마스코트 (화면이 열릴 때마다 새로 뽑아요)
+    // 로그인 화면 다이어리 책 위 오른쪽: 내 아바타와 랜덤 마스코트 (화면이 열릴 때마다 새로 뽑아요)
     (function () {
       const view = document.getElementById('entrance-view');
-      const root = view && view.querySelector('.diary-right');
+      const root = view && view.querySelector('.gate-grid');
       if (!root) return;
       const NAMES = { berry: '베리', mumu: '무무', kitsu: '키츠', buff: '버프', lapong: '라퐁', lumen: '루멘', mochi: '모찌', sugar: '슈가', chundo: '천도', piki: '피키', nero: '네로', coin: '코인' };
       const box = document.createElement('div');
       box.id = 'me-buddies';
       box.innerHTML = '<img class="me-buddy-mascot" alt="" hidden><div class="me-buddy-avatar" role="img" aria-label="내 아바타"></div>';
-      root.insertBefore(box, root.firstChild);
+      root.parentElement.insertBefore(box, root); // 다이어리 책 바깥 위쪽
       const avatar = box.querySelector('.me-buddy-avatar');
       const mascot = box.querySelector('.me-buddy-mascot');
       let wasHidden = true, timer = 0;
@@ -31753,6 +31753,6 @@ clean();
 <style>#entrance-view #gate-ticket#gate-ticket#gate-ticket#gate-ticket#gate-ticket#gate-ticket>.avatar-frame>img{object-fit:contain!important;border-radius:0!important;background:transparent!important;border:0!important;box-shadow:none!important}</style>
 <style>#entrance-view div:has(>#btn-pt-event){flex-wrap:nowrap!important}#entrance-view div:has(>#btn-pt-event)>.btn{flex:1 1 0!important;width:auto!important;min-width:0!important;padding:7px 2px!important;font-size:11px!important;white-space:nowrap!important}</style>
 <style>#entrance-view .form-row.pf-pt-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:end}#entrance-view .pf-pt-row input{width:100%;min-width:0}</style>
-<style>#entrance-view .gate-grid>.diary-right>#me-buddies{position:static;grid-column:1/-1;flex:0 0 100%;width:100%;display:flex;justify-content:flex-end;align-items:flex-end;gap:4px;margin:0 0 4px;pointer-events:none}#me-buddies .me-buddy-avatar{width:72px;height:92px}#me-buddies .me-buddy-mascot{width:60px;height:66px;object-fit:contain;object-position:bottom}#me-buddies [hidden]{display:none}</style>
+<style>#entrance-view #me-buddies{display:flex;justify-content:flex-end;align-items:flex-end;gap:4px;width:100%;box-sizing:border-box;padding-right:24px;margin:0;position:relative;z-index:3;pointer-events:none}#entrance-view #me-buddies+.gate-grid{margin-top:0!important}#me-buddies .me-buddy-avatar{width:72px;height:92px}#me-buddies .me-buddy-mascot{width:60px;height:66px;object-fit:contain;object-position:bottom}#me-buddies [hidden]{display:none}</style>
 </body>
 </html>
