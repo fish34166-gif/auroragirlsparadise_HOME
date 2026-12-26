@@ -7576,7 +7576,11 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
       const pad = (d, t, area) => `<button type="button" data-d="${d}" aria-label="${d}" style="grid-area:${area};height:44px;font-size:18px;border:2px solid #8a4a72;border-radius:8px;background:#fff;color:#4a154b;touch-action:none;user-select:none;">${t}</button>`;
       modal.innerHTML = `<div style="width:min(1100px,100%,calc((100vh - 310px) * 1.21));min-width:260px;background:#fff6fb;border-radius:14px;padding:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#4a154b;">
+<<<<<<< HEAD
           <strong>분수광장 <span id="fp-count" style="font-size:12px;font-weight:600;" aria-live="polite"></span></strong><span><button type="button" class="btn btn-soft" onclick="window.openDiceGame()">주사위 말판</button> <button type="button" class="btn btn-soft" onclick="window.openSereEscape()">세레파라 탈출</button> <button type="button" id="fp-shot" class="btn btn-soft">사진찍기</button> <button type="button" id="fp-close" class="btn btn-pink">닫기</button></span></div>
+=======
+          <strong>분수광장 <span id="fp-count" style="font-size:12px;font-weight:600;" aria-live="polite"></span></strong><span><button type="button" id="fp-shot" class="btn btn-soft">사진찍기</button> <button type="button" id="fp-close" class="btn btn-pink">닫기</button></span></div>
+>>>>>>> 8653187ee4858ec31af24561d89badc7964667fd
         <div style="position:relative;overflow:hidden;border-radius:8px;isolation:isolate;">
           <canvas width="${VW}" height="${VH}" style="width:100%;display:block;image-rendering:pixelated;"></canvas>
           <div id="fp-me" style="position:absolute;width:${34 / VW * 100}%;aspect-ratio:64/82;pointer-events:none;line-height:0;"></div>
@@ -7897,11 +7901,14 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
       const stage = who.parentNode;
       const myName = String(myRegisteredIdol?.name || profile.name || '아이돌').slice(0, 20);
       const others = new Map();
+<<<<<<< HEAD
       // 주사위 말판에서 방을 만들고 기다리는 사람 머리 위에 '모집중' 말풍선을 띄워요
       let diceHosts = new Set(), diceWatch = null;
       if (currentUser && isFirebaseReady && db) diceWatch = onSnapshot(collection(db, 'dice_rooms'), snap => {
         diceHosts = new Set(snap.docs.map(d => d.data()).filter(r => r.status === 'wait' && r.uids.length < 4 && Date.now() - r.createdAt < 3600000).map(r => r.hostUid));
       }, err => console.warn('모집 말풍선 확인 실패:', err));
+=======
+>>>>>>> 8653187ee4858ec31af24561d89badc7964667fd
       // 풍선 들기 (손 위치는 아바타 viewBox 기준 12, 7)
       const BALLOONS = [['#ff6fa8', 326, 192], ['#ffd84d', 336, 190], ['#7cc8f0', 346, 193]];
       const setBalloon = (el, color) => {
@@ -7938,10 +7945,13 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
         tag.style.left = (p.x + OX) / VW * 100 + '%';
         tag.style.top = (p.y - 38 - bob + OY) / VH * 100 + '%';
 if (p.say) { p.say.style.left = tag.style.left; p.say.style.top = tag.style.top; }
+<<<<<<< HEAD
         const recruiting = diceHosts.has(p === me ? currentUser?.uid : p.uid);
         if (recruiting && !p.ad) p.ad = bubble('주사위게임 모집중');
         if (!recruiting && p.ad) { p.ad.remove(); p.ad = null; }
         if (p.ad) { p.ad.style.left = tag.style.left; p.ad.style.top = tag.style.top; p.ad.style.display = p.say ? 'none' : ''; }
+=======
+>>>>>>> 8653187ee4858ec31af24561d89badc7964667fd
       };
       const num = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || lo));
       const onPlayer = (id, d) => {
@@ -7952,7 +7962,11 @@ if (p.say) { p.say.style.left = tag.style.left; p.say.style.top = tag.style.top;
           const el = who.cloneNode(false);
           el.removeAttribute('id');
           stage.appendChild(el);
+<<<<<<< HEAD
           p = { uid: id, x, y, el, tag: makeTag(String(d.n || '아이돌').slice(0, 20)), look: null };
+=======
+          p = { x, y, el, tag: makeTag(String(d.n || '아이돌').slice(0, 20)), look: null };
+>>>>>>> 8653187ee4858ec31af24561d89badc7964667fd
           others.set(id, p);
           showCount();
         }
@@ -7972,7 +7986,11 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
       const onLeave = (id) => {
         const p = others.get(id);
         if (!p) return;
+<<<<<<< HEAD
         p.el.remove(); p.tag.remove(); p.ad?.remove(); p.say?.remove(); clearTimeout(p.sayTimer); others.delete(id);
+=======
+        p.el.remove(); p.tag.remove(); p.say?.remove(); clearTimeout(p.sayTimer); others.delete(id);
+>>>>>>> 8653187ee4858ec31af24561d89badc7964667fd
         showCount();
       };
       if (currentUser && isFirebaseReady) {
@@ -7997,7 +8015,10 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
       let raf = 0, last = 0;
       const close = () => {
         closed = true;
+<<<<<<< HEAD
         diceWatch?.();
+=======
+>>>>>>> 8653187ee4858ec31af24561d89badc7964667fd
         net?.leave();
         cancelAnimationFrame(raf);
         window.removeEventListener('keydown', onKey, true);
@@ -31550,6 +31571,7 @@ new MutationObserver(clean).observe(panel, { childList: true, subtree: true });
 clean();
 })();
 </script>
+<<<<<<< HEAD
 <style id="gate-pastel">
 /* 로그인 화면: 파스텔 프리파라 스타일 */
 .gate-container.panel { position:relative; border:4px solid #fff; border-radius:32px; box-shadow:0 0 0 4px #fbcfe8, 0 18px 40px rgba(167,139,250,.35);
@@ -31751,5 +31773,7 @@ clean();
 <style>#entrance-view div:has(>#btn-pt-event){flex-wrap:nowrap!important}#entrance-view div:has(>#btn-pt-event)>.btn{flex:1 1 0!important;width:auto!important;min-width:0!important;padding:7px 2px!important;font-size:11px!important;white-space:nowrap!important}</style>
 <style>#entrance-view .form-row.pf-pt-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:end}#entrance-view .pf-pt-row input{width:100%;min-width:0}</style>
 <style>#page-me>#me-buddies{display:flex;justify-content:flex-end;align-items:flex-end;gap:4px;margin:0 8px -4px 0;pointer-events:none}#me-buddies .me-buddy-avatar{width:94px;height:120px}#me-buddies .me-buddy-mascot{width:66px;height:74px;object-fit:contain;object-position:bottom}#me-buddies [hidden]{display:none}</style>
+=======
+>>>>>>> 8653187ee4858ec31af24561d89badc7964667fd
 </body>
 </html>
