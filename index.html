@@ -7577,7 +7577,7 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
       const pad = (d, t, area) => `<button type="button" data-d="${d}" aria-label="${d}" style="grid-area:${area};height:44px;font-size:18px;border:2px solid #8a4a72;border-radius:8px;background:#fff;color:#4a154b;touch-action:none;user-select:none;">${t}</button>`;
       modal.innerHTML = `<div style="width:min(1100px,100%,calc((100vh - 310px) * 1.21));min-width:260px;background:#fff6fb;border-radius:14px;padding:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#4a154b;">
-          <strong>분수광장 <span id="fp-count" style="font-size:12px;font-weight:600;" aria-live="polite"></span></strong><span><button type="button" class="btn btn-soft" onclick="window.openDiceGame()">주사위 말판</button> <button type="button" class="btn btn-soft" onclick="window.openSereEscape()">세레파라 탈출</button> <button type="button" id="fp-shot" class="btn btn-soft">사진찍기</button> <button type="button" id="fp-close" class="btn btn-pink">닫기</button></span></div>
+          <strong>분수광장 <span id="fp-count" style="font-size:12px;font-weight:600;" aria-live="polite"></span></strong><span><button type="button" class="btn btn-soft" onclick="window.openDiceGame()">주사위 말판</button> <button type="button" id="fp-shot" class="btn btn-soft">사진찍기</button> <button type="button" id="fp-close" class="btn btn-pink">닫기</button></span></div>
         <div style="position:relative;overflow:hidden;border-radius:8px;isolation:isolate;">
           <canvas width="${VW}" height="${VH}" style="width:100%;display:block;image-rendering:pixelated;"></canvas>
           <div id="fp-me" style="position:absolute;width:${34 / VW * 100}%;aspect-ratio:64/82;pointer-events:none;line-height:0;"></div>
@@ -23328,139 +23328,6 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
     }
 
     function dgClose() { dgSim = null; dg$('dice-modal').classList.add('hidden'); if (dgUnsub) dgUnsub(); dgUnsub = null; }
-    // ===== 세레파라 탈출 게임 =====
-(() => {
-  const ITEM_PX = {
-    key: ['작은 열쇠', ['............','..yyy.......','.y...y......','.y...yyyyyyy','.y...y...y.y','..yyy....y.y']],
-    half: ['반쪽 티켓', ['............','ppppppp.....','pwwpppp.....','pwwpppppp...','pppppp......','pppppppp....','pppppp......']],
-    ticket: ['프리티켓', ['............','pppppppppppp','pppppyyppppp','pppyyyyyyppp','ppppyyyypppp','pppyyppyyppp','pppppppppppp']],
-    mic: ['별 마이크', ['.....y......','....yyy.....','..yyyyyyy...','...yyyyy....','...yy.yy....','....v.......','...v........','..v.........','.v..........']],
-    crown: ['랭크 왕관', ['............','g....g....g.','gg..ggg..gg.','ggggggggggg.','ggggrrrgggg.','ggggggggggg.']]
-  };
-  const pick = a => a[Math.floor(Math.random() * a.length)];
-  const extra = () => sprite(BODY, PAL(pick(['#fde047','#f9a8d4','#93c5fd','#c4b5fd','#86efac','#b45309']), pick(['#64748b','#a78bfa','#f472b6','#38bdf8','#34d399'])), 5, -35, -90);
-  // ── 도트 맵 그림 (한 칸 = 4, 물건은 아래 가운데가 0,0) ──
-  const R4 = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${ex}/>`;
-  const T = (x, y, t, s = 14, f = '#fff') => `<text x="${x}" y="${y}" font-size="${s}" font-family="monospace" font-weight="700" text-anchor="middle" fill="${f}">${t}</text>`;
-  const d = (x, y, w, h, f) => R4(x * 4, y * 4, w * 4, h * 4, f);
-  const K = '#120a1c';
-  const bx = (x, y, w, h, f) => d(x, y, w, h, K) + d(x + 1, y + 1, w - 2, h - 2, f);
-  const many = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
-  const sprite = (rows, pal, s, x0, y0) => rows.map((row, y) => [...row].map((c, x) => pal[c] ? R4(x0 + x * s, y0 + y * s, s, s, pal[c]) : '').join('')).join('');
-
-  const locker = open => bx(-12, -38, 24, 38, '#64748b') + bx(-11, -37, 11, 36, '#94a3b8') + bx(0, -37, 11, 36, open ? K : '#94a3b8')
-    + many(3, i => d(-8, -33 + i * 3, 6, 1, '#475569') + (open ? '' : d(2, -33 + i * 3, 6, 1, '#475569'))) + d(-3, -18, 1, 2, '#fcd34d') + (open ? bx(11, -36, 5, 34, '#94a3b8') : d(2, -18, 1, 2, '#fcd34d'));
-  const mat = bx(-16, -8, 32, 8, '#9f1239') + d(-13, -6, 26, 1, '#fda4af') + d(-13, -3, 26, 1, '#fda4af') + many(8, i => d(-15 + i * 4, 0, 1, 2, '#fda4af'));
-  const door = (main, panel) => bx(-13, -42, 26, 42, '#334155') + bx(-10, -39, 20, 39, main) + bx(-7, -35, 14, 10, main) + d(5, -15, 2, 2, '#fcd34d') + panel;
-  const scanner = bx(-8, -20, 12, 9, '#0f172a') + d(-6, -18, 8, 2, '#ef4444') + d(-6, -14, 2, 1, '#fca5a5') + d(-2, -14, 4, 1, '#fca5a5');
-  const keypad = bx(-7, -22, 11, 13, '#0f172a') + d(-5, -20, 7, 2, '#22c55e') + many(9, i => d(-5 + (i % 3) * 3, -17 + Math.floor(i / 3) * 2, 2, 1, '#67e8f9'));
-  const poster = bx(-12, -27, 24, 27, '#92400e') + d(-10, -25, 20, 23, '#fef3c7') + d(-1, -28, 2, 2, '#ef4444') + T(0, -80, '심사 규칙', 14, '#92400e') + many(4, i => d(-8, -17 + i * 4, 16, 1, '#d6b370'));
-  const lamp = on => d(-1, -15, 2, 14, '#94a3b8') + bx(-7, -2, 14, 3, '#475569') + bx(-13, -24, 26, 10, '#1e293b') + ['#f472b6', '#60a5fa', '#fde047'].map((c, i) => d(-10 + i * 8, -21, 4, 4, on ? c : c + '66')).join('');
-
-  // 도트 캐릭터
-  const BODY = ['....kkkkkk....','..kkhhhhhhkk..','.khhhhhhhhhhk.','khhhhhhhhhhhhk','khhhsssssshhhk','khhsssssssshhk','khhsessssesshk','khhsessssesshk','khhspsssspshhk','.khhsssmmsshk.','..kkksssskkk..','..kddddddddk..','.ksdddwwdddsk.','.ksddddddddsk.','..kddddddddk..','.kddddddddddk.','..kkkskkskkk..','....kbkkbk....'];
-  const PAL = (hair, dress) => ({ k: K, h: hair, s: '#ffe4d6', e: '#3b0764', p: '#fb7185', m: '#be123c', d: dress, w: '#fff', b: '#7c2d12' });
-  const person = svg => svg;
-  // 모노클 언니·오빠: 아바타 꾸미기 파츠로 만들어요
-  const oppaFigure = () => { const h = '#cfc9c3'; return buildAvatarFigureSvg('short', 'smile', h, shadeHexColor(h, -28), '#6b6258', '#6b6258', '#334155',
-    { face: 'monocle' }, '#d9a441', 'front5', false, false, 'out5', '', '#fff1e4', '', 'smile', 'V', '', '', '', 'pov', 'hl3', undefined, 'none', 'blush1', '#ffd3b8'); };
-  const face = who => `<ellipse cx="0" cy="0" rx="28" ry="6" fill="#0006"/><g transform="translate(0 -36) scale(1.5)" shape-rendering="geometricPrecision">${who === '언니' ? vipUnniFigure() : oppaFigure()}</g>`;
-  const art = name => name === '모노클 언니' ? document.querySelector('.monocle-portrait')?.getAttribute('src') : name === '모노클 오빠' ? window.GP_MONOCLE_OPPA : '';
-
-  const star = (x, y) => d(x, y - 2, 1, 5, '#fde68a') + d(x - 2, y, 5, 1, '#fde68a');
-  const MAP = [
-    () => d(0, 0, 140, 62, '#4c3575') + many(14, i => d(i * 10, 0, 5, 48, '#553d81')) + d(0, 48, 140, 14, '#33224f') + d(0, 47, 140, 2, '#f9a8d4') + d(0, 62, 140, 28, '#241636')
-      + many(7, r => many(18, c => (r + c) % 2 ? d(c * 8, 62 + r * 4, 8, 4, '#2f1f49') : ''))
-      + bx(42, 8, 24, 21, '#c4b5fd') + d(44, 10, 20, 17, '#0f172a') + d(53, 10, 2, 17, '#c4b5fd') + d(58, 13, 4, 6, '#fef9c3') + d(57, 14, 6, 4, '#fef9c3') + star(47, 15) + star(50, 23)
-      + d(86, 0, 1, 5, K) + bx(81, 5, 11, 4, '#fbbf24') + many(12, i => R4(324 - i * 4, 36 + i * 18, 48 + i * 8, 18, '#fef9c30d')),
-    () => d(0, 0, 140, 90, '#1e2a4f') + many(10, i => d(i * 4, i * 2, 4, 90 - i * 4, '#2b3a6b') + d(136 - i * 4, i * 2, 4, 90 - i * 4, '#2b3a6b'))
-      + d(40, 20, 60, 35, '#67e8f9') + d(41, 21, 58, 34, '#27345f') + many(35, i => d(40 - i, 55 + i, 60 + i * 2, 1, '#111827') + d(62 - Math.floor(i / 2), 55 + i, 16 + Math.floor(i / 2) * 2, 1, '#9f1239'))
-      + [8, 26, 108, 126].map((x, i) => bx(x, i % 3 ? 22 : 14, 8, 20, '#7c3aed') + T(x * 4 + 16, (i % 3 ? 22 : 14) * 4 + 44, '♛', 22, '#fde047')).join('')
-      + d(58, 6, 24, 2, '#a5f3fc') + d(63, 13, 14, 2, '#a5f3fc'),
-    () => d(0, 0, 140, 90, '#2a0a24') + d(0, 60, 140, 30, '#6b214f') + d(0, 60, 140, 1, '#fde047') + many(7, r => d(0, 65 + r * 4, 140, 1, '#541a3f'))
-      + [0, 119].map(x => d(x, 0, 21, 66, '#be123c') + many(3, i => d(x + 3 + i * 7, 0, 3, 66, '#881337'))).join('') + d(0, 0, 140, 6, '#9f1239') + many(14, i => d(i * 10 + 2, 6, 6, 2, '#9f1239'))
-      + many(12, i => R4(200 - i * 8 + 4, 32 + i * 20, 12 + i * 8, 20, S.lit ? '#fbcfe833' : '#fbcfe808') + R4(344 - i * 2, 32 + i * 20, 12 + i * 8, 20, S.lit ? '#fbcfe833' : '#fbcfe808'))
-      + bx(63, 26, 14, 14, '#475569') + d(63, 22, 2, 4, '#475569') + d(69, 20, 2, 6, '#475569') + d(75, 22, 2, 4, '#475569') + d(61, 38, 18, 3, K)
-      + [[32, 20], [50, 33], [95, 25], [112, 40]].map(([x, y]) => S.lit ? star(x, y) : d(x, y, 1, 1, '#fde68a')).join('')
-  ];
-
-  const ITEM = Object.fromEntries(Object.entries(ITEM_PX).map(([k, [name, rows]]) => [k, [name, `<svg viewBox="0 0 12 12" width="40" height="40" shape-rendering="crispEdges">${sprite(rows, { y: '#f59e0b', p: '#ec4899', w: '#fff', v: '#7c3aed', g: '#475569', r: '#ef4444' }, 1, 0, 0)}</svg>`]]));
-  let S, ov;
-  const has = k => S.inv.includes(k);
-  const get = k => S.inv.push(k);
-  const drop = k => S.inv = S.inv.filter(x => x !== k);
-  const say = (t, opts) => { S.msg = t; S.opts = opts || []; draw(); };
-  const next = t => { S.room++; S.av = [extra(), extra(), extra()]; say(t); };
-
-  const ROOMS = [
-    { name: '1. 데뷔 대기실', spots: () => [
-      [70, 262, locker(S.opened), '사물함', () => {
-        if (S.opened) return say('텅 비어 있다.');
-        if (!has('key')) return say('잠겨 있다. 작은 열쇠 구멍이 보인다.');
-        S.opened = true; drop('key'); get('half'); say('사물함 안에서 반쪽짜리 프리티켓을 찾았다!'); }],
-      [255, 326, mat, '낡은 매트', () => {
-        if (S.mat) return say('먼지만 날린다.');
-        S.mat = true; get('key'); say('매트 밑에 작은 열쇠가 숨어 있었다!'); }],
-      [170, 260, person(S.av[0]), '🎀 프리파라 데뷔', () => say('“여긴 랭크가 곧 권력이야… 난 바닥 매트 위에서 못 벗어나.”')],
-      [370, 280, face('언니'), '모노클 언니', () => {
-        if (has('half')) { drop('half'); get('ticket'); return say('“그 반쪽, 나머지는 내가 갖고 있었단다.” 프리티켓이 완성됐다!'); }
-        say(has('ticket') ? '“문에 티켓을 인식시키렴.”' : '“얘야, 티켓 없이는 못 나간단다. 사물함을 살펴보렴.”'); }],
-      [490, 262, door('#3730a3', scanner), '철문', () => {
-        if (!has('ticket')) return say('스캐너가 있다. “티켓 미확인”');
-        drop('ticket'); next('삐빅! 문이 열리고 긴 심사 복도가 나타났다.'); }] ] },
-    { name: '2. 랭크 심사 복도', spots: () => [
-      [280, 178, poster, '규칙 포스터', () => say('“세레파라의 문은 높은 랭크의 숫자부터 차례로 열린다.”')],
-      [80, 300, person(S.av[0]), '💎 인기 아이돌', () => say('“내 번호? 2번이야.”')],
-      [180, 326, person(S.av[1]), '🌱 신참 연습생', () => say('“난 4번… 아직 연습생이야.”')],
-      [380, 326, person(S.av[2]), '👑 퍼펙트 아이돌', () => say('“감히 말을 걸어? …7번이다.”')],
-      [488, 272, door('#155e75', keypad), '비밀번호 문', () => say('세 자리 번호를 고르자.', ['247', '724', '742', '427'].map(c => [c, () =>
-        c === '724' ? next('철컥! 어두운 무대로 들어섰다.') : say('경고음! “권한 없음” 번호가 틀렸다.')]))] ] },
-    { name: '3. 여왕 없는 무대', spots: () => [
-      [140, 310, face('오빠'), '모노클 오빠', () => say('“왕관을 쓰면 네가 다음 지배자가 돼. 탈출하려면 네 노래가 필요해. 조명은 분홍, 파랑, 노랑 순서야.”')],
-      [290, 292, lamp(S.lit), '조명 장치', () => {
-        if (S.lit) return say('무대가 환하게 켜져 있다.');
-        const order = ['분홍', '파랑', '노랑']; let i = 0;
-        const step = () => say(`조명을 순서대로 켜자. (${i}/3)`, ['노랑', '분홍', '파랑'].map(c => [c, () => {
-          if (c !== order[i]) return say('퓨즈가 나갔다! 처음부터 다시.');
-          if (++i < 3) return step();
-          S.lit = true; get('mic'); get('crown'); say('조명이 켜지자 별 마이크와 랭크 왕관이 나타났다.'); }]));
-        step(); }],
-      [432, 268, door('#0f172a', ''), '마지막 문', () => {
-        if (!S.lit) return say('너무 어두워서 손잡이가 안 보인다.');
-        say('문 앞에서 무엇을 사용할까?', [
-          ['별 마이크', () => { S.end = true; say('네 노래가 울려 퍼지자 랭크 전광판이 부서졌다. 세레파라 탈출 성공! 🎉'); }],
-          ['랭크 왕관', () => { S.lit = false; drop('mic'); drop('crown'); say('왕관이 머리를 조여 온다… 권력에 삼켜지기 직전, 조명이 꺼졌다.'); }]]); }] ] }
-  ];
-
-  function draw() {
-    const R = ROOMS[S.room], spots = R.spots();
-    const btn = 'border:2px solid #f9a8d4;border-radius:12px;background:#fff;color:#4a154b;padding:6px 12px;cursor:pointer;font-weight:700';
-    ov.innerHTML = `<div role="dialog" aria-modal="true" aria-label="세레파라 탈출" style="width:min(560px,100%);max-height:96vh;overflow:auto;background:#1a1027;color:#fff;border-radius:18px;padding:12px;text-align:center;word-break:keep-all">
-      <div style="display:flex;justify-content:space-between;align-items:center"><strong>${R.name}</strong><button type="button" data-x style="${btn}">닫기</button></div>
-      <div style="position:relative"><svg viewBox="0 0 560 360" shape-rendering="crispEdges" style="display:block;width:100%;margin:8px 0;border-radius:12px">${MAP[S.room]()}${spots.map(([x, y, art, name], i) => { const w = name.length * 12 + 16; return `<g data-s="${i}" role="button" tabindex="0" aria-label="${name}" transform="translate(${x} ${y})" style="cursor:pointer">${art}${R4(-w / 2, 7, w, 21, '#120a1ccc')}${T(0, 22, name, 13)}</g>`; }).join('')}</svg>${S.pic ? `<button type="button" data-p aria-label="그림 닫기" style="position:absolute;inset:8px 0;border:0;border-radius:12px;background:#120a1cd9;cursor:pointer;padding:6px"><img src="${S.pic}" alt="모노클 그림" style="width:100%;height:100%;object-fit:contain"></button>` : ''}</div>
-      <p aria-live="polite" style="min-height:44px;margin:6px 0;font-size:14px">${S.msg}</p>
-      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${S.opts.map(([t], i) => `<button type="button" data-o="${i}" style="${btn}">${t}</button>`).join('')}${S.end ? `<button type="button" data-r style="${btn}">다시 하기</button>` : ''}</div>
-      <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;min-height:62px">${S.inv.map(k => `<span style="background:#fff;color:#4a154b;border-radius:10px;padding:3px 8px;font-size:11px">${ITEM[k][1]}<br>${ITEM[k][0]}</span>`).join('') || '<small>얻은 아이템이 여기에 모여요</small>'}</div></div>`;
-    const pic = ov.querySelector('[data-p]'); if (pic) pic.onclick = () => { S.pic = ''; draw(); };
-    ov.querySelector('[data-x]').onclick = () => ov.remove();
-    ov.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if (!S.end) { const sp = spots[b.dataset.s]; S.opts = []; S.pic = art(sp[3]); sp[4](); } });
-    ov.querySelectorAll('[data-s]').forEach(b => b.onkeydown = e => { if (e.key === 'Enter') b.onclick(); });
-    ov.querySelectorAll('[data-o]').forEach(b => b.onclick = () => S.opts[b.dataset.o][1]());
-    const again = ov.querySelector('[data-r]'); if (again) again.onclick = start;
-  }
-  function start() {
-    S = { room: 0, inv: [], av: [extra(), extra(), extra()], opts: [], msg: '눈을 떠 보니 랭크가 권력인 어둠의 걸즈파라, 세레파라… 여기서 탈출해야 해! 주변을 눌러 살펴보자.' };
-    draw();
-  }
-  window.openSereEscape = () => {
-    ov?.remove();
-    ov = document.createElement('div');
-    ov.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(10,4,20,.85);display:flex;align-items:center;justify-content:center;padding:10px';
-    document.body.appendChild(ov);
-    start();
-  };
-})();
-
 window.openDiceGame = () => {
       if (!wrVisitTarget) { const d = wrReadSaved(); if (d) applyWrData(d); }   // 저장한 대기실 모습
       if (!isFirebaseReady || !db || !currentUser || (!myRegisteredIdol && !isAdminUser)) return alert('로그인하고 아이돌 등록을 마친 뒤 이용할 수 있어요.');
