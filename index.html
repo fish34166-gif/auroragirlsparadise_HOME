@@ -2032,7 +2032,13 @@ body { background-color: #fffafc; background-image: linear-gradient(180deg, rgba
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 150'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.55' stop-color='%23f3e4ff'/%3E%3Cstop offset='1' stop-color='%23ffcde5'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe0f0'/%3E%3Cstop offset='1' stop-color='%23d9c6fb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M46 12h68l36 42-70 86L10 54z' fill='url(%23a)' stroke='%23fff' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M10 54h140L80 140z' fill='url(%23b)' fill-opacity='.75'/%3E%3Cpath d='M46 12l-14 42 48 86M114 12l14 42-48 86M32 54h96M46 12l34 42 34-42' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain; transform: rotate(7deg);
   filter: drop-shadow(0 6px 0 rgba(214,160,205,.35));
 }
-@keyframes ppTwinkle { from { opacity: .55; } to { opacity: 1; } }
+/* 홈 배너를 조금 작게 */
+    #page-home .hero-banner { padding: 20px 150px 20px 24px; }
+    #page-home .hero-banner h2 { font-size: clamp(17px, 2.2vw, 23px); margin: 6px 0 8px; }
+    #page-home .hero-banner p { font-size: 12.5px !important; margin-bottom: 10px !important; }
+    #page-home .hero-banner::after { width: 122px; height: 114px; right: 16px; }
+    @media (max-width: 720px) { #page-home .hero-banner { padding: 18px 16px; } }
+    @keyframes ppTwinkle { from { opacity: .55; } to { opacity: 1; } }
 .hero-banner h2 {
   font-size: clamp(24px, 3.4vw, 34px); line-height: 1.35; margin: 10px 0 12px;
   color: #c0508f; word-break: keep-all; overflow-wrap: break-word;
@@ -3755,6 +3761,32 @@ html.gp-xmas .site-header::after{height:26px!important;background:url("data:imag
 .adm-card h4{margin:0 0 6px;font-size:14px;color:#4a154b}.adm-card h4 small{font-size:11px;font-weight:600;color:#9a7aa8}.adm-card p{margin:0 0 8px}
 .adm-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .adm-card select,.adm-card input{border:1.5px solid #e0c3fc;border-radius:10px;padding:7px 9px;font-size:13px;background:#fff;color:#4a154b;max-width:100%}
+    /* 관리자 메뉴 파스텔 꾸미기 */
+    .adm-tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px}
+    .adm-tabs button{flex:0 0 auto;border:2px solid #ffd6e7;background:#fff;color:#8a4a6b;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;cursor:pointer}
+    .adm-tabs button.on{background:#fbd5e5;border-color:#f4a9c8}
+    .adm-track{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+    .adm-track>.adm-card{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start}
+    .adm-foot{display:flex;justify-content:center;align-items:center;gap:14px;font-size:12px;font-weight:800;color:#8a4a6b}
+    .adm-foot button{width:36px;height:36px;border:0;border-radius:50%;background:#e9e2fb;color:#584683;font-size:20px;cursor:pointer}
+    .adm-pick{width:100%}
+    .adm-pick-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+    .adm-pick-head button{border:0;background:#f1ecfd;color:#584683;border-radius:999px;padding:5px 10px;margin-left:4px;font-size:11.5px;font-weight:700;cursor:pointer}
+    .adm-chips{display:flex;flex-wrap:wrap;gap:5px;max-height:180px;overflow-y:auto;padding:2px}
+    .adm-chip{display:flex;align-items:center;gap:4px;border:1.5px solid #f3d5e8;border-radius:999px;padding:5px 10px;background:#fff;font-weight:700;cursor:pointer}
+    .adm-chip:has(input:checked){background:#fdeaf4;border-color:#f4a9c8}
+    .adm-chip input{accent-color:#e84393}
+    #gp-adm-modal .pb-box{background:linear-gradient(160deg,#fff0f7,#f5f0ff 55%,#eef8ff);border:3px solid #ffc7de;box-shadow:0 12px 30px rgba(232,67,147,.22)}
+    #gp-adm-modal .adm-card{background:#fff;border:2px solid #ffd6e7;border-radius:18px;box-shadow:0 3px 0 #ffe3ef;color:#7a5c80}
+    #gp-adm-modal .adm-card:nth-of-type(2n){border-color:#e0d4fb;box-shadow:0 3px 0 #ece5fd}
+    #gp-adm-modal .adm-card:nth-of-type(3n){border-color:#cdeadd;box-shadow:0 3px 0 #e0f3ea}
+    #gp-adm-modal .adm-card h4{display:inline-block;background:#fdeaf4;border-radius:999px;padding:4px 12px;margin-bottom:9px;color:#8a4a6b}
+    #gp-adm-modal .adm-card select,#gp-adm-modal .adm-card input{border-color:#eadcfb;border-radius:12px;background:#fffafd}
+    #gp-adm-modal .btn{border-radius:999px}
+    #gp-adm-modal .btn-primary{background:#fbd5e5!important;color:#8a4a6b!important;box-shadow:0 3px 0 #f4bfd5!important}
+    #gp-adm-modal .btn-soft{background:#e9e2fb!important;color:#584683!important;box-shadow:0 3px 0 #dad0f5!important}
+    #gp-adm-modal .btn-pink{background:#e3f6ec!important;color:#3d6b55!important;box-shadow:0 3px 0 #bfe8d2!important}
+    #gp-adm-modal .btn[onclick="window.adminResetAll()"]{background:#ffdede!important;color:#a63a4a!important;box-shadow:0 3px 0 #f5bcc2!important}
 /* ===== 크리스마스 더 풍성하게: 패널·버튼·상점·바치카 산타모자 ===== */
 .bachika-wrap{position:relative;display:block}
 .shop-staff-bubble{z-index:3}
@@ -3791,6 +3823,17 @@ html.gp-summer .site-header::after{height:14px!important;background:radial-gradi
 html.gp-summer[data-bg=night] .site-header::after{background:radial-gradient(circle at 14px 0,#175078 13px,transparent 14px) 0 0/28px 14px repeat-x!important;filter:drop-shadow(0 2px 0 #2a78a0)!important}
 html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circle at 14px 0,#e08e98 13px,transparent 14px) 0 0/28px 14px repeat-x!important;filter:drop-shadow(0 2px 0 rgba(255,227,184,.6))!important}
 </style>
+<style>
+.gp-vol{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700}
+.gp-vol input{width:80px;accent-color:#e84393}
+.gp-vol output{min-width:3ch}
+#page-home .badge-pill{display:none}
+.home-fold{margin:0 0 12px;border:2px solid #ffd0e3;border-radius:18px;background:#fff}
+.home-fold>summary{cursor:pointer;padding:12px 16px;font-weight:800;color:#4a154b}
+.home-fold[open]>summary{border-bottom:2px dashed #ffd0e3}
+.home-fold>div{margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important;padding:12px!important}
+.home-fold .rankweek h3{font-size:0}.home-fold .rankweek h3 small{margin:0}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3823,6 +3866,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     <span id="db-status-badge" class="db-badge">⚪ 로컬 모드</span>
     <button id="pwa-install-btn" class="btn btn-pink" style="padding:6px 12px; font-size:12px; display:none;" onclick="window.gpInstallApp()">📲 앱 설치</button>
     <button id="bgm-toggle-btn" class="btn btn-soft" style="padding:6px 12px; font-size:12px;" onclick="window.toggleBgm()">🎶 BGM OFF</button>
+    <label class="gp-vol" title="BGM 볼륨">🔉<input id="bgm-volume" type="range" min="0" max="100" value="100" aria-label="BGM 볼륨" oninput="window.gpSetBgmVolume(this.value)"><output id="bgm-volume-num">100</output></label>
     <button class="btn btn-pink" style="padding:6px 12px; font-size:12px;" onclick="window.playTestBell()">🔔 소리 테스트</button>
     <button id="sound-toggle-btn" class="btn btn-soft" style="padding:6px 12px; font-size:12px;" onclick="window.toggleSound()">🔊 효과음 ON</button>
     <button id="bg-theme-btn" class="btn btn-soft" style="padding:6px 12px; font-size:12px;" aria-haspopup="true" aria-expanded="false" onclick="window.toggleBgMenu(event)">배경: 낮</button>
@@ -4107,6 +4151,13 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
 #gp-admin-toggle.on{background:#ff8fbb;box-shadow:0 3px 0 #e0649a}
 #gp-admin-toggle small{font-size:10px;font-weight:700;opacity:.95}
 </style>
+          <div class="hero-banner">
+            <h2 class="font-title">당신의 프리티켓이 빛나는 순간, 신급 아이돌을 향한 무대!</h2>
+            <p style="font-size:14px; max-width:620px; margin-bottom:16px;">
+              아이돌 양성 전문 사립학교 <strong>&lt;오로라 스타 아카데미&gt;</strong>의 학생이 되어 서울 최대 규모의 <strong>걸즈파라 타운</strong>에서 라이브와 패션, 메이킹 드라마로 최고의 아이돌에 도전하세요!
+            </p>
+          
+          </div>
           <div id="rankup-banner" class="rankup-banner hidden" role="status" aria-live="polite">
             <span class="ru-ribbon">RANK UP!</span>
             <div class="ru-main">
@@ -4115,25 +4166,42 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
             </div>
             <button type="button" id="rankup-cheer" class="ru-cheer" onclick="window.gpRankUpCheer()">응원하기</button>
           </div>
-          <div id="rankweek-panel" class="rankweek">
+          <details class="home-fold"><summary>🏆 이번 주 랭크 상승 TOP 5</summary>
+<div id="rankweek-panel" class="rankweek">
             <h3 class="font-title">🏆 이번 주 랭크 상승 TOP 5<small>월요일 0시부터 집계 · 랭크가 많이 오른 순서예요</small></h3>
             <ol id="rankweek-list"></ol>
           </div>
-          <div class="hero-banner">
-            <span class="badge-pill" style="background:#fff; color:#e84393;">WELCOME TO DREAM THEME PARK</span>
-            <h2 class="font-title">당신의 프리티켓이 빛나는 순간, 신급 아이돌을 향한 무대!</h2>
-            <p style="font-size:14px; max-width:620px; margin-bottom:16px;">
-              아이돌 양성 전문 사립학교 <strong>&lt;오로라 스타 아카데미&gt;</strong>의 학생이 되어 서울 최대 규모의 <strong>걸즈파라 타운</strong>에서 라이브와 패션, 메이킹 드라마로 최고의 아이돌에 도전하세요!
-            </p>
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button class="btn btn-primary" onclick="window.openPage('world')">🗺️ 걸즈파라 타운 둘러보기</button>
-              <button class="btn btn-soft" onclick="window.openPage('shop')">🛍️ 걸즈파라 상점 &amp; 코디뽑기</button>
-              <button class="btn btn-soft" onclick="window.openPage('system')">📊 라이브 점수 &amp; 랭크표</button>
-              <button class="btn btn-soft" onclick="window.openPage('community')">💌 실시간 방명록</button>
-            </div>
-          </div>
+</details>
+          
 
-          <!-- 내 알림창 (방명록 반응 · 오늘 일정 · 새 공지) -->
+          <!-- 바로가기 -->
+      <style>
+      .gp-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+      .gp-quick>*{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:18px;border:2px solid #ffd6e7;background:#fff0f7;color:#6b3f5f;font-family:inherit;font-size:12.5px;font-weight:800;text-decoration:none;cursor:pointer}
+      .gp-quick>:nth-child(3n+2){border-color:#e0d4fb;background:#f5f0ff}
+      .gp-quick>:nth-child(3n){border-color:#cdeadd;background:#eefaf4}
+      .gp-quick svg{display:block}
+      @media (max-width:600px){.gp-quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      </style>
+      <script>
+      window.gpGoDiary = function () {
+        window.openPage('me');
+        setTimeout(function () { var n = document.querySelector('.me-idol-diary'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250);
+      };
+      </script>
+      <div class="panel" style="margin-bottom:20px;">
+        <h3 class="font-title" style="font-size:18px; color:#e84393; margin-bottom:10px;">바로가기</h3>
+        <div class="gp-quick">
+          <a href="https://docs.google.com/spreadsheets/d/1p512_kaT-cu4xEWmobFTazwHRvRnoP6adlVRoZSUbts/edit?usp=sharing" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#8a4a72" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M7 12h10" /><rect x="3" y="7" width="4" height="10" rx="2" fill="#ffb3cf"/><rect x="17" y="7" width="4" height="10" rx="2" fill="#ffb3cf"/><path d="M1.5 10v4M22.5 10v4"/></svg>훈련</a>
+          <button type="button" onclick="window.gpGoDiary()"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#8a4a72" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="3" width="15" height="18" rx="2.5" fill="#d9c7ff"/><path d="M8.5 3v18M3.5 7h3M3.5 12h3M3.5 17h3"/><path d="M14.3 14.5c-4-2.6-1.8-6 0-3.900 1.800-2.100 4 1.300 0 3.900z" fill="#fff"/></svg>아이돌일지</button>
+          <button type="button" onclick="window.openWaitingRoomModal()"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#8a4a72" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 12C7 4 2 6 3 11s5 5 9 1c4 4 8 4 9-1s-4-7-9 1z" fill="#ff8fbb"/><path d="M10.500 13.500 7 20l3-1 1.500 2 .5-7 .5 7 1.500-2 3 1-3.500-6.500" fill="#d9c7ff"/><circle cx="12" cy="12" r="2.300" fill="#ffe27a"/></svg>대기실</button>
+          <button type="button" onclick="window.openFountainPlaza()"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#8a4a72" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 11V5M12 5Q7 1 5 8M12 5Q17 1 19 8" stroke="#4bb8e8"/><path d="M3 13h18q-2 6-9 6t-9-6z" fill="#bfeaff"/><path d="M8 22h8l-2-3h-4z" fill="#d9c7ff"/></svg>분수광장</button>
+          <button type="button" onclick="window.openUdongStreetModal()"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#8a4a72" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M8 2q-2 2 0 5M13 2q-2 2 0 5"/><path d="M2 11h20q-1 9-10 10Q3 20 2 11z" fill="#ffc08a"/><path d="M5 11q3-4 6 0t6 0M15 10l7-7"/></svg>우동상점가</button>
+          <button type="button" onclick="window.openIdolLesson()"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#8a4a72" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M9 18V5l11-2v13" /><path d="M9 8.500l11-2"/><ellipse cx="6.500" cy="18" rx="3" ry="2.500" fill="#9ee6c4"/><ellipse cx="17.500" cy="16" rx="3" ry="2.500" fill="#ffb3cf"/></svg>리듬게임</button>
+        </div>
+      </div>
+
+      <!-- 내 알림창 (방명록 반응 · 오늘 일정 · 새 공지) -->
           <div id="home-alert-panel" class="panel" style="margin-bottom:20px;">
             <div class="gp-alert-head">
               <div>
@@ -4153,7 +4221,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
               <div>
                 <span class="badge-pill" style="background:#f3e8ff; color:#5f27cd;">OFFICIAL NOTICE</span>
-                <h3 class="font-title" style="font-size:18px; color:#4a154b;">📣 공식 공지사항</h3>
+                <h3 class="font-title" style="font-size:18px; color:#4a154b;">공식 공지사항</h3>
               </div>
               <span id="notice-count-badge" class="menu-chip" style="background:#f3e8ff; color:#5f27cd;">총 0건</span>
             </div>
@@ -4162,10 +4230,11 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
 
             <div id="admin-notice-editor" class="hidden" style="margin-top:16px; padding-top:16px; border-top:1.5px dashed #e9d5ff;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <strong id="notice-form-mode-label" style="font-size:13.5px; color:#4834d4;">🛡️ [관리자] 새 공지 작성</strong>
-                <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:11.5px;" onclick="window.resetNoticeForm()">입력 초기화</button>
+                <strong id="notice-form-mode-label" style="font-size:13.5px; color:#4834d4;">[관리자] 새 공지 작성</strong>
+            <button type="button" class="btn btn-soft" id="notice-fold-btn" aria-expanded="false" aria-controls="notice-form-body" style="padding:5px 10px; font-size:11.5px;" onclick="window.gpFoldNotice()">펼치기 ▼</button>
               </div>
-              <input type="hidden" id="notice-edit-id" value="" />
+              <div id="notice-form-body" style="display:none">
+          <input type="hidden" id="notice-edit-id" value="" />
               <div class="form-row" style="margin-bottom:10px;">
                 <div class="field">
                   <label for="notice-title-input">공지 제목</label>
@@ -4193,10 +4262,21 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
                 <button type="button" class="btn btn-primary" onclick="window.saveAdminNotice()">💾 공지 저장하기</button>
               </div>
               <div id="notice-status-msg" class="status-note"></div>
+          </div>
+          <script>
+          window.gpFoldNotice = function (open) {
+            var body = document.getElementById('notice-form-body'), btn = document.getElementById('notice-fold-btn');
+            var on = typeof open === 'boolean' ? open : body.style.display === 'none';
+            body.style.display = on ? '' : 'none';
+            btn.textContent = on ? '접기 ▲' : '펼치기 ▼';
+            btn.setAttribute('aria-expanded', on);
+          };
+          </script>
             </div>
           </div>
 
-          <div class="grid-2" style="margin-bottom:20px;">
+          <details class="home-fold"><summary>📌 이용 안내 &amp; 일일 활동</summary>
+<div class="grid-2" style="margin-bottom:20px;">
             <div class="panel">
               <h3 class="font-title" style="font-size:18px; color:#5f27cd; margin-bottom:10px;">📌 아카데미 &amp; 걸즈파라 핵심 가이드</h3>
               <ul style="font-size:13px; padding-left:18px; display:flex; flex-direction:column; gap:8px;">
@@ -4228,14 +4308,17 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
               </div>
             </div>
           </div>
+</details>
 
-          <div class="panel">
+          <details class="home-fold"><summary>💌 최근 방명록 소식</summary>
+<div class="panel">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
               <h3 class="font-title" style="font-size:18px; color:#5f27cd;">💌 최근 타운 카페 방명록 소식</h3>
               <button class="btn btn-pink" style="padding:5px 12px; font-size:12px;" onclick="window.openPage('community')">전체보기 &amp; 글쓰기 →</button>
             </div>
             <div id="home-recent-guestbook" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
+</details>
         </section>
 
         <!-- [PAGE 2: 세계관 & 타운 맵] -->
@@ -9090,20 +9173,33 @@ shotBtn.disabled = false;
     }
     function ptRandCustomer(expr) {
       const pick = (a) => a[Math.floor(Math.random() * a.length)];
-      const hex = (v, fb) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) ? v : fb;
+      const chance = p => Math.random() < p;
+      const color = (list, fb) => { const v = list && list.length ? pick(list) : null, h = typeof v === 'string' ? v : v && v.hex; return /^#[0-9a-f]{6}$/i.test(h || '') ? h : fb; };
+      const id = list => pick(list).id;
+      const hair = color(WR_HAIR_COLORS, '#fef08a'), eye = color(WR_EYE_COLORS, '#5b21b6'), dress = color(WR_DRESS_COLORS, '#ff7eb3');
+      // 액세서리: 칸마다 정해진 확률로 붙여요 (크리스마스 전용은 제외)
+      const acc = {};
+      const rate = { head: 0.25, hair: 0.55, face: 0.2, neck: 0.3, back: 0.1, fd_dot: 0.08, fd_band: 0.05 };
+      WR_ACC_SLOTS.forEach(sl => {
+        const arr = (WR_ACCESSORIES[sl.id] || []).filter(a => a.id !== 'none' && !a.xmasOnly);
+        acc[sl.id] = arr.length && chance(rate[sl.id] || 0) ? id(arr) : 'none';
+      });
+      // 캐릭터 전용 의상(out10~13)은 손님에게 입히지 않아요
+      const outfit = id(WR_AV_OUTFITS.filter(o => !WR_NO_TINT_OUTFITS.has(o.id)));
       return {
-        style: pick(WR_HAIR_STYLES).id,
-        hair: hex(pick(WR_HAIR_COLORS).hex, '#fef08a'),
-        eye: hex(pick(WR_EYE_COLORS).hex, '#5b21b6'),
-        dress: hex(pick(WR_DRESS_COLORS).hex, '#ff7eb3'),
-        expr: expr || pick(['smile', 'smile', 'excited'])
+        style: id(WR_HAIR_STYLES), hair, eye, eye2: chance(0.06) ? color(WR_EYE_COLORS, eye) : eye, dress, expr: expr || pick(['smile', 'smile', 'excited']),
+        acc, accFill: color(WR_ACC_COLORS, '#ff7eb3'), bangs: id(WR_BANGS), back: id(WR_BACK_HAIRS), side: id(WR_SIDE_HAIRS),
+        flipBack: chance(0.5), flipFront: chance(0.3), outfit, tint: outfit !== 'dress' && chance(0.4) ? dress : '',
+        bow: color(WR_ACC_COLORS, ''), skin: color(WR_SKIN_COLORS, '#fff1f2'), shoes: id(WR_SHOES.filter(s => s.id !== 'none')),
+        pupil: chance(0.3) ? id(WR_PUPILS) : 'none', mark: chance(0.6) ? id(WR_PUPIL_MARKS) : 'none',
+        brow: id(WR_BROWS), blush: chance(0.5) ? id(WR_BLUSHES) : 'none', blushColor: color(WR_BLUSH_COLORS, '')
       };
     }
     function ptAvatarSvg(c, w = 84, h = 108) {
       const stroke = shadeHexColor(c.hair, -28);
       return `<svg viewBox="-32 -56 64 82" width="${w}" height="${h}" aria-hidden="true">
         <ellipse cx="0" cy="24" rx="18" ry="4.5" fill="rgba(232,67,147,0.18)"/>
-        ${buildAvatarFigureSvg(c.style, c.expr, c.hair, stroke, c.eye, c.eye, c.dress, sanitizeWrAcc(null), '#ff7eb3', 'default')}
+        ${buildAvatarFigureSvg(c.style, c.expr, c.hair, stroke, c.eye, c.eye2, c.dress, sanitizeWrAcc(c.acc), c.accFill, c.bangs, c.flipBack, c.flipFront, c.outfit, c.bow, c.skin, '', 'auto', 'auto', c.back, c.side, c.shoes, c.pupil, c.mark, '', c.brow, c.blush, c.blushColor, c.tint)}
       </svg>`;
     }
     function ptItem(id) { return townCafeMenus.find(m => m.id === id); }
@@ -9374,27 +9470,8 @@ shotBtn.disabled = false;
     function fpFlower(id) { return FLOWERS.find(f => f.id === id); }
 
     // 손님 = 걸즈파라 TV 대기실 아바타 모습의 무작위 엑스트라 (머리·눈·옷·피부색·액세서리가 랜덤)
-    function fpRandExtra(expr) {
-      const pick = (a) => a[Math.floor(Math.random() * a.length)];
-      const c = ptRandCustomer(expr);
-      c.skin = pick(WR_SKIN_COLORS).hex;
-      c.outfit = pick(WR_AV_OUTFITS).id;
-      const acc = {};
-      WR_ACC_SLOTS.forEach(sl => {
-        const arr = (WR_ACCESSORIES[sl.id] || []).filter(a => a.id !== 'none');
-        acc[sl.id] = (sl.id === 'hair' || sl.id === 'face') && arr.length && Math.random() < 0.35 ? pick(arr).id : 'none';
-      });
-      c.acc = acc;
-      c.accFill = pick(WR_ACC_COLORS).hex;
-      return c;
-    }
-    function fpAvatarSvg(c, w = 84, h = 108) {
-      const stroke = shadeHexColor(c.hair, -28);
-      return `<svg viewBox="-32 -56 64 82" width="${w}" height="${h}" aria-hidden="true">
-        <ellipse cx="0" cy="24" rx="18" ry="4.5" fill="rgba(232,67,147,0.18)"/>
-        ${buildAvatarFigureSvg(c.style, c.expr, c.hair, stroke, c.eye, c.eye, c.dress, sanitizeWrAcc(c.acc), c.accFill || '#ff7eb3', 'default', false, false, sanitizeWrOutfit(c.outfit), undefined, c.skin)}
-      </svg>`;
-    }
+    function fpRandExtra(expr) { return ptRandCustomer(expr); }
+    function fpAvatarSvg(c, w = 84, h = 108) { return ptAvatarSvg(c, w, h); }
     function fpHearts() { return '❤️'.repeat(fpGame.hearts) + '🖤'.repeat(FP_MAX_HEARTS - fpGame.hearts); }
 
     window.openFlowerPartTime = () => {
@@ -18017,10 +18094,23 @@ shotBtn.disabled = false;
       const clr = invClearEnsure();
       if (!clr) return rows;
       const since = clr.ts || 0;
+      // 양도받은 코디는 지금 보유 중인 것만 보여 줘요 (다시 양도했거나 삭제하면 목록에서 빠져요)
+      const owned = window.gpReceivedCoordis ? window.gpReceivedCoordis() : null;
+      const heldGifts = new Set();
+      if (owned && typeof currentUser !== 'undefined' && currentUser && Array.isArray(flowerGiftDocs)) {
+        const xfers = flowerGiftDocs.filter(g => g && g.toUid === currentUser.uid && g.giftKind === 'coordi' && g.coordi).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        owned.forEach(c => { if (c.giftId) heldGifts.add(c.giftId); });
+        // giftId 가 없는 예전 코디는 이름과 등급으로 가장 최근 선물 한 건에만 연결해요
+        owned.filter(c => !c.giftId).forEach(c => {
+          const g = xfers.find(x => !heldGifts.has(x.id) && String(x.coordi.name || '양도받은 코디').slice(0, 40) === c.name && (x.coordi.grade === c.grade || c.grade === 'N'));
+          if (g) heldGifts.add(g.id);
+        });
+      }
       try {
         if (typeof currentUser !== 'undefined' && currentUser && Array.isArray(flowerGiftDocs)) {
           flowerGiftDocs.forEach(g => {
             if (!g || g.toUid !== currentUser.uid || g.giftKind === 'cheer' || (g.createdAt || 0) <= since) return;
+          if (g.giftKind === 'coordi' && owned && !heldGifts.has(g.id)) return;
             const fid = g.flowerId || '';
             const kind = g.giftKind === 'coordi' ? 'xfer' : fid === 'shop:crepe' ? 'crepe' : (fid === 'shop:coordi_n' || fid === 'shop:coordi_r') ? 'coordi' : 'other';
             const grade = fid === 'shop:coordi_n' ? 'N' : fid === 'shop:coordi_r' ? 'R' : '';
@@ -20935,16 +21025,67 @@ shotBtn.disabled = false;
       const real = admReal().slice().sort((p, q) => String(p.name || '').localeCompare(String(q.name || ''), 'ko'));
       return `<option value="all">명부 전체 (${real.length}명)</option>` + real.map(x => `<option value="${escapeHtml(admId(x))}">${escapeHtml(x.name || '이름 없음')}</option>`).join('');
     }
+    // 받을 사람 고르기: 카드마다 따로 여러 명을 체크해요
+    const admPicks = {};
+    const admPicked = k => admPicks[k] || (admPicks[k] = new Set());
+    function admPicker(k) {
+      const real = admReal().slice().sort((p, q) => String(p.name || '').localeCompare(String(q.name || ''), 'ko'));
+      const set = admPicked(k), n = real.filter(x => set.has(String(admId(x)))).length;
+      return `<div class="adm-pick" data-pick="${k}"><div class="adm-pick-head"><b>${n}명 선택</b><span><button type="button" onclick="window.admPickAll(this, true)">전체 선택</button><button type="button" onclick="window.admPickAll(this, false)">선택 해제</button></span></div>`
+        + `<div class="adm-chips">${real.map(x => `<label class="adm-chip"><input type="checkbox" value="${escapeHtml(String(admId(x)))}" ${set.has(String(admId(x))) ? 'checked' : ''} onchange="window.admPickOne(this)"><span>${escapeHtml(x.name || '이름 없음')}</span></label>`).join('')}</div></div>`;
+    }
+    const admPickCount = wrap => { wrap.querySelector('.adm-pick-head b').textContent = `${wrap.querySelectorAll('input:checked').length}명 선택`; };
+    window.admPickOne = input => {
+      const wrap = input.closest('.adm-pick'), set = admPicked(wrap.dataset.pick);
+      if (input.checked) set.add(input.value); else set.delete(input.value);
+      admPickCount(wrap);
+    };
+    window.admPickAll = (btn, on) => {
+      const wrap = btn.closest('.adm-pick');
+      wrap.querySelectorAll('input').forEach(i => { i.checked = on; window.admPickOne(i); });
+    };
+    // 카드를 옆으로 넘겨서 보기
+    let admPage = 0;
+    function admPaginate(box) {
+      const cards = [...box.querySelectorAll('.adm-card')], names = ['모드', '테마', '포인트', '상점 물품', '코디', '좋아요', '초기화'];
+      const nav = document.createElement('div'), track = document.createElement('div'), foot = document.createElement('div');
+      nav.className = 'adm-tabs'; track.className = 'adm-track'; foot.className = 'adm-foot';
+      const go = (i, smooth) => { admPage = Math.max(0, Math.min(cards.length - 1, i)); track.scrollTo({ left: admPage * track.clientWidth, behavior: smooth ? 'smooth' : 'auto' }); mark(); };
+      const mark = () => {
+        [...nav.children].forEach((t, i) => { t.classList.toggle('on', i === admPage); t.setAttribute('aria-pressed', i === admPage); });
+        foot.children[1].textContent = `${admPage + 1} / ${cards.length}`;
+      };
+      cards.forEach((c, i) => {
+        const t = document.createElement('button'); t.type = 'button'; t.textContent = names[i] || String(i + 1); t.onclick = () => go(i, true);
+        nav.appendChild(t); track.appendChild(c);
+      });
+      foot.innerHTML = '<button type="button" aria-label="이전">‹</button><span></span><button type="button" aria-label="다음">›</button>';
+      foot.children[0].onclick = () => go(admPage - 1, true);
+      foot.children[2].onclick = () => go(admPage + 1, true);
+      box.append(nav, track, foot);
+      go(admPage, false);
+      let t = null;
+      track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { if (track.clientWidth) { admPage = Math.round(track.scrollLeft / track.clientWidth); mark(); } }, 80); });
+    }
+
     function xAdminMenuRender() {
       const m = document.getElementById('gp-adm-modal'); if (!m || m.style.display === 'none') return;
       const val = id => { const e = document.getElementById(id); return e ? e.value : ''; };
       const keep = { th: val('adm-th-target'), pt: val('adm-pt-target'), amt: val('adm-pt-amt'), why: val('adm-pt-why') };
+      const keepGift = ['adm-it-target', 'adm-it-key', 'adm-cd-target', 'adm-cd-grade', 'adm-lk-target', 'adm-lk-amt'].map(val);
       const real = admReal(), got = real.filter(x => x.christmasTheme).length, opts = admOptions();
       m.firstElementChild.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 class="font-title" style="color:#4a154b;margin:0">🛠️ 관리자 메뉴</h3><button type="button" class="btn btn-pink" style="padding:4px 10px" onclick="window.gpCloseAdminMenu()">✕ 닫기</button></div>'
         + `<div class="adm-card"><h4>🛠️ 관리자 모드 <span style="color:${adminModeOn ? '#16a34a' : '#9a7aa8'}">${adminModeOn ? 'ON' : 'OFF'}</span></h4><p>켜면 영업시간·영업종료와 상관없이 상점과 가게를 이용할 수 있어요.</p><div class="adm-row"><button type="button" class="btn ${adminModeOn ? 'btn-pink' : 'btn-primary'}" onclick="window.gpToggleAdminMode()">${adminModeOn ? '관리자 모드 끄기' : '관리자 모드 켜기'}</button></div></div>`
-        + `<div class="adm-card"><h4>테마 선물 <small>(크리스마스 · ${got}/${real.length}명 받음)</small></h4><div class="adm-row"><select id="adm-th-target">${opts}</select></div><div class="adm-row" style="margin-top:6px"><button type="button" class="btn btn-primary" onclick="window.adminGiftTheme(1)">선물하기</button><button type="button" class="btn btn-soft" onclick="window.adminGiftTheme(0)">회수하기</button></div></div>`
-        + `<div class="adm-card"><h4>포인트 지급</h4><div class="adm-row"><select id="adm-pt-target">${opts}</select></div><div class="adm-row" style="margin-top:6px"><input id="adm-pt-amt" type="number" inputmode="numeric" min="1" step="1" placeholder="포인트" style="width:130px"><input id="adm-pt-why" maxlength="20" placeholder="사유 (선택)" style="flex:1;min-width:110px"></div><div class="adm-row" style="margin-top:6px"><button type="button" class="btn btn-primary" onclick="window.adminGivePoints(1)">지급하기</button><button type="button" class="btn btn-soft" onclick="window.adminGivePoints(-1)">회수하기</button></div><p style="margin-top:6px">받은 사람의 포인트 내역에 사유가 함께 남아요. 가진 포인트보다 많이 회수하면 0P가 돼요.</p></div>`;
+        + `<div class="adm-card"><h4>테마 선물 <small>(크리스마스 · ${got}/${real.length}명 받음)</small></h4><div class="adm-row">${admPicker('adm-th-target')}</div><div class="adm-row" style="margin-top:6px"><button type="button" class="btn btn-primary" onclick="window.adminGiftTheme(1)">선물하기</button><button type="button" class="btn btn-soft" onclick="window.adminGiftTheme(0)">회수하기</button></div></div>`
+        + `<div class="adm-card"><h4>포인트 지급</h4><div class="adm-row">${admPicker('adm-pt-target')}</div><div class="adm-row" style="margin-top:6px"><input id="adm-pt-amt" type="number" inputmode="numeric" min="1" step="1" placeholder="포인트" style="width:130px"><input id="adm-pt-why" maxlength="20" placeholder="사유 (선택)" style="flex:1;min-width:110px"></div><div class="adm-row" style="margin-top:6px"><button type="button" class="btn btn-primary" onclick="window.adminGivePoints(1)">지급하기</button><button type="button" class="btn btn-soft" onclick="window.adminGivePoints(-1)">회수하기</button></div><p style="margin-top:6px">받은 사람의 포인트 내역에 사유가 함께 남아요. 가진 포인트보다 많이 회수하면 0P가 돼요.</p></div>`;
+      m.firstElementChild.insertAdjacentHTML('beforeend',
+        `<div class="adm-card"><h4>상점 물품 선물</h4><div class="adm-row">${admPicker('adm-it-target')}<select id="adm-it-key">${['crepe', 'idol_goods', 'coordi_n', 'coordi_r'].map(k => `<option value="${k}">${escapeHtml(SHOP_ITEMS[k].name)}</option>`).join('')}</select><button type="button" class="btn btn-primary" onclick="window.adminGiftItem()">선물하기</button></div></div>`
+        + `<div class="adm-card"><h4>빈 코디 카드 선물</h4><div class="adm-row">${admPicker('adm-cd-target')}<select id="adm-cd-grade">${['N', 'R', 'SR', 'SNR', 'PR'].map(g => `<option value="${g}">${g}등급</option>`).join('')}</select><button type="button" class="btn btn-primary" onclick="window.adminGiftCard()">선물하기</button></div></div>`
+        + `<div class="adm-card"><h4>좋아요 지급</h4><p>명부의 누적 좋아요와 시트 H열에 함께 더해요.</p><div class="adm-row">${admPicker('adm-lk-target')}<input id="adm-lk-amt" type="number" inputmode="numeric" min="1" step="1" placeholder="좋아요" style="width:130px"><button type="button" class="btn btn-primary" onclick="window.adminGiveLikes()">❤️ 지급하기</button></div></div>`
+        + `<div class="adm-card"><h4>⚠️ 전체 기록 초기화</h4><p>모든 사용자의 출석 기록, 상담실 호감도, 소지품을 지워요. 되돌릴 수 없어요. 코디와 포인트는 남아요.</p><div class="adm-row"><button type="button" class="btn btn-pink" onclick="window.adminResetAll()">전체 초기화</button></div></div>`);
+      ['adm-it-target', 'adm-it-key', 'adm-cd-target', 'adm-cd-grade', 'adm-lk-target', 'adm-lk-amt'].forEach((id, i) => { const e = document.getElementById(id); if (e && keepGift[i]) e.value = keepGift[i]; });
+      admPaginate(m.firstElementChild);
       const put = (id, v) => { const e = document.getElementById(id); if (e && v !== '') e.value = v; };
       put('adm-th-target', keep.th); put('adm-pt-target', keep.pt); put('adm-pt-amt', keep.amt); put('adm-pt-why', keep.why);
     }
@@ -20956,11 +21097,11 @@ shotBtn.disabled = false;
     };
     window.gpCloseAdminMenu = () => { const m = document.getElementById('gp-adm-modal'); if (m) m.style.display = 'none'; };
     { const t = window.gpToggleAdminMode; if (typeof t === 'function') window.gpToggleAdminMode = function () { const r = t.apply(this, arguments); xAdminMenuRender(); return r; }; }
-    const admTargets = (selId, filter) => { const v = (document.getElementById(selId) || {}).value; const real = admReal(); return v === 'all' ? real.filter(filter || (() => true)) : real.filter(x => admId(x) === v); };
+    const admTargets = (selId, filter) => admReal().filter(x => admPicked(selId).has(String(admId(x))) && (!filter || filter(x)));
     window.adminGiftTheme = async (on) => {
       if (!isAdminUser || !isFirebaseReady || !db) return;
       const list = admTargets('adm-th-target', x => Boolean(x.christmasTheme) !== Boolean(on));
-      if (!list.length) { alert(on ? '이미 모두 선물을 받았어요!' : '회수할 사람이 없어요.'); return; }
+      if (!list.length) { alert(on ? '받을 사람을 골라 주세요. (이미 받은 사람은 제외돼요)' : '회수할 사람을 골라 주세요. (선물받은 사람만 회수돼요)'); return; }
       const who = list.length === 1 ? `'${list[0].name}'님` : `${list.length}명`;
       if (!(await window.gpConfirm(on ? `${who}에게 크리스마스 테마를 선물할까요?` : `${who}의 크리스마스 테마를 회수할까요?`))) return;
       let ok = 0, fail = 0;
@@ -20968,6 +21109,81 @@ shotBtn.disabled = false;
       alert(`${on ? '선물' : '회수'} 완료: ${ok}명` + (fail ? ` (실패 ${fail}명 - 권한/규칙을 확인해 주세요)` : ''));
       if (on && ok && window.playFanfare) window.playFanfare();
     };
+    async function admSendGift(selId, label, extra) {
+      if (!isAdminUser || !isFirebaseReady || !db) return;
+      const list = admTargets(selId);
+      if (!list.length) { alert('받을 사람을 찾지 못했어요.'); return; }
+      const who = list.length === 1 ? `'${list[0].name}'님` : `${list.length}명`;
+      if (!(await window.gpConfirm(`${who}에게 ${label}을(를) 선물할까요?`))) return;
+      let ok = 0, fail = 0;
+      for (const x of list) {
+        try {
+          await addDoc(collection(db, 'flower_gifts'), { toUid: admId(x), toName: x.name || '', fromUid: currentUser.uid, fromName: '관리자', flowerName: label, message: '', createdAt: Date.now(), serverTime: serverTimestamp(), ...extra });
+          ok++;
+        } catch (e) { console.error(e); fail++; }
+      }
+      alert(`선물 완료: ${ok}명` + (fail ? ` (실패 ${fail}명)` : ''));
+    }
+    window.adminGiftItem = () => {
+      const key = document.getElementById('adm-it-key').value;
+      return admSendGift('adm-it-target', SHOP_ITEMS[key].name, { giftKind: 'shop', flowerId: 'shop:' + key, emoji: '🎁' });
+    };
+    window.adminGiftCard = () => {
+      const grade = document.getElementById('adm-cd-grade').value;
+      return admSendGift('adm-cd-target', `빈 ${grade}등급 코디 카드`, { giftKind: 'coordi', flowerId: 'coordi:admin', emoji: '👗', coordi: { name: `빈 ${grade} 카드`, brand: '', grade, photo: '' } });
+    };
+    let admLikesBusy = false;
+    window.adminGiveLikes = async () => {
+      if (!isAdminUser || !isFirebaseReady || !db || admLikesBusy) return;
+      const amt = parseInt(document.getElementById('adm-lk-amt').value, 10) || 0;
+      if (amt <= 0) { alert('지급할 좋아요 수를 입력해 주세요.'); return; }
+      const list = admTargets('adm-lk-target');
+      if (!list.length) { alert('받을 사람을 찾지 못했어요.'); return; }
+      const who = list.length === 1 ? `'${list[0].name}'님` : `${list.length}명`;
+      admLikesBusy = true;
+      try {
+        if (!(await window.gpConfirm(`${who}에게 좋아요 +${amt.toLocaleString()}개를 지급할까요?\n명부와 시트에 함께 반영돼요.`))) return;
+        let ok = 0; const failed = [];
+        for (const x of list) {
+          try {
+            const key = sheetKeyOf(x);
+            const found = key && findMyOwnSheetRow(await flFetchRows(), [key]);
+            if (!found) throw new Error('시트에 일치하는 행이 없어요');
+            const expected = Math.max(0, Math.round(parseNumLoose(found.row.likes))) + amt;
+            await flPostLikesDelta(found.row.name, found.row.rowNumber, amt);
+            const after = findMyOwnSheetRow(await flFetchRows(), [key]);
+            const actual = after ? Math.round(parseNumLoose(after.row.likes)) : NaN;
+            if (actual !== expected) throw new Error('시트 반영을 확인하지 못했어요. 시트를 직접 확인해 주세요');
+            await updateDoc(doc(db, 'idols', admId(x)), { likes: actual, updatedAt: Date.now() });
+            if (currentUser && admId(x) === currentUser.uid) applySheetRowLikesToProfile(actual);
+            ok++;
+          } catch (e) { console.error('좋아요 지급 실패:', x.name, e); failed.push(`${x.name}: ${e.message}`); }
+        }
+        alert(`좋아요 지급 완료: ${ok}명` + (failed.length ? `\n실패 ${failed.length}명\n${failed.join('\n')}` : ''));
+        if (ok && window.playFanfare) window.playFanfare();
+      } finally { admLikesBusy = false; }
+    };
+
+    window.adminResetAll = async () => {
+      if (!isAdminUser || !isFirebaseReady || !db) return;
+      const list = admReal();
+      if (!(await window.gpConfirm(`${list.length}명 모두의 출석 기록, 상담실 호감도, 소지품을 지울까요?`))) return;
+      if (!(await window.gpConfirm('정말 지울까요? 되돌릴 수 없어요.'))) return;
+      let ok = 0, fail = 0;
+      for (const x of list) {
+        const id = admId(x), at = Date.now();
+        try {
+          const bought = await getDocs(collection(db, 'idols', id, 'purchases'));
+          for (const d of bought.docs) if (gpIsInvRecord(d.data())) await deleteDoc(d.ref);
+          const gifts = await getDocs(query(collection(db, 'flower_gifts'), where('toUid', '==', id)));
+          for (const d of gifts.docs) if (!['cheer', 'coordi'].includes(d.data().giftKind)) await deleteDoc(d.ref);
+          await updateDoc(doc(db, 'idols', id), { ...(x.stamps ? { 'stamps.att': 0, 'stamps.last': '' } : {}), counselAffinity: null, wrOwned: {}, invUsed: { ids: {} }, invCleared: { v: 1, ts: at, props: {}, att: [] }, resetAt: at, updatedAt: at });
+          ok++;
+        } catch (e) { console.error('초기화 실패:', x.name, e); fail++; }
+      }
+      alert(`초기화 완료: ${ok}명` + (fail ? ` (실패 ${fail}명 - 다시 눌러 주세요)` : ''));
+    };
+
     window.adminGivePoints = async (sign) => {
       if (!isAdminUser || !isFirebaseReady || !db) return;
       const raw = Math.abs(parseInt((document.getElementById('adm-pt-amt') || {}).value, 10)) || 0;
@@ -20976,7 +21192,7 @@ shotBtn.disabled = false;
       const why = (((document.getElementById('adm-pt-why') || {}).value) || '').trim().slice(0, 20) || (amt > 0 ? '관리자 지급' : '관리자 회수');
       const list = admTargets('adm-pt-target');
       if (!list.length) { alert('받을 사람을 찾지 못했어요.'); return; }
-      const who = list.length === 1 ? `'${list[0].name}'님` : `${list.length}명 모두`;
+      const who = list.length === 1 ? `'${list[0].name}'님` : `${list.length}명`;
       if (!(await window.gpConfirm(`${who}에게 ${amt > 0 ? '+' : '-'}${raw.toLocaleString()}P를 ${amt > 0 ? '지급' : '회수'}할까요?\n사유: ${why}`))) return;
       let ok = 0, fail = 0, i = 0;
       for (const x of list) {
@@ -21558,13 +21774,28 @@ setTimeout(() => {
   setInterval(() => { if (!document.getElementById('att-popup')) window.renderStamps(); }, 3000);
 }, 800);
 
-function renderRosterUI(list) {
+// 소지품에 들어가는 구매·보상 기록인지
+    const gpIsInvRecord = h => !!h && (h.source === 'attendance' || h.source === 'gacha' || ((parseInt(h.cost) || 0) > 0 && !['gift', 'wrgacha', 'library', 'fitting', 'omurice', 'cafe', 'fleafee'].includes(h.source)));
+    function gpApplyReset(me) {
+      const at = Number(me && me.resetAt) || 0, key = 'gp_reset_' + currentUser.uid;
+      try {
+        if (!at || Number(localStorage.getItem(key)) >= at) return;
+        ['gp_counsel_affinity_v1:', 'gp_inv_used_v1_', 'gp_inv_clear_v1_', 'gp_wr_owned_'].forEach(k => localStorage.removeItem(k + currentUser.uid));
+        wrOwned = {};
+        purchaseHistory = purchaseHistory.filter(h => !(gpIsInvRecord(h) && (h.createdAt || 0) <= at));
+        savePurchaseHistory();
+        localStorage.setItem(key, String(at));
+      } catch (e) { console.warn('기록 초기화 반영 실패:', e); }
+    }
+
+    function renderRosterUI(list) {
       latestRosterDocs = list;
       myRegisteredIdol = currentUser
         ? list.find(item => item.uid === currentUser.uid) || null
         : null;
 
       if (myRegisteredIdol) {
+        gpApplyReset(myRegisteredIdol);
         applyProfileToForm(myRegisteredIdol);
         try { window.gpAlertSeenSync?.(); } catch (_) {}
       }
@@ -22996,8 +23227,18 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
         wrPkSvg({}, '-32 -56 64 82'); await new Promise(done => setTimeout(done, 1200));   // 색 입히기 준비
         const svg = wrPkSvg({}, '-32 -56 64 82').replace('<svg ', '<svg width="128" height="164" xmlns:xlink="http://www.w3.org/1999/xlink" ');
         // 그림으로 바꿀 때는 바깥 파일이 빠지므로, avatar/ 파츠를 먼저 안에 담아요
-        let full = svg;
-        const files = [...new Set([...svg.matchAll(/href="(?!data:|#)([^"]+)"/g)].map(m => m[1]))];
+        // 색칠 마스크·외곽선은 페이지의 다른 곳(#gp-av-defs 등)에 있어서, 그림으로 바꾸기 전에 함께 담아요
+        const refs = new Map(), queue = [svg];
+        while (queue.length) {
+          for (const m of queue.pop().matchAll(/(?:url\(|href=)(?:"|'|&quot;)?#([\w-]+)/g)) {
+            const el = !refs.has(m[1]) && !svg.includes(`id="${m[1]}"`) && document.getElementById(m[1]);
+            if (!el) continue;
+            const xml = new XMLSerializer().serializeToString(el);
+            refs.set(m[1], xml); queue.push(xml);
+          }
+        }
+        let full = svg.replace('</svg>', () => `<defs>${[...refs.values()].join('')}</defs></svg>`);
+        const files = [...new Set([...full.matchAll(/href="(?!data:|#)([^"]+)"/g)].map(m => m[1]))];
         await Promise.all(files.map(async f => {
           try {
             const res = await fetch(f.replace(/&amp;/g, '&'));
@@ -23689,7 +23930,7 @@ const academyFloors = [
       if (tagEl) tagEl.value = '중요 공지';
       if (bodyEl) bodyEl.value = '';
       if (pinEl) pinEl.checked = false;
-      if (modeLabel) modeLabel.textContent = '🛡️ [관리자] 새 공지 작성';
+      if (modeLabel) modeLabel.textContent = '[관리자] 새 공지 작성';
       if (statusEl) statusEl.textContent = '';
     };
 
@@ -23697,12 +23938,13 @@ const academyFloors = [
       if (!isAdminUser) return;
       const target = officialNotices.find(n => n.id === id);
       if (!target) return;
+      window.gpFoldNotice?.(true);
       document.getElementById('notice-edit-id').value = target.id;
       document.getElementById('notice-title-input').value = target.title;
       document.getElementById('notice-tag-input').value = target.tag || '중요 공지';
       document.getElementById('notice-body-input').value = target.body;
       document.getElementById('notice-pin-input').checked = Boolean(target.pinned);
-      document.getElementById('notice-form-mode-label').textContent = '✏️ [관리자] 공지 수정 중';
+      document.getElementById('notice-form-mode-label').textContent = '[관리자] 공지 수정 중';
       document.getElementById('notice-title-input').focus();
     };
 
@@ -26969,7 +27211,7 @@ const academyFloors = [
     list.forEach(function (g) {
       if (!g || !g.id || data.claimed.indexOf(g.id) >= 0) return;
       var c = g.coordi || {};
-      var rec = { id: uid(), created: Date.now(), grade: GRADES.indexOf(c.grade) >= 0 || c.grade === '' ? c.grade : 'N', name: String(c.name || '양도받은 코디').slice(0, 40), brand: String(c.brand || '').slice(0, 30), received: true, fromName: String(g.fromName || '') };
+      var rec = { id: uid(), created: Date.now(), grade: GRADES.indexOf(c.grade) >= 0 || c.grade === '' ? c.grade : 'N', name: String(c.name || '양도받은 코디').slice(0, 40), brand: String(c.brand || '').slice(0, 30), received: true, giftId: g.id, fromName: String(g.fromName || '') };
       if (c.photo) { rec.photoInline = String(c.photo); rec.hasPhoto = true; }
       data.coordis.push(rec); data.claimed.push(g.id); n++; last = rec.name;
     });
@@ -26978,7 +27220,8 @@ const academyFloors = [
     say('me-cd-msg', n === 1 ? '「' + last + '」 코디를 양도받았어요!' : '코디 ' + n + '개를 양도받았어요!');
   };
 
-  function renderCoordiAll() { renderGradeButtons(); renderCoordiFilter(); renderCoordis(); }
+  function renderCoordiAll() { renderGradeButtons(); renderCoordiFilter(); renderCoordis(); window.renderInventory && window.renderInventory(); }
+  window.gpReceivedCoordis = function () { load(); return data.coordis.filter(function (c) { return c.received; }); };
 
   function showPrev(url) { $('me-cd-prev-img').src = url; $('me-cd-prev').classList.remove('hidden'); }
   function hidePrev() { $('me-cd-prev-img').removeAttribute('src'); $('me-cd-prev').classList.add('hidden'); }
@@ -30078,7 +30321,15 @@ const academyFloors = [
     fade(a.volume, 0, 700, function () { a.src = u; a.load(); a.play().catch(function () {}); fade(0, vol, 1000); });
   }
   swapBgm(cur());
-  window.gpBgmRefresh = function () { swapBgm(cur()); };   // 크리스마스 테마를 켜고 끌 때 곡을 바꿔 줘요
+  window.gpBgmRefresh = function () { swapBgm(cur()); };
+  window.gpSetBgmVolume = function (n) {
+    n = Math.max(0, Math.min(100, Number(n) || 0));
+    vol = n / 100; fadeId++; a.volume = vol;
+    document.getElementById('bgm-volume').value = n;
+    document.getElementById('bgm-volume-num').textContent = n;
+    try { localStorage.setItem('gp_bgm_volume', n); } catch (_) {}
+  };
+  try { var saved = localStorage.getItem('gp_bgm_volume'); if (saved !== null) window.gpSetBgmVolume(saved); } catch (_) {}   // 크리스마스 테마를 켜고 끌 때 곡을 바꿔 줘요
 
   /* 테마가 바뀔 때: 알림 · 스크롤바 색 전환 · BGM 교체 */
   var SB = { day: [[227,200,240,1], [251,238,250,1]], night: [[201,178,242,1], [26,20,78,.35]], dawn: [[215,155,196,1], [243,217,236,1]] };
@@ -30507,6 +30758,7 @@ window.addEventListener('load',function(){setTimeout(init,500)})
     function row(k,v){dl.appendChild(node('dt',k));var d=node('dd',v);dl.appendChild(d);return d}
     row('생일',x.birthday||'아직 적지 않았어요');
     row('좋아하는 것',x.favorite||'아직 적지 않았어요');
+    row('선호 브랜드',m.favBrand||'아직 적지 않았어요');
     var d=row('프로필 링크',url?'':'아직 적지 않았어요');
     if(url){var a=node('a','프로필 보러 가기');a.href=url;a.target='_blank';a.rel='noopener noreferrer';d.appendChild(a)}
     body.appendChild(dl);back=card;ov.classList.add('on');document.getElementById('gpi-close').focus();
