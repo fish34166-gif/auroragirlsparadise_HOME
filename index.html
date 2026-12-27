@@ -4637,7 +4637,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
                 </ul>
               </div>
               <div class="info-card" style="background:#fff5f8;">
-                <h3>✨ 메이킹 드라마란?</h3>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3>✨ 메이킹 드라마란?</h3><button type="button" class="btn btn-pink" style="padding:5px 12px;font-size:12px" onclick="window.openDramaList()">메이킹 드라마 목록</button></div>
                 <p style="font-size:12.5px;">
                   아이돌이 전하고자 하는 이야기나 장면을 창작 연출로 관객에게 보여주는 무대 퍼포먼스입니다. 스탯에 기반한 <strong>다이스 판정</strong>으로 성공/실패 여부가 나뉩니다.
                 </p>
@@ -4768,7 +4768,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
               <button type="button" class="btn btn-primary fl-run-solo" onclick="window.runFreeLive()">🎤 자유라이브 결과 산출</button>
             </div>
             <div id="freelive-team-block" style="display:none;">
-              <p style="font-size:12.5px; color:#555; margin-bottom:8px;">참가 멤버를 2명 이상 고르고 멤버별 코디 등급을 선택하세요. 멤버 각자의 점수(코디 + 춤·가창·워킹 평균 + 매력)를 모두 합산한 총점을 인원수로 나눈 평균 점수가 참가한 모든 멤버에게 좋아요로 추가돼요.</p>
+              <p style="font-size:12.5px; color:#555; margin-bottom:8px;">참가 멤버를 2명 이상 고르고 멤버별 코디 등급을 선택하세요. 멤버 각자의 점수(코디 + 춤·가창·워킹 평균×1.5 + 매력)를 모두 합산한 총점을 인원수로 나눈 평균 점수가 참가한 모든 멤버에게 좋아요로 추가돼요.</p>
               <div id="freelive-team-status" class="status-note" style="display:none; margin-bottom:8px;"></div>
               <div id="freelive-team-picker" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
               <div id="freelive-team-grades" style="margin-bottom:10px;"></div>
@@ -25914,7 +25914,7 @@ const academyFloors = [
       const walking = Math.max(0, parseNumLoose(st.walking));
       const charm = Math.max(0, parseNumLoose(st.charm) + charmBonus);
 
-      const performanceAvg = (dance + vocal + walking) / 3;
+      const performanceAvg = (dance + vocal + walking) / 3 * 1.5;
       return Math.round(coordiScore + performanceAvg + charm);
     }
 
@@ -26104,7 +26104,7 @@ const academyFloors = [
 
 
     // ================= 자유라이브 팀 산출 · 나의 라이브 내역 =================
-    //  팀 자유라이브: 멤버별 점수(코디 + 춤·가창·워킹 평균 + 매력)를 모두 합산 → 인원수로 나눈 평균 점수를 참가자 모두에게 좋아요로 추가
+    //  팀 자유라이브: 멤버별 점수(코디 + 춤·가창·워킹 평균×1.5 + 매력)를 모두 합산 → 인원수로 나눈 평균 점수를 참가자 모두에게 좋아요로 추가
     //  라이브 내역: Firestore `live_history` (본인 기록만 읽기 · 삭제는 관리자만)
     const LIVE_HISTORY_COLLECTION = 'live_history';
     let freeLiveMode = 'solo';
@@ -26116,6 +26116,138 @@ const academyFloors = [
     let lhUnsub = null;
     let lhKey = '';
     let lhAdminMember = '';
+
+    // ================= 메이킹 드라마 목록 =================
+    const MD_KINDS = { common: '공통 사용', solo: '개인', team: '팀' };
+    let mdItems = [], mdTab = 'common';
+    const MD_BASIC = [   // 기본으로 보이는 공통 메이킹 드라마
+      { id: "seed0", scope: 'common', ownerName: '걸즈파라', name: "로즈 골드 가든",
+        desc: "시전자가 스테이지 위로 높이 뛰어오르면 금빛 장미가 터져나오며 장미꽃잎이 휘날리기 시작한다. 소용돌이치는 장미꽃 사이로 우아하게 찻잔을 든 시전자가 미소를 지은 뒤 차를 홀짝이면 장미꽃이 활짝 만개하며 마무리된다." },
+      { id: "seed1", scope: 'common', ownerName: '걸즈파라', name: "스타라이트 캐러셀",
+        desc: "시전자가 손끝으로 원을 그리면 별빛이 쏟아지며 반짝이는 회전목마가 솟아오른다. 하얀 목마에 올라탄 시전자가 밤하늘을 빙글빙글 돌다가 가장 빛나는 별을 따서 관객석으로 날리면 별가루가 터지며 마무리된다." },
+      { id: "seed2", scope: 'common', ownerName: '걸즈파라', name: "마린 펄 심포니",
+        desc: "시전자가 발끝으로 스테이지를 톡 두드리면 푸른 물결이 번지며 무대가 바닷속으로 변한다. 물방울 사이를 헤엄치듯 춤추던 시전자가 커다란 조개를 열고 진주를 두 손으로 들어 올리면 눈부신 빛이 퍼지며 마무리된다." },
+      { id: "seed3", scope: 'common', ownerName: '걸즈파라', name: "슈가 드림 파티",
+        desc: "시전자가 윙크하며 손뼉을 치면 거대한 케이크와 알록달록한 마카롱이 차례로 나타난다. 케이크 위를 사뿐사뿐 뛰어오른 시전자가 꼭대기의 딸기를 안고 활짝 웃으면 사탕 폭죽이 터지며 마무리된다." }
+    ];
+    const mdEl = id => document.getElementById(id);
+    const mdEsc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const mdMsg = t => { mdEl('md-msg').textContent = t; };
+
+    function mdDialog() {
+      if (mdEl('md-dialog')) return mdEl('md-dialog');
+      const d = document.createElement('dialog');
+      d.id = 'md-dialog';
+      d.innerHTML = `<style>
+        #md-dialog{position:fixed;inset:0;margin:auto;width:min(520px,92vw);height:fit-content;max-height:86vh;box-sizing:border-box;overflow:auto;padding:22px;border:3px solid #f8cfe0;border-radius:28px;background:#fffafc;color:#6b4a6e;box-shadow:0 18px 50px rgba(168,110,160,.28)}
+        #md-dialog::backdrop{background:rgba(120,90,140,.42)}
+        #md-dialog h3{margin:0;font-size:19px;color:#a9528a}
+        #md-dialog .btn{border:2px solid transparent;border-radius:999px;box-shadow:none;background:#f3edff;color:#7a62b3;font-weight:800}
+        #md-dialog .btn:focus-visible{outline:3px solid #b9a5ee}
+        #md-tabs{flex-wrap:nowrap!important;padding:5px;border-radius:999px;background:#f6f0ff}
+        #md-tabs .btn{flex:1;background:transparent}
+        #md-tabs .btn-primary{background:#ffd6e7;color:#a9366f}
+        #md-form{padding:16px;border-radius:22px;background:#eefaf5}
+        #md-form>b{color:#3f7d68}
+        #md-dialog #md-form [type=submit]{width:100%;margin-top:4px;padding:11px;background:#ffc4dc;color:#8d2a5c}
+        #md-dialog input[type=text],#md-dialog textarea{width:100%;box-sizing:border-box;margin:8px 0 0;padding:11px 14px;border:2px solid #d5efe4;border-radius:16px;font:inherit;font-size:13px;background:#fff;color:#5a3f5e;resize:vertical}
+        #md-dialog input:focus,#md-dialog textarea:focus{outline:none;border-color:#f5a9c8}
+        #md-dialog input[type=checkbox]{accent-color:#f08ab4}
+        .md-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+        #md-team label{padding:4px 10px;border-radius:999px;background:#fff}
+        .md-item{border-radius:20px;padding:13px 16px;margin-top:10px;font-size:13px;background:#fff0f6}
+        .md-item:nth-child(3n+2){background:#f4f0ff}
+        .md-item:nth-child(3n){background:#eef6ff}
+        .md-item small{color:#9a7f9d}
+        .md-item p{margin:8px 0 0;white-space:pre-wrap;line-height:1.75;word-break:keep-all;color:#5a3f5e}
+        .md-empty{padding:20px 8px;text-align:center;font-size:12.5px;color:#a98cab}
+        
+        </style>
+        <div class="md-row" style="justify-content:space-between"><h3>메이킹 드라마 목록</h3><button type="button" class="btn btn-soft" onclick="this.closest('dialog').close()">닫기</button></div>
+        <div id="md-tabs" class="md-row" style="margin:12px 0"></div>
+        <p id="md-help" style="margin:0 4px 12px;font-size:12.5px;line-height:1.6;text-align:center;word-break:keep-all;color:#8b6f91"></p>
+        <form id="md-form" style="margin-bottom:14px" onsubmit="window.mdSave(event)">
+          <b id="md-form-title"></b>
+          <div id="md-team" class="md-row" style="margin-top:6px;font-size:12.5px"></div>
+          <input id="md-name" type="text" maxlength="40" required placeholder="메이킹 드라마 이름 (예: 로즈 골드 가든)">
+          <textarea id="md-desc" rows="5" maxlength="800" required placeholder="서술 (예: 시전자가 스테이지 위로 높이 뛰어오르면 금빛 장미가 터져나오며…)"></textarea>
+          <button type="submit" class="btn btn-primary">등록하기</button>
+        </form>
+        <div id="md-msg" role="status" style="margin-bottom:8px;font-size:12.5px;font-weight:700;color:#c2255c"></div>
+        <div id="md-list"></div>
+        `;
+      document.body.appendChild(d);
+      return d;
+    }
+
+    function mdRender() {
+      mdEl('md-tabs').innerHTML = Object.entries({ ...MD_KINDS, mine: '내가 등록' }).map(([k, v]) =>
+        `<button type="button" class="btn ${k === mdTab ? 'btn-primary' : 'btn-soft'}" onclick="window.mdSetTab('${k}')">${v}</button>`).join('');
+      const mine = mdTab === 'mine';
+      mdEl('md-help').textContent = {
+        common: '누구나 함께 볼 수 있고 자유롭게 쓸 수 있는 메이킹 드라마예요.',
+        solo: '나에게만 보이는, 나만 사용하는 메이킹 드라마예요.',
+        team: '유닛이나 일회성 팀을 위한 메이킹 드라마예요. 만든 사람과 고른 팀원에게만 보여요.',
+        mine: '공통 사용, 개인, 팀 중에서 내가 등록한 것만 모았어요.'
+      }[mdTab];
+      const list = [...MD_BASIC, ...mdItems].filter(x => mine ? currentUser && x.ownerUid === currentUser.uid : x.scope === mdTab);
+      mdEl('md-form').style.display = mine ? 'none' : '';
+      mdEl('md-list').innerHTML = list.length ? list.map(x => `<div class="md-item">
+        <div class="md-row" style="justify-content:space-between"><b>${mdEsc(x.name)}</b>${currentUser && x.ownerUid && (x.ownerUid === currentUser.uid || isAdminUser) ? `<button type="button" class="btn btn-soft" style="padding:2px 8px;font-size:11px" onclick="window.mdRemove('${mdEsc(x.id)}', this)">삭제</button>` : ''}</div>
+        <small>${mine ? MD_KINDS[x.scope] + ' · ' : ''}만든 사람: ${mdEsc(x.ownerName)}${x.scope === 'team' ? ' · 팀원: ' + mdEsc((x.memberNames || []).join(', ')) : ''}</small>
+        <p>${mdEsc(x.desc)}</p></div>`).join('') : `<p class="md-empty">${mine ? '내가 등록한' : '아직 등록된'} 메이킹 드라마가 없어요.</p>`;
+      mdEl('md-form-title').textContent = `새 ${MD_KINDS[mdTab]} 메이킹 드라마 등록`;
+      mdEl('md-team').style.display = mdTab === 'team' ? '' : 'none';
+    }
+
+    async function mdLoad() {
+      if (!db || !currentUser) { mdItems = []; mdRender(); mdMsg('로그인하면 목록을 보고 등록할 수 있어요.'); return; }
+      try {
+        const col = collection(db, 'making_dramas'), me = currentUser.uid;
+        const snaps = await Promise.all([
+          getDocs(query(col, where('scope', '==', 'common'))),
+          getDocs(query(col, where('ownerUid', '==', me))),
+          getDocs(query(col, where('memberUids', 'array-contains', me)))
+        ]);
+        const all = new Map();
+        snaps.forEach(sn => sn.forEach(x => all.set(x.id, { ...x.data(), id: x.id })));
+        mdItems = [...all.values()].sort((a, b) => b.createdAt - a.createdAt);
+        mdRender();
+      } catch (err) { console.error(err); mdRender(); mdMsg('목록을 불러오지 못했어요. Firestore 보안 규칙(making_dramas)을 확인해 주세요.'); }
+    }
+
+    window.mdSetTab = k => { mdTab = k; mdMsg(''); mdRender(); };
+    window.openDramaList = () => {
+      const d = mdDialog();
+      mdEl('md-team').innerHTML = '<span style="width:100%">함께할 팀원을 골라 주세요 (유닛 · 일회성 팀)</span>' +
+        flRosterMembers().filter(m => m.uid !== currentUser?.uid).map(m => `<label><input type="checkbox" value="${mdEsc(m.uid)}" data-name="${mdEsc(m.name)}"> ${mdEsc(m.name)}</label>`).join('');
+      mdItems = []; mdMsg(''); mdRender(); d.showModal(); mdLoad();
+    };
+    window.mdSave = async e => {
+      e.preventDefault();
+      if (!db || !currentUser) return mdMsg('로그인한 뒤에 등록할 수 있어요.');
+      const name = mdEl('md-name').value.trim(), desc = mdEl('md-desc').value.trim();
+      const picked = mdTab === 'team' ? [...mdEl('md-team').querySelectorAll('input:checked')] : [];
+      if (!name || !desc) return mdMsg('이름과 서술을 모두 적어 주세요.');
+      if (mdTab === 'team' && !picked.length) return mdMsg('팀원을 1명 이상 골라 주세요.');
+      const me = flRosterMembers().find(m => m.uid === currentUser.uid);
+      const ownerName = me?.name || myRegisteredIdol?.name || '아이돌';
+      const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
+      try {
+        await addDoc(collection(db, 'making_dramas'), {
+          scope: mdTab, name, desc, ownerUid: currentUser.uid, ownerName, createdAt: Date.now(),
+          memberUids: picked.length ? [currentUser.uid, ...picked.map(c => c.value)] : [],
+          memberNames: picked.length ? [ownerName, ...picked.map(c => c.dataset.name)] : []
+        });
+        e.target.reset(); mdMsg('등록했어요!'); await mdLoad();
+      } catch (err) { console.error(err); mdMsg('등록하지 못했어요. Firestore 보안 규칙(making_dramas)을 확인해 주세요.'); }
+      btn.disabled = false;
+    };
+    window.mdRemove = async (id, btn) => {
+      if (btn.textContent === '삭제') { btn.textContent = '한 번 더 누르면 삭제'; return; }
+      try { await deleteDoc(doc(db, 'making_dramas', id)); await mdLoad(); }
+      catch (err) { console.error(err); mdMsg('삭제하지 못했어요.'); }
+    };
 
     function flRosterMembers() {
       return (latestRosterDocs || []).filter(m => m && m.uid && m.uid !== 'npc_monocle' && m.name);
@@ -26277,7 +26409,7 @@ const academyFloors = [
           const row = found.row, st = row.stats;
           const grade = flTeamGrades[m.uid] || 'R';
           const coordi = COORDI_GRADE_SCORES[grade] ?? 6;
-          const perfAvg = (Math.max(0, st.dance) + Math.max(0, st.vocal) + Math.max(0, st.walking)) / 3;
+          const perfAvg = (Math.max(0, st.dance) + Math.max(0, st.vocal) + Math.max(0, st.walking)) / 3 * 1.5;
           const charm = Math.max(0, st.charm);
           return { uid: m.uid, name: m.name, sheetName: row.name, rowNumber: row.rowNumber, prevG: Math.max(0, parseNumLoose(row.likes)), grade, coordi, perfAvg, charm, score: coordi + perfAvg + charm };
         });
@@ -26328,7 +26460,7 @@ const academyFloors = [
         if (resEl) {
           resEl.innerHTML = `<div class="info-card" style="background:#fff;">
             ${calc.map(c => `<div style="display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1.5px dashed #f3d5e8; font-size:12.5px;">
-              <div><strong style="color:#4a154b;">${escapeHtml(c.name)}</strong><div style="font-size:11.5px; color:#665c70;">코디 ${c.coordi} (${c.grade}) · 춤·가창·워킹 평균 ${flFmt(flRound2(c.perfAvg))} · 매력 ${c.charm}</div></div>
+              <div><strong style="color:#4a154b;">${escapeHtml(c.name)}</strong><div style="font-size:11.5px; color:#665c70;">코디 ${c.coordi} (${c.grade}) · 춤·가창·워킹 평균×1.5 ${flFmt(flRound2(c.perfAvg))} · 매력 ${c.charm}</div></div>
               <strong style="color:#d6336c; white-space:nowrap;">${flFmt(flRound2(c.score))}점</strong></div>`).join('')}
             <div style="display:flex; justify-content:space-between; padding-top:8px; font-size:13px;"><strong style="color:#4a154b;">총점 ${flFmt(flRound2(total))} ÷ ${n}명</strong><strong style="color:#be123c; font-size:17px;">평균 ${flFmt(flRound2(avg))}점 (+${earned.toLocaleString()} LIKE)</strong></div>
           </div>`;
