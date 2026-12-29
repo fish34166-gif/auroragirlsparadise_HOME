@@ -6700,9 +6700,20 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       createUserWithEmailAndPassword, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, setDoc, updateDoc, addDoc, deleteDoc,
-      onSnapshot, query, orderBy, serverTimestamp, collectionGroup, getDocs, where, runTransaction, getDoc
+      initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, updateDoc, addDoc, deleteDoc,
+      onSnapshot, query, orderBy, limit, serverTimestamp, collectionGroup, getDocs, where, runTransaction, getDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // 로컬 캐시를 쓰되, 온라인일 때는 서버 확인 전의 예전 데이터를 화면 처리와 저장에 쓰지 않아요
+    function serverSnap(target, next, error) {
+      let shown = false;
+      return onSnapshot(target, { includeMetadataChanges: true }, snap => {
+        if (snap.metadata.fromCache && navigator.onLine) return;
+        if (shown && !snap.docChanges().length) return;
+        shown = true;
+        next(snap);
+      }, error);
+    }
 
     const firebaseConfig = {
       apiKey: "AIzaSyCTXyxGaXqZKTW2Gr4FhFuMczltievEUbo",
@@ -6724,7 +6735,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       const app = initializeApp(firebaseConfig);
       try { getAnalytics(app); } catch (_) {}
       auth = getAuth(app);
-      db = getFirestore(app);
+      db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
       isFirebaseReady = true;
       badgeEl.textContent = "🟢 실시간 DB 연결됨";
       badgeEl.classList.add("connected");
@@ -9125,6 +9136,7 @@ shotBtn.disabled = false;
     window.openLibraryModal = () => {
       playClick();
       libLoadLocal();
+      window.gpStartLibrary?.();
       const costEl = document.getElementById('lib-write-cost-label');
       if (costEl) costEl.textContent = LIB_WRITE_COST;
       const box = document.getElementById('lib-write');
@@ -11936,19 +11948,51 @@ shotBtn.disabled = false;
     };
 
     // 받는 사람 쪽: 꽃 배달 실시간 수신 → 홈 알림창
+    // 선물은 전체가 아니라 내가 받은 것 / 보낸 것 / 지금 배너의 응원만 읽어요
+    let giftToMe = [], giftFromMe = [], giftCheers = [], cheerKey = '', cheerUnsub = null, cheerTarget = null, giftUnsubs = [];
+    function mergeGifts() {
+      const byId = new Map([...giftFromMe, ...giftCheers, ...giftToMe].map(g => [g.id, g]));
+      flowerGiftDocs = [...byId.values()];
+      window.renderHomeAlerts?.();
+      window.gpRankUpRefresh?.();
+      window.renderInventory?.();
+      window.gpCoordiReceiveSync?.();
+    }
+    const giftRows = snap => snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const giftError = err => console.error('꽃 배달 수신 오류:', err);
+    function watchCheers() {
+      const t = currentUser ? cheerTarget : null;
+      const key = t ? `${t.id}:${t.at}` : '';
+      if (key === cheerKey) return;
+      if (cheerUnsub) { cheerUnsub(); cheerUnsub = null; }
+      cheerKey = key;
+      giftCheers = [];
+      if (!key) return;
+      cheerUnsub = serverSnap(query(collection(db, 'flower_gifts'), where('toUid', '==', t.id), where('rankAt', '==', t.at)),
+        snap => { giftCheers = giftRows(snap); mergeGifts(); }, giftError);
+    }
+    window.gpWatchCheers = t => { cheerTarget = t; if (isFirebaseReady && db) watchCheers(); };
     function startFlowerListener() {
       if (!(isFirebaseReady && db)) return;
-      onSnapshot(collection(db, 'flower_gifts'), snap => {
-        const fresh = flowerGiftsSynced ? snap.docChanges().filter(c => c.type === 'added').map(c => c.doc.data()) : [];
-        flowerGiftDocs = [];
-        snap.forEach(d => flowerGiftDocs.push({ id: d.id, ...d.data() }));
-        flowerGiftsSynced = true;
-        if (currentUser && fresh.some(g => g.toUid === currentUser.uid)) window.playTestBell?.();
-        window.renderHomeAlerts?.();
-        window.gpRankUpRefresh?.();
-        window.renderInventory?.();
-        window.gpCoordiReceiveSync?.();
-      }, err => console.error('꽃 배달 수신 오류:', err));
+      onAuthStateChanged(auth, user => {
+        giftUnsubs.forEach(f => f()); giftUnsubs = [];
+        if (cheerUnsub) { cheerUnsub(); cheerUnsub = null; }
+        cheerKey = '';
+        giftToMe = []; giftFromMe = []; giftCheers = [];
+        flowerGiftsSynced = false;
+        mergeGifts();
+        if (!user) return;
+        giftUnsubs.push(serverSnap(query(collection(db, 'flower_gifts'), where('toUid', '==', user.uid)), snap => {
+          const fresh = flowerGiftsSynced ? snap.docChanges().filter(c => c.type === 'added') : [];
+          giftToMe = giftRows(snap);
+          flowerGiftsSynced = true;
+          if (fresh.length) window.playTestBell?.();
+          mergeGifts();
+        }, giftError));
+        giftUnsubs.push(serverSnap(query(collection(db, 'flower_gifts'), where('fromUid', '==', user.uid)),
+          snap => { giftFromMe = giftRows(snap); mergeGifts(); }, giftError));
+        watchCheers();
+      });
     }
 
     // ================= 구름온천 목욕탕: 여탕/남탕 선택 + 매점(바나나우유·구운계란) =================
@@ -22209,7 +22253,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
     function gpStartResultsListener() {
       if (gpResultsUnsub || !isAdminUser || !isFirebaseReady || !db) return;
       try {
-        gpResultsUnsub = onSnapshot(collection(db, GP_RESULTS_COLLECTION), snap => {
+        gpResultsUnsub = serverSnap(collection(db, GP_RESULTS_COLLECTION), snap => {
           const items = [];
           snap.forEach(d => { const r = d.data(); if (r.kind === 'tv_drama') gpTvMerge(r); else items.push({ id: d.id, ...r }); });
           gpResults = items;
@@ -22931,9 +22975,12 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
     }
 
+    let adminPanelWatch = null;
     function startPurchaseListeners() {
       if (myPurchasesUnsub) { myPurchasesUnsub(); myPurchasesUnsub = null; }
       if (adminPurchasesUnsub) { adminPurchasesUnsub(); adminPurchasesUnsub = null; }
+
+      if (adminPanelWatch) { adminPanelWatch.disconnect(); adminPanelWatch = null; }
 
       if (!isFirebaseReady || !db || !currentUser) {
         allUsersPurchaseHistory = [];
@@ -22943,7 +22990,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
 
       // 내 구매 내역 실시간 동기화
       const myQ = query(collection(db, 'idols', currentUser.uid, 'purchases'), orderBy('createdAt', 'desc'));
-      myPurchasesUnsub = onSnapshot(myQ, snap => {
+      myPurchasesUnsub = serverSnap(myQ, snap => {
         const items = [];
         snap.forEach(d => items.push({ docId: d.id, ...d.data() }));
         if (items.length > 0 || !purchaseHistory.length) {
@@ -22954,10 +23001,13 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
         console.warn('내 구매 내역 실시간 조회 fallback:', err);
       });
 
-      // 관리자일 경우 전체 사용자 구매 내역 실시간 통합 조회
+      // 관리자 전체 구매 내역은 패널이 화면에 보일 때 처음 불러와요
       if (isAdminUser) {
+        allUsersPurchaseHistory = [];
+        window.renderAdminPurchaseHistory();
+        const startAll = () => {
         const allQ = query(collectionGroup(db, 'purchases'), orderBy('createdAt', 'desc'));
-        adminPurchasesUnsub = onSnapshot(allQ, snap => {
+        adminPurchasesUnsub = serverSnap(allQ, snap => {
           const items = [];
           snap.forEach(d => {
             const data = d.data();
@@ -22969,7 +23019,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
         }, err => {
           console.warn('관리자 전체 구매 내역 조회 오류 (Firestore 규칙/인덱스 확인):', err);
           // 인덱스 미생성 시 orderBy 없이 fallback 조회
-          adminPurchasesUnsub = onSnapshot(collectionGroup(db, 'purchases'), snap => {
+          adminPurchasesUnsub = serverSnap(collectionGroup(db, 'purchases'), snap => {
             const items = [];
             snap.forEach(d => {
               const data = d.data();
@@ -22981,6 +23031,16 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
             window.renderAdminPurchaseHistory();
           });
         });
+        };
+        const panel = document.getElementById('admin-purchase-panel');
+        if (panel) {
+          adminPanelWatch = new IntersectionObserver(entries => {
+            if (!entries.some(e => e.isIntersecting)) return;
+            adminPanelWatch.disconnect(); adminPanelWatch = null;
+            startAll();
+          });
+          adminPanelWatch.observe(panel);
+        }
       } else {
         allUsersPurchaseHistory = [];
         window.renderAdminPurchaseHistory();
@@ -23082,8 +23142,10 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       if (!best || now - best.at > 7 * 86400000) {   // 일주일이 지났거나, 랭크가 되돌아가서 유효한 승급이 없으면 배너를 내려요
         const bn = document.getElementById('rankup-banner'); if (bn) bn.classList.add('hidden');
         ruCur = null;
+        window.gpWatchCheers?.(null);
         return;
       }
+      window.gpWatchCheers?.({ id: best.id, at: best.at });
       if (!ruCur || ruCur.id !== best.id || ruCur.at !== best.at) {
         const fresh = best.at > ruShownAt;
         ruShownAt = Math.max(ruShownAt, best.at);
@@ -23100,7 +23162,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
     function startRealtimeListeners() {
       if (isFirebaseReady && db) {
         startFlowerListener();
-        onSnapshot(collection(db, 'idols'), snap => {
+        serverSnap(collection(db, 'idols'), snap => {
           const items = [];
           snap.forEach(d => items.push({ id: d.id, ...d.data() }));
           window.__gpRosterLoaded = true;
@@ -23108,20 +23170,38 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
           try { window.gpRankUpFeed(snap, items); } catch (e) { console.warn('랭크 알림 오류:', e); }
         });
 
-        onSnapshot(collection(db, 'library_books'), snap => {
-          const items = [];
-          snap.forEach(d => items.push({ ...d.data(), id: d.id }));
-          libRemoteBooks = items;
-          const libModal = document.getElementById('library-modal');
-          if (libModal && !libModal.classList.contains('hidden')) renderLibraryShelves(libActiveId);
-        }, err => console.warn('도서관 책 불러오기 오류:', err));
+        // 도서관 책은 도서관을 처음 열 때부터 구독해요 (읽기 절약)
+        let libUnsub = null;
+        window.gpStartLibrary = () => {
+          if (libUnsub) return;
+          libUnsub = onSnapshot(collection(db, 'library_books'), snap => {
+            const items = [];
+            snap.forEach(d => items.push({ ...d.data(), id: d.id }));
+            libRemoteBooks = items;
+            const libModal = document.getElementById('library-modal');
+            if (libModal && !libModal.classList.contains('hidden')) renderLibraryShelves(libActiveId);
+          }, err => { libUnsub = null; console.warn('도서관 책 불러오기 오류:', err); });
+        };
 
-        const gbQuery = query(collection(db, 'guestbook'), orderBy('createdAt', 'desc'));
-        onSnapshot(gbQuery, snap => {
-          const items = [];
-          snap.forEach(d => { if (!d.data().roomUid) items.push({ id: d.id, ...d.data() }); });
-          renderGuestbookUI(items);
-        });
+        // 방명록은 최신 글부터 100개씩 불러와요
+        let gbLimit = 100, gbUnsub = null;
+        const gbMore = document.createElement('button');
+        gbMore.type = 'button';
+        gbMore.className = 'btn btn-primary';
+        gbMore.textContent = '이전 글 더 보기';
+        gbMore.style.cssText = 'display:none; margin:12px auto;';
+        document.getElementById('gb-list')?.after(gbMore);
+        const watchGuestbook = () => {
+          if (gbUnsub) gbUnsub();
+          gbUnsub = serverSnap(query(collection(db, 'guestbook'), orderBy('createdAt', 'desc'), limit(gbLimit)), snap => {
+            const items = [];
+            snap.forEach(d => { if (!d.data().roomUid) items.push({ id: d.id, ...d.data() }); });
+            gbMore.style.display = snap.size >= gbLimit ? 'block' : 'none';
+            renderGuestbookUI(items);
+          }, err => console.warn('방명록 불러오기 오류:', err));
+        };
+        gbMore.onclick = () => { gbLimit += 100; watchGuestbook(); };
+        watchGuestbook();
       } else {
         window.__gpRosterLoaded = true;
         renderRosterUI([]);
@@ -23791,7 +23871,7 @@ window.openDiceGame = () => {
       if (fleaUnsub) { fleaUnsub(); fleaUnsub = null; }
       fleaRows = [];
       if (!user) return fleaRender();
-      fleaUnsub = onSnapshot(collection(db, 'flea_market'), snap => {
+      fleaUnsub = serverSnap(collection(db, 'flea_market'), snap => {
         fleaRows = snap.docs.map(d => ({ ...d.data(), id: d.id }));
         fleaRender(); fleaFillPick(); setTimeout(fleaSettle, 1500);
       }, err => { console.error(err); fleaSay('플리마켓을 불러오지 못했어요. DB 권한 설정을 확인해 주세요.'); });
@@ -26507,7 +26587,7 @@ const academyFloors = [
         const q = isAdminUser
           ? collection(db, LIVE_HISTORY_COLLECTION)
           : query(collection(db, LIVE_HISTORY_COLLECTION), where('ownerUid', '==', uid));
-        lhUnsub = onSnapshot(q, snap => {
+        lhUnsub = serverSnap(q, snap => {
           const items = [];
           snap.forEach(d => items.push({ id: d.id, ...d.data() }));
           lhRecords = items.filter(r => r.kind !== 'gp_drama' && r.kind !== 'ach_manual');
