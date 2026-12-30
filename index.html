@@ -8765,6 +8765,7 @@ del.style.cssText = 'margin-left:4px;padding:0 4px;border:0;background:none;colo
 del.onclick = () => {
 if (!confirm('이 메시지를 삭제할까요?')) return;
 row.remove();
+if (chatRef) deleteDoc(doc(db, 'hall_chat', key.replace(':', '_'))).catch(err => console.warn('채팅 삭제 실패:', err));
 me.chatDel = { a: isAdminUser, k: [...(me.chatDel?.k || []), key].slice(-10) };
 };
 row.appendChild(del);
@@ -8847,7 +8848,7 @@ me.chat = { id: chatAt, x, team, admin: isAdminUser, mega };
 if (mega) shout(myName, x, who.innerHTML, me.seat - 101);
 chatIn.value = '';
 if (!kept) addDel(addChat(isAdminUser ? `[${teamLabel(team)}] ${myName}` : myName, x, true), myUid + ':' + chatAt);
-if (chatRef) addDoc(chatRef, { uid: currentUser.uid, name: myName, text: x, at: chatAt, team, admin: isAdminUser }).catch(err => {
+if (chatRef) setDoc(doc(db, 'hall_chat', currentUser.uid + '_' + chatAt), { uid: currentUser.uid, name: myName, text: x, at: chatAt, team, admin: isAdminUser }).catch(err => {
 console.warn('채팅 저장 실패 (Firestore 규칙에 hall_chat을 추가해 주세요):', err);
 if (kept) { box.querySelector('[role=status]').textContent = '메시지를 저장하지 못했어요'; chatIn.value = x; }
 });
@@ -8870,7 +8871,7 @@ toSel.disabled = chatIn.disabled = box.querySelector('[data-chat-send]').disable
 chatIn.placeholder = state ? '관리자 메시지' : '팀이 정해지면 채팅할 수 있어요';
 };
 const syncChat = (tid, myTeam) => {
-const key = isAdminUser ? 'admin' : tid && myTeam >= 0 ? tid + '-' + myTeam : '';
+const key = isAdminUser ? (tid ? 'admin-' + tid : '') : tid && myTeam >= 0 ? tid + '-' + myTeam : '';
 if (key === chatKey) return;
 chatKey = key;
 stopChat?.(); stopChat = null; kept = false; me.chat = null;
@@ -8882,7 +8883,7 @@ chatIn.placeholder = key ? '우리 팀에게 메시지' : '팀이 정해지면 �
 }
 box.querySelector('[data-chat-title]').textContent = isAdminUser ? '전체 팀 채팅' : key ? (myTeam + 1) + '팀 채팅' : '팀 채팅';
 if (!key || !chatRef) return;
-const q2 = isAdminUser ? query(chatRef, orderBy('at', 'desc'), limit(100)) : query(chatRef, where('team', 'in', [key, tid + '-all']));
+const q2 = isAdminUser ? query(chatRef, where('at', '>=', tid - 300000), orderBy('at', 'desc'), limit(100)) : query(chatRef, where('team', 'in', [key, tid + '-all']));
 stopChat = serverSnap(q2, snap => {
 if (key !== chatKey) return;
 const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 24, first = !kept, top = log.scrollTop;
@@ -22920,9 +22921,13 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
     }
     async function gpDramaRemove(resultIds) {
       if (!db) return;
-      const ids = new Set(resultIds);
-      const targets = gpDramaDocs.filter(d => ids.has(d.resultId));
-      await Promise.all(targets.map(d => deleteDoc(doc(db, LIVE_HISTORY_COLLECTION, d.id)).catch(e => console.warn('메이킹 드라마 기록 삭제 오류:', e))));
+      const ids = [...new Set(resultIds)].filter(Boolean);
+for (let i = 0; i < ids.length; i += 30) {
+try {
+const found = await getDocs(query(collection(db, LIVE_HISTORY_COLLECTION), where('resultId', 'in', ids.slice(i, i + 30))));
+await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => deleteDoc(d.ref)));
+} catch (e) { console.warn('메이킹 드라마 기록 삭제 오류:', e); }
+}
     }
     // 이미 저장해 둔 결과(이 기능이 생기기 전 것 포함)를 전부 다시 업적에 반영
     window.gpDramaResync = async () => {
@@ -27145,11 +27150,13 @@ const academyFloors = [
       catch (err) { console.warn('라이브 내역 저장 오류:', err); return false; }
     }
 
-    function lhEnsureListener() {
+    let lhWatch = null;
+function lhEnsureListener() {
       const uid = currentUser ? currentUser.uid : '';
       const key = uid ? `${isAdminUser ? 'admin' : 'user'}:${uid}` : '';
       if (key === lhKey && (lhUnsub || !key)) return;
       if (lhUnsub) { lhUnsub(); lhUnsub = null; }
+if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       lhKey = key;
       lhRecords = [];
       gpDramaDocs = [];
@@ -27157,10 +27164,7 @@ const academyFloors = [
       lhAdminMember = '';
       if (!key || !isFirebaseReady || !db) { lhRender(); return; }
       try {
-        const q = isAdminUser
-          ? collection(db, LIVE_HISTORY_COLLECTION)
-          : query(collection(db, LIVE_HISTORY_COLLECTION), where('ownerUid', '==', uid));
-        lhUnsub = serverSnap(q, snap => {
+        const listen = q => serverSnap(q, snap => {
           const items = [];
           snap.forEach(d => items.push({ id: d.id, ...d.data() }));
           lhRecords = items.filter(r => r.kind !== 'gp_drama' && r.kind !== 'ach_manual');
@@ -27169,6 +27173,18 @@ const academyFloors = [
           lhRender();
           if (typeof window.achSchedule === 'function') window.achSchedule();
         }, err => {
+// 읽기 절약: 관리자도 로그인 때는 내 기록만 읽고, 전체는 내역 목록이 화면에 보일 때 읽어요
+lhUnsub = listen(query(collection(db, LIVE_HISTORY_COLLECTION), where('ownerUid', '==', uid)));
+const lhList = isAdminUser && document.getElementById('live-history-list');
+if (lhList) {
+lhWatch = new IntersectionObserver(entries => {
+if (!entries.some(e => e.isIntersecting)) return;
+lhWatch.disconnect(); lhWatch = null;
+lhUnsub?.();
+lhUnsub = listen(collection(db, LIVE_HISTORY_COLLECTION));
+});
+lhWatch.observe(lhList);
+}
           console.warn('라이브 내역 불러오기 오류:', err);
           lhUnsub = null;
           const el = document.getElementById('live-history-list');
