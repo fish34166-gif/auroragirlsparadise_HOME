@@ -8196,7 +8196,7 @@ if (p.say) { p.say.style.left = tag.style.left; p.say.style.top = tag.style.top;
         if (p.look !== d.a) {
           p.look = d.a;
           let look = {};
-          try { if (String(d.a).length < 4000) look = JSON.parse(d.a); } catch (_) {}
+          try { if (String(d.a).length < 20000) look = JSON.parse(d.a); } catch (_) {}
           p.el.innerHTML = fpLookSvg(look);
 const gid = Number(look?.g?.id) || 0;
 if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.to), Date.now()]; say(p, greeting(look.g.m, look.g.to)); }
@@ -8955,7 +8955,7 @@ const render = () => {
 const list = [...others.values()];
 const cur = k => (me.hall ? me.hall[k] : list.find(p => p.hall)?.hall[k]) || '';
 const yt = /^[\w-]{11}$/.test(cur('yt')) ? cur('yt') : '';
-if (yt !== playing) { playing = yt; video.innerHTML = yt ? `<iframe src="https://www.youtube.com/embed/${yt}?autoplay=1&playsinline=1" title="오락관 전광판" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;"></iframe>` : ''; }
+if ((me.hall || list.some(p => p.hall)) && yt !== playing) { playing = yt; video.innerHTML = yt ? `<iframe src="https://www.youtube.com/embed/${yt}?autoplay=1&playsinline=1" title="오락관 전광판" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;"></iframe>` : ''; }
 const q = String(cur('q')).slice(0, 200), a = String(cur('a')).slice(0, 60);
 const end = Number(cur('end')) || 0, all = Array.isArray(cur('teams')) ? cur('teams').slice(0, 14) : [];
 const best = Math.max(0, ...all.map(t => Number(t?.s) || 0));
@@ -8966,8 +8966,8 @@ const text = end && win.length
 if (end && end !== ended) { ended = end; fireworks(); }
 if (quiz.textContent !== text) quiz.textContent = text;
 quiz.style.display = text ? 'flex' : 'none';
-video.style.display = yt ? 'block' : 'none';
-idle.style.display = text || yt ? 'none' : '';
+video.style.display = playing ? 'block' : 'none';
+idle.style.display = text || playing ? 'none' : '';
 const teams = Array.isArray(cur('teams')) ? cur('teams').slice(0, 14) : [];
 const qid = q ? Number(cur('qid')) || 0 : 0;
 if (qid !== formQ) { formQ = qid; mineIn.value = ''; }
