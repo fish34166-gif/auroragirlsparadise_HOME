@@ -22769,8 +22769,18 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
             await updateDoc(docRef, payload);
             if (!silent) { window.playTestBell(); alert(`✨ [${profile.name}]님의 프리티켓 정보가 수정되었습니다! (계정당 1명 고정)`); }
           } else {
-            await setDoc(docRef, { ...payload, createdAt: Date.now() });
-            if (!silent) { window.playTestBell(); alert(`✨ [${profile.name}]님의 프리티켓이 실시간 명부에 등록되었습니다! (계정당 1명 고정)`); }
+            // 명부를 아직 못 불러온 것일 수 있으니, 서버에 내 문서가 없을 때만 새로 만들어요
+            const existing = await runTransaction(db, async tx => {
+              const snap = await tx.get(docRef);
+              if (snap.exists()) return snap.data();
+              tx.set(docRef, { ...payload, createdAt: Date.now() });
+              return null;
+            });
+            if (existing) {
+              myRegisteredIdol = { id: currentUser.uid, ...existing };
+              applyProfileToForm(myRegisteredIdol);
+              if (!silent) alert('기존 명부 정보를 불러왔어요. 덮어쓰지 않았으니, 확인한 뒤 수정할 내용이 있으면 다시 저장해 주세요.');
+            } else if (!silent) { window.playTestBell(); alert(`✨ [${profile.name}]님의 프리티켓이 실시간 명부에 등록되었습니다! (계정당 1명 고정)`); }
           }
         } catch (err) {
           console.error(err);
