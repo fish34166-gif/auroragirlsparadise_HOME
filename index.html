@@ -4192,6 +4192,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       <div class="panel" style="margin-bottom:20px;">
         <h3 class="font-title" style="font-size:18px; color:#e84393; margin-bottom:10px;">바로가기</h3>
         <div class="gp-quick">
+          <button type="button" onclick="window.gpOpenManual()"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#8a4a72" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6C9.500 4 6 4 3 5v14c3-1 6.500-1 9 1 2.500-2 6-2 9-1V5c-3-1-6.500-1-9 1Z" fill="#ffb3cf"/><path d="M12 6v14M6 9h3M6 12h3M15 9h3M15 12h3"/></svg>사용 매뉴얼</button>
           <a href="https://docs.google.com/spreadsheets/d/1p512_kaT-cu4xEWmobFTazwHRvRnoP6adlVRoZSUbts/edit?usp=sharing" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#8a4a72" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M7 12h10" /><rect x="3" y="7" width="4" height="10" rx="2" fill="#ffb3cf"/><rect x="17" y="7" width="4" height="10" rx="2" fill="#ffb3cf"/><path d="M1.5 10v4M22.5 10v4"/></svg>훈련</a>
           <button type="button" onclick="window.gpGoDiary()"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#8a4a72" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="3" width="15" height="18" rx="2.5" fill="#d9c7ff"/><path d="M8.5 3v18M3.5 7h3M3.5 12h3M3.5 17h3"/><path d="M14.3 14.5c-4-2.6-1.8-6 0-3.900 1.800-2.100 4 1.300 0 3.900z" fill="#fff"/></svg>아이돌일지</button>
           <button type="button" onclick="window.openWaitingRoomModal()"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#8a4a72" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 12C7 4 2 6 3 11s5 5 9 1c4 4 8 4 9-1s-4-7-9 1z" fill="#ff8fbb"/><path d="M10.500 13.500 7 20l3-1 1.500 2 .5-7 .5 7 1.500-2 3 1-3.500-6.500" fill="#d9c7ff"/><circle cx="12" cy="12" r="2.300" fill="#ffe27a"/></svg>대기실</button>
@@ -4200,6 +4201,144 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
           <button type="button" onclick="window.openIdolLesson()"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#8a4a72" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M9 18V5l11-2v13" /><path d="M9 8.500l11-2"/><ellipse cx="6.500" cy="18" rx="3" ry="2.500" fill="#9ee6c4"/><ellipse cx="17.500" cy="16" rx="3" ry="2.500" fill="#ffb3cf"/></svg>리듬게임</button>
         </div>
       </div>
+
+      <style>
+      #gp-manual{margin:auto;width:min(560px,94vw);max-height:88vh;padding:20px;border:3px solid #ffd6e7;border-radius:22px;background:#fff;color:#4a154b;line-height:1.65;overflow:auto}
+      #gp-manual::backdrop{background:rgba(40,20,60,.55)}
+      #gp-manual h3{font-size:18px;color:#c2255c;margin:0 0 8px}
+      #gp-manual p{font-size:13.5px;margin:0 0 8px}
+      .gpm-shot{margin:12px 0 0;padding:12px;border:2px dashed #e0d4fb;border-radius:16px;background:#f9f6ff;text-align:center;font-size:12px}
+      .gpm-shot figcaption{font-weight:800;color:#5f27cd;margin-bottom:8px}
+      .gpm-shot i{font-style:normal;display:block;border-radius:10px}
+      .gpm-shot .f{background:#fff;border:1px solid #d9cff5;padding:6px 10px;margin:5px 0;text-align:left;color:#6b5a86}
+      .gpm-shot .b{background:#c2255c;color:#fff;font-weight:800;padding:8px;margin-top:8px}
+      .gpm-shot .row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}
+      .gpm-shot .c{background:#fff0f7;border:1px solid #ffd6e7;padding:5px 10px}
+      .gpm-shot .av{font-size:44px}
+      .gpm-path{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#f5f0ff;color:#5f27cd;font-size:12.5px}
+.gpm-img{margin:12px 0}
+      .gpm-img img{display:block;width:100%;height:auto;border:2px solid #e0d4fb;border-radius:12px}
+      .gpm-img figcaption{margin-top:4px;text-align:center;font-size:12px;font-weight:800;color:#5f27cd}
+      .gpm-toc>p{color:#6b5a86}
+.gpm-toc h4{margin:18px 0 6px;font-size:12.5px;font-weight:800;color:#c2255c}
+.gpm-toc ul{list-style:none;margin:0;padding:0;border:1.5px solid #eadffc;border-radius:14px;overflow:hidden}
+.gpm-toc li+li{border-top:1px solid #f0e9fd}
+.gpm-toc li button{display:grid;grid-template-columns:28px 1fr;column-gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border:0;background:#fff;color:#4a154b;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.gpm-toc li button:hover{background:#fff5fa}
+.gpm-toc li button:focus-visible{outline:2px solid #c2255c;outline-offset:-3px}
+.gpm-toc b{grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#f1ebff;color:#5f27cd;font-size:12px}
+.gpm-toc small{display:block;margin-top:2px;font-size:12px;font-weight:400;line-height:1.5;color:#8a7aa3;word-break:keep-all}
+.gpm-img img{width:auto;max-width:100%;max-height:360px;margin-left:auto;margin-right:auto}
+#gpm-top{position:sticky;top:-20px;z-index:2;margin:-20px -20px 8px;padding:12px 20px 8px;background:#fff;border-bottom:1.5px solid #ffd6e7}
+#gpm-top[hidden]{display:none}
+#gpm-home{padding:7px 14px;border:1.5px solid #ffb6d3;border-radius:999px;background:#fff0f7;color:#c2255c;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.gpm-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;font-size:12.5px}
+.gpm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.gpm-tabs button{padding:6px 12px;border:1.5px solid #e0d4fb;border-radius:999px;background:#fff;color:#5f27cd;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.gpm-tabs button[aria-current]{background:#c2255c;border-color:#c2255c;color:#fff}
+.gpm-toc li .gpm-subs{padding:0 14px 8px 54px;background:#fff}
+.gpm-toc li .gpm-subs button{display:block;padding:7px 0;border-top:1px dashed #eadffc;font-size:13px;font-weight:700;color:#6b5a86}
+      </style>
+      <dialog id="gp-manual" aria-label="사이트 사용 매뉴얼">
+<div id="gpm-top"><button type="button" id="gpm-home">‹ 목차로</button></div>
+<section class="gpm-toc"><h3 class="font-title">목차</h3><p>궁금한 항목을 누르면 바로 이동합니다.</p></section>
+<section><h3 class="font-title">1. 프리티켓 스캔과 로그인</h3><p class="gpm-path">첫 화면의 프리티켓 스캔<br>수정: 상단 탭 <b>내 다이어리 → 프로필 수정</b></p><p>내 인적사항을 입력하고 프리티켓을 스캔해 로그인합니다. 내용은 상시로 수정하실 수 있습니다.</p><p><strong>포인트는 정해진 버튼으로만 올리실 수 있으며, 이벤트 로그와 아이돌일지는 하루 1회로 제한되어 있으니 깜박하지 않도록 주의해주세요. 로그를 업로드했지만 날짜를 놓친 경우 운영진 측에서 지급하지 않습니다!</strong></p><figure class="gpm-img"><img loading="lazy" alt="계정 로그인과 아이돌 정보 입력 화면" src="manual-img/01-login.webp"><figcaption>로그인과 프리티켓 등록 화면</figcaption></figure></section>
+<section hidden><h3 class="font-title">2. 걸즈파라 TV대기실</h3>
+<div data-sub="아바타 · 대기실 · 방명록"><p class="gpm-path">상단 탭 <b>공식 홈 → 바로가기 → 대기실</b></p><p>걸즈파라 TV대기실에서 내 아바타를 설정하고 대기실을 꾸며줍니다.</p><p>다른 사람의 대기실에 방명록을 남길 수 있습니다.</p><figure class="gpm-img"><img loading="lazy" alt="헤어, 눈, 얼굴, 옷, 꾸미기를 고르는 아바타 화면" src="manual-img/02-avatar-closet.webp"><figcaption>내 아바타 꾸미기 화면</figcaption></figure><figure class="gpm-img"><img loading="lazy" alt="연습생 대기실 화면" src="manual-img/waitingroom-trainee.webp"><figcaption>걸즈파라 TV 연습생 대기실</figcaption></figure></div>
+<div data-sub="인테리어 소품 뽑기"><p class="gpm-path">상단 탭 <b>걸즈파라 상점 → 🛋️ 인테리어 소품 뽑기</b></p><p><strong>소품 뽑기:</strong> 걸즈파라 상점에서 대기실을 꾸밀 인테리어 소품을 뽑을 수 있습니다. 한 번에 5P이며, 같은 소품이 또 나올 수 있고 가진 개수만큼 대기실에 배치할 수 있습니다.</p><figure class="gpm-img"><img loading="lazy" alt="걸즈파라 인테리어 소품 뽑기 화면" src="manual-img/interior-gacha.webp" width="960" height="723" style="height:auto"><figcaption>인테리어 소품 뽑기 화면</figcaption></figure></div></section>
+<section hidden><h3 class="font-title">3. 걸즈파라 타운</h3>
+<div data-sub="지도 · 출석도장 · 스탬프"><p class="gpm-path">타운 지도: 상단 탭 <b>세계관 &amp; 타운 맵</b><br>우동 상점가: 상단 탭 <b>공식 홈 → 바로가기 → 우동상점가</b><br>출석 도장·타운 스탬프: 화면 <b>오른쪽 아래 버튼</b></p><p>걸즈파라 타운을 둘러보세요. 타운 스탬프를 모두 모으면 200p를 지급합니다.</p><p>매일 출석도장을 찍어 보상을 받을 수도 있습니다.</p><figure class="gpm-img"><img loading="lazy" alt="걸즈파라 타운 지도" src="manual-img/03-town-map.webp"><figcaption>걸즈파라 타운 지도</figcaption></figure><figure class="gpm-img"><img loading="lazy" alt="바로가기: 훈련, 아이돌일지, 대기실, 분수광장, 우동상점가, 리듬게임" src="manual-img/05-home-shortcuts.webp"><figcaption>홈의 바로가기 버튼</figcaption></figure></div>
+<div data-sub="아르바이트"><p><strong>아르바이트:</strong> 타운카페와 꽃집에서 아르바이트를 하고 하루 1회에 한해 10p를 획득하실 수 있습니다.</p><figure class="gpm-img"><img loading="lazy" alt="타운카페 아르바이트 시작 화면" src="manual-img/job-cafe.webp"><figcaption>타운카페 아르바이트</figcaption></figure><figure class="gpm-img"><img loading="lazy" alt="꽃다발 만들기 아르바이트 시작 화면" src="manual-img/job-flower.webp"><figcaption>꽃집 아르바이트</figcaption></figure></div>
+<div data-sub="우동 상점가 · 멋쟁이 거리"><p><strong>우동 상점가:</strong> 우동집을 제외한 모든 가게에 입장할 수 있습니다.</p><p><strong>멋쟁이 거리:</strong> 오므라이스 가게, 타운카페, 피팅 스튜디오만 입장할 수 있습니다.</p><figure class="gpm-img"><img loading="lazy" alt="우동 상점가 가게 지도" src="manual-img/04-udon-street-map.webp"><figcaption>우동 상점가 마을 지도</figcaption></figure></div></section>
+<section hidden><h3 class="font-title">4. 분수광장</h3>
+<div data-sub="입장 · 이동 · 인사"><p class="gpm-path">상단 탭 <b>공식 홈 → 바로가기 → 분수광장</b></p><p>접속한 친구들과 아바타로 함께 노는 광장입니다. 홈의 <strong>바로가기 → 분수광장</strong>으로 들어갑니다.</p><figure class="gpm-img"><img loading="lazy" alt="별 모양 분수광장과 표정, 인사, 소품 버튼" src="manual-img/06-fountain-plaza.webp"><figcaption>분수광장 화면</figcaption></figure><p><strong>이동:</strong> PC는 방향키, 모바일은 화면의 화살표 버튼을 누릅니다.</p><p><strong>표정·인사:</strong> 아래 버튼을 눌러 표정을 바꾸거나 인사말을 건넵니다.</p></div>
+<div data-sub="가게 · 소품 · 놀거리"><p><strong>가게:</strong> 문 앞으로 가서 ‘들어가기’ 버튼(PC는 Enter)을 누릅니다. 꽃집, 빵집, 아이스크림 가게, 풍선 가게, 타로 가게, 카페가 있습니다.</p><p><strong>소품:</strong> 가게에서 고른 물건을 손에 들 수 있고, ‘소품 내려놓기’로 내려놓습니다. 카페에서는 빈 자리를 눌러 친구와 함께 앉습니다.</p><p><strong>주사위 말판·사진찍기:</strong> 화면 위 버튼을 누릅니다. 말판 방을 만들고 기다리면 머리 위에 ‘모집중’ 말풍선이 뜹니다.</p><p><strong>주사위 말판 인원·내기:</strong> 최소 2명, 최대 4명까지 플레이할 수 있습니다. 최대 50P까지 걸고 내기할 수 있으며 1등이 모두 가져갑니다. 중간에 나가면 건 포인트는 돌려받지 못합니다.</p><figure class="gpm-img"><img loading="lazy" alt="주사위 말판 게임 화면" src="manual-img/dice-board.webp"><figcaption>주사위 말판 게임</figcaption></figure><p><strong>나가기:</strong> ‘닫기’ 버튼을 누릅니다.</p></div></section>
+<section hidden><h3 class="font-title">5. 리듬게임 (아이돌 수업)</h3><p class="gpm-path">상단 탭 <b>공식 홈 → 바로가기 → 리듬게임</b><br>또는 상단 탭 <b>아카데미 안내 → 아이돌 수업 입장하기</b></p><p>홈의 <strong>바로가기 → 리듬게임</strong>, 또는 아카데미 안내의 <strong>아이돌 수업 입장하기</strong>로 들어갑니다.</p><figure class="gpm-img"><img loading="lazy" alt="아카데미 기본수업의 아이돌 수업 입장하기 버튼" src="manual-img/07-academy-entry.webp"><figcaption>아카데미 안내의 수업 입장 버튼</figcaption></figure><figure class="gpm-img"><img loading="lazy" alt="리듬 레슨 곡 선택 화면" src="manual-img/08-rhythm-song-select.webp"><figcaption>곡 선택 화면</figcaption></figure><p><strong>곡 고르기:</strong> 양옆 화살표로 곡을 넘기고 난이도(별), 길이, 음표 수를 확인한 뒤 ‘이 곡으로 레슨 시작’을 누릅니다. 음악 볼륨도 여기서 조절합니다.</p><p><strong>조작:</strong> PC는 D · F · J · K 또는 방향키 ← ↓ ↑ →, 모바일은 화면 아래 버튼 4개입니다.</p><p><strong>음표:</strong> 하트가 아래 흰 동그라미에 겹칠 때 같은 줄의 키를 누릅니다. 길게 이어진 음표는 끝까지 꾹 누릅니다.</p><p><strong>메이킹 드라마 타임:</strong> 곡 중간에 하트가 떠오르면, 줄어드는 큰 동그라미가 하트에 겹칠 때 하트를 누르거나 같은 색 키를 누릅니다.</p><p><strong>실시간 대결:</strong> 친구와 같은 악보로 점수를 겨룹니다. 포인트와 랭킹에는 영향이 없습니다.</p></section>
+      <section hidden><h3 class="font-title">6. 걸즈패스</h3>
+<div data-sub="홈 화면"><p class="gpm-path">사이드바(모바일은 화면 아래쪽) <b>걸즈패스 → 📱 걸즈패스 바로가기</b></p><p>휴대폰 모양의 창에서 6가지 메뉴를 즐길 수 있습니다. <b>‹ 홈</b> 버튼으로 첫 화면에 돌아가고, 오른쪽 위 <b>×</b> 버튼으로 닫습니다.</p><figure class="gpm-img gpm-phone"><img loading="lazy" alt="걸즈패스 홈 화면" src="manual-img/girlspass-home.webp"><figcaption>걸즈패스 홈 화면</figcaption></figure></div>
+<div data-sub="운세 · 마스코트 통화"><p><strong>🔮 운세보기:</strong> ‘카드 뒤집기’를 눌러 오늘의 운세를 확인합니다.</p><p><strong>📞 마스코트 통화:</strong> 마스코트를 고르고 ‘통화하기’를 누릅니다. 통화 중에는 ‘한마디 더’로 이야기를 더 듣고, ‘끊기’로 종료합니다.</p><figure class="gpm-img gpm-phone"><img loading="lazy" alt="마스코트 통화 화면" src="manual-img/girlspass-call.webp"><figcaption>마스코트 통화 화면</figcaption></figure></div>
+<div data-sub="뉴스 · 아이돌 랭킹"><p><strong>📰 걸즈파라 뉴스:</strong> 분류 버튼으로 골라 걸즈파라 소식을 읽습니다.</p><p><strong>🏆 아이돌 랭킹:</strong> LIKE가 많은 순서대로 등록 아이돌의 순위를 보여줍니다. 🔄 버튼으로 새로고침합니다.</p><figure class="gpm-img gpm-phone"><img loading="lazy" alt="아이돌 랭킹 화면" src="manual-img/girlspass-ranking.webp"><figcaption>아이돌 랭킹 화면</figcaption></figure></div>
+<div data-sub="걸즈파라 TV · 도감"><p><strong>📺 걸즈파라 TV:</strong> 마스코트들의 토크쇼를 봅니다. ‘랜덤 · 1:1 토크 · 3인 수다 · 모노클’ 중에서 고르고, ‘다음’, ‘멈춤’, ‘새 토크쇼’ 버튼으로 진행합니다.</p><figure class="gpm-img gpm-phone"><img loading="lazy" alt="걸즈파라 TV 화면" src="manual-img/girlspass-tv.webp"><figcaption>걸즈파라 TV 화면</figcaption></figure><p><strong>📒 마스코트 도감:</strong> 브랜드별 마스코트의 말버릇과 특징을 확인합니다.</p></div></section>
+<section hidden><h3 class="font-title">7. 라이브와 메이킹 드라마</h3><p class="gpm-path">상단 탭 <b>시스템 &amp; 랭크</b> (점수 공식, 메이킹 드라마 목록)</p><p>라이브 종류에 따라 좋아요 점수를 계산하는 방식이 다릅니다.</p><figure class="gpm-img"><img loading="lazy" alt="라이브 종류별 좋아요 점수 공식과 6대 스탯" src="manual-img/09-live-score.webp"><figcaption>라이브 종류와 좋아요 점수 공식</figcaption></figure><p>‘메이킹 드라마 목록’에서 드라마를 보고 새로 등록할 수 있습니다.</p><figure class="gpm-img"><img loading="lazy" alt="메이킹 드라마 등록과 목록 화면" src="manual-img/10-drama-list.webp"><figcaption>메이킹 드라마 목록</figcaption></figure></section>
+<section hidden><h3 class="font-title">8. 자유라이브</h3><p class="gpm-path">상단 탭 <b>시스템 &amp; 랭크 → 자유라이브 결과 산출</b></p><p>시트에 저장된 스탯을 불러와 점수를 계산합니다. 개인 또는 팀을 고르고, 라이브 곡과 착용 코디 등급을 선택합니다.</p><p><strong>실행하기 전에 반드시 ‘시트 스탯 새로고침’을 눌러 주세요.</strong> 스탯이 반영되지 않으면 본명 표기에 오탈자가 없는지 확인해 주세요.</p><figure class="gpm-img"><img loading="lazy" alt="개인 자유라이브의 곡, 코디 등급, 시트 연동 스탯 화면" src="manual-img/15-free-live-form.webp"><figcaption>곡·코디 선택과 스탯 새로고침</figcaption></figure><p>‘자유라이브 결과 산출’을 누르면 획득한 좋아요가 시트에 자동으로 반영됩니다.</p><p><strong>팀 라이브:</strong> 대표자 1명이 라이브 인원을 선택해 <strong>한 번만</strong> 산출합니다.</p><figure class="gpm-img"><img loading="lazy" alt="자유라이브 결과 문구와 나의 라이브 내역" src="manual-img/16-free-live-result.webp"><figcaption>산출 결과와 라이브 내역</figcaption></figure></section>
+<section hidden><h3 class="font-title">9. 업적 달성</h3><p class="gpm-path">상단 탭 <b>시스템 &amp; 랭크 → 매력 상승 업적 체크리스트</b></p><p>업적은 자유라이브 내역과 판정 결과를 토대로 자동 달성됩니다.</p><p>단, ‘실패 후 같은 곡 재도전 성공’은 직접 체크해 주세요.</p><p>매력은 업적 달성으로만 오르며, 같은 업적은 다시 달성할 수 없습니다.</p><figure class="gpm-img"><img loading="lazy" alt="라이브 횟수, 실력과 도전, 인기 달성 업적 목록" src="manual-img/17-achievements.webp"><figcaption>매력 상승 업적 체크리스트</figcaption></figure></section>
+<section hidden><h3 class="font-title">10. 내 다이어리</h3><p class="gpm-path">상단 탭 <b>내 다이어리</b><br>다른 아이돌 프로필: 상단 탭 <b>아이돌 명부 &amp; 방명록 → 아이돌 클릭</b></p><p>프로필에 좋아하는 것, 생일, 선호 브랜드, 프로필 링크를 기록하면 아이돌 명부에서 나를 클릭했을 때 다른 사람에게 보여집니다.</p><p>스탯을 확인하고, 캘린더에 라이브 일정을 기록해 알림을 받아보실 수 있습니다.</p><p>중요한 사항을 메모하거나 아이돌일지를 작성하고 저장합니다.</p><p>보유 코디란에서 내가 가진 코디를 추가합니다. 가지고 있는 코디는 ‘양도’ 버튼으로 다른 아이돌에게 넘길 수도 있습니다.</p><figure class="gpm-img"><img loading="lazy" alt="프로필, 생일, 좋아하는 것, 프로필 링크를 적는 다이어리 화면" src="manual-img/11-diary-profile.webp"><figcaption>내 다이어리 프로필 화면</figcaption></figure><figure class="gpm-img"><img loading="lazy" alt="아이돌 명부에서 아이돌을 눌렀을 때 뜨는 프로필 창" src="manual-img/14-idol-profile.webp" style="max-width:340px;margin:auto;border:0"><figcaption>아이돌 명부에서 보이는 프로필</figcaption></figure></section>
+<section hidden><h3 class="font-title">11. 걸즈파라 상점</h3>
+<div data-sub="판매 물품 · 구매 내역"><p class="gpm-path">상단 탭 <b>걸즈파라 상점</b> (구매·포인트 내역은 같은 화면 아래)</p><p>상점 이용시간을 지켜 상점에서 물건을 구매합니다. 상점 물품은 다른 사람에게 선물할 수도 있습니다.</p><p>구매 포인트와 획득 포인트는 아래 구매내역과 포인트 내역에 기록됩니다.</p><p><strong>내역을 삭제해도 환불되지 않으니 주의바랍니다.</strong></p><figure class="gpm-img"><img loading="lazy" alt="걸즈파라 상점 판매 물품 6종" src="manual-img/12-shop-items.webp"><figcaption>상점 판매 물품</figcaption></figure><figure class="gpm-img"><img loading="lazy" alt="내 구매 내역과 포인트 획득 내역" src="manual-img/13-shop-history.webp"><figcaption>구매 내역과 포인트 내역</figcaption></figure></div>
+<div data-sub="플리마켓"><p class="gpm-path">상단 탭 <b>걸즈파라 상점 → 플리마켓</b></p><p><strong>플리마켓:</strong> 유저끼리 중고 물건을 사고팔거나, 직접 디자인한 코디를 판매할 수 있는 곳입니다.</p><figure class="gpm-img"><img loading="lazy" alt="유저 플리마켓 판매 규칙과 물건 올리기 화면" src="manual-img/flea-market.webp" width="960" height="599" style="height:auto"><figcaption>유저 플리마켓 화면</figcaption></figure></div></section>
+<section hidden><h3 class="font-title">12. 선물</h3><p class="gpm-path">상점 물품: 상단 탭 <b>걸즈파라 상점</b><br>도넛·꽃: <b>우동 상점가</b>의 슈가링 도넛가게·꽃집<br>코디 양도: 상단 탭 <b>내 다이어리 → 보유 코디란</b></p><p><strong>상점 물품 선물:</strong> 물품 아래 ‘친구에게 선물’ 버튼을 누르고, 아이돌 명부에서 받을 사람을 고릅니다.</p><p><strong>우동 상점가 선물:</strong> 슈가링 도넛가게와 꽃집에서 산 물건도 친구에게 선물할 수 있습니다.</p><p>한마디(30자 이내)를 함께 보낼 수 있고, 선물값은 내 포인트에서 차감됩니다. 받는 사람의 홈 알림창에는 ‘선물 도착’ 알림이 갑니다.</p><figure class="gpm-img"><img loading="lazy" alt="상점 물품을 받을 친구를 고르는 선물 화면" src="manual-img/gift-shop.webp"><figcaption>상점 물품 선물하기</figcaption></figure><figure class="gpm-img"><img loading="lazy" alt="꽃집에서 꽃을 받을 친구를 고르는 화면" src="manual-img/gift-flower.webp"><figcaption>꽃집 꽃 선물하기</figcaption></figure><p><strong>코디 양도:</strong> 보유 코디란의 코디에서 ‘양도’ 버튼을 누르고 받을 사람을 고릅니다. 양도한 코디는 내 보유 코디란에서 사라지며 되돌릴 수 없습니다. 맨 처음에 추가한 기본 의상은 양도할 수 없습니다.</p></section>
+      <div class="gpm-nav">
+        <button type="button" class="btn btn-soft" data-go="-1">이전</button>
+        <span id="gpm-count"></span>
+        <button type="button" class="btn btn-primary" data-go="1">다음</button>
+      </div>
+      <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px" onclick="this.closest('dialog').close()">닫기</button>
+      </dialog>
+      <script>
+      (function () {
+        var d = document.getElementById('gp-manual'), pages = d.querySelectorAll('section'), i = 0;
+        var prev = d.querySelector('[data-go="-1"]'), next = d.querySelector('[data-go="1"]');
+        // 화면 목록: 소제목(data-sub)이 있는 항목은 소제목마다 한 화면
+        var screens = [], first = [];
+        pages.forEach(function (p, k) {
+          var subs = p.querySelectorAll('[data-sub]');
+          first[k] = screens.length;
+          if (!subs.length) { screens.push({ ch: k }); return; }
+          var tabs = document.createElement('div'); tabs.className = 'gpm-tabs';
+          subs.forEach(function (sub, j) {
+            var t = document.createElement('button'), at = screens.length;
+            t.type = 'button'; t.textContent = k + '-' + (j + 1) + ' ' + sub.dataset.sub;
+            t.onclick = function () { show(at); };
+            tabs.appendChild(t); screens.push({ ch: k, sub: sub, tab: t });
+          });
+          p.querySelector('h3').after(tabs);
+        });
+        function show(n) {
+          i = n;
+          var cur = screens[i];
+          pages.forEach(function (s, k) { s.hidden = k !== cur.ch; });
+          screens.forEach(function (x) {
+            if (!x.sub) return;
+            x.sub.hidden = x !== cur;
+            if (x === cur) x.tab.setAttribute('aria-current', 'page'); else x.tab.removeAttribute('aria-current');
+          });
+          document.getElementById('gpm-count').textContent = i ? i + ' / ' + (screens.length - 1) : '';
+          document.getElementById('gpm-top').hidden = i === 0;
+          prev.disabled = i === 0;
+          next.textContent = i === screens.length - 1 ? '완료' : '다음';
+          d.scrollTop = 0;
+        }
+        prev.onclick = function () { show(i - 1); };
+        next.onclick = function () { if (i === screens.length - 1) d.close(); else show(i + 1); };
+        var keys = ['로그인 · 프로필 수정', '아바타 · 대기실 꾸미기 · 방명록 · 소품 뽑기', '지도 · 우동상점가 · 출석도장 · 스탬프', '아바타 이동 · 가게 · 소품 · 사진찍기', '곡 고르기 · 조작키 · 음표', '운세 · 통화 · 뉴스 · 랭킹 · TV · 도감', '좋아요 점수 · 드라마 등록', '스탯 새로고침 · 결과 산출 · 팀 라이브', '매력 · 체크리스트', '스탯 · 캘린더 · 메모 · 일지 · 코디', '구매 · 포인트 내역 · 플리마켓', '상점 · 도넛 · 꽃 선물 · 코디 양도'];
+        var groups = { 1: '시작하기', 3: '즐기기', 7: '시스템', 10: '내 정보', 11: '상점과 선물' }, list;
+        pages.forEach(function (p, k) {
+          if (!k) return;
+          var toc = d.querySelector('.gpm-toc');
+          if (groups[k]) {
+            var h = document.createElement('h4'); h.textContent = groups[k]; toc.appendChild(h);
+            list = document.createElement('ul'); toc.appendChild(list);
+          }
+          var li = document.createElement('li'), b = document.createElement('button'), num = document.createElement('b'), name = document.createElement('span'), sm = document.createElement('small');
+          b.type = 'button'; num.textContent = k; name.textContent = p.querySelector('h3').textContent.replace(/^\d+\.\s*/, ''); sm.textContent = keys[k - 1] || '';
+          b.append(num, name, sm); b.onclick = function () { show(first[k]); }; li.appendChild(b); list.appendChild(li);
+          var mine = screens.filter(function (x) { return x.ch === k && x.sub; });
+          if (mine.length) {
+            sm.remove();
+            var box = document.createElement('div'); box.className = 'gpm-subs';
+            mine.forEach(function (x) {
+              var s = document.createElement('button');
+              s.type = 'button'; s.textContent = x.tab.textContent;
+              s.onclick = function () { show(screens.indexOf(x)); };
+              box.appendChild(s);
+            });
+            li.appendChild(box);
+          }
+        });
+        document.getElementById('gpm-home').onclick = function () { show(0); };
+        window.gpOpenManual = function () { show(0); d.showModal(); };
+      })();
+      </script>
 
       <!-- 내 알림창 (방명록 반응 · 오늘 일정 · 새 공지) -->
           <div id="home-alert-panel" class="panel" style="margin-bottom:20px;">
@@ -6513,7 +6652,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     .dg-result .dg-me svg { width:110px; height:141px; }
     @keyframes dg-pop { from { opacity:0; transform:scale(.3); } }
     @media (prefers-reduced-motion:reduce) { .dg-result { animation:none; } }
-    #dg-board { position:relative; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(6,minmax(70px,auto)); gap:3px; padding:6px; border-radius:22px; border:3px dashed #f9a8d4; background:#ffe4f1 radial-gradient(#fff 3px,transparent 4px) 0 0/18px 18px; }
+    #dg-board { position:relative; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(6,76px); gap:3px; padding:6px; border-radius:22px; border:3px dashed #f9a8d4; background:#ffe4f1 radial-gradient(#fff 3px,transparent 4px) 0 0/18px 18px; }
     .dg-tile { position:relative; display:flex; flex-direction:column; align-items:center; border-radius:12px; border:2px solid #fbcfe8; background:#fff; font-size:9px; line-height:1.25; font-weight:800; color:#6b2158; text-align:center; padding:0 1px 3px; word-break:keep-all; }
     .dg-tile::before { content:''; align-self:stretch; height:9px; margin:0 -1px; background:radial-gradient(circle at 50% 0,var(--c,#f9a8d4) 6px,transparent 6.5px) 0 0/11px 9px; }
     .dg-tile i { font-style:normal; font-size:18px; line-height:1.3; }
@@ -6530,8 +6669,10 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     .dg-card b { font-size:20px; color:#b45309; }
     @keyframes dg-hop { 40% { transform:translateY(-8px); } 75% { transform:translateY(0) scale(1.04,.96); } }
     @media (prefers-reduced-motion:reduce) { .dg-piece.jump { animation:none; } }
-    #dg-center { grid-area:2 / 2 / 6 / 6; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; margin:4px; padding:8px; text-align:center; font-size:12px; color:#6b2158; border-radius:50% / 22%; border:3px solid #f9a8d4; background:linear-gradient(160deg,#fff,#fdf2f8 55%,#e0f2fe); }
+    #dg-center { min-height:0; overflow:auto; justify-content:safe center !important; grid-area:2 / 2 / 6 / 6; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; margin:4px; padding:8px; text-align:center; font-size:12px; color:#6b2158; border-radius:50% / 22%; border:3px solid #f9a8d4; background:linear-gradient(160deg,#fff,#fdf2f8 55%,#e0f2fe); }
     #dg-center h3 { margin:0; font-size:17px; color:#db2777; }
+    #dg-left { display:block; min-height:1.4em; }
+    #dg-msg { min-height:1.6em; }
     .dg-who { display:inline-block; margin:3px; padding:3px 9px; border-radius:99px; border:2px solid var(--o); background:#fff; font-size:11.5px; font-weight:800; color:#4a154b; }
   </style>
   <div id="arcade-modal" class="cafe-menu-modal hidden" onclick="if(event.target===this) window.closeArcadeModal()">
@@ -23440,7 +23581,9 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       <div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-primary" data-dg="guide-ok">${inGame ? '게임으로 돌아가기' : '알겠어요, 시작하기'}</button></div></div>`;
 
     function dgRender() {
-      const uid = dgSim ? dgSim.players[dgSim.turn].uid : currentUser?.uid, r = dgSim || dgRooms.find(x => x.id === dgId) || dgRooms.find(x => x.uids.includes(uid));
+      const uid = dgSim ? dgSim.players[dgSim.turn].uid : currentUser?.uid, r = dgSim || dgRooms.find(x => x.id === dgId && x.uids.includes(uid))
+        // 끝난 방은 다시 붙잡지 않아요 (못 받은 내기 상금이 있는 방만 예외)
+        || dgRooms.find(x => x.uids.includes(uid) && (x.status !== 'end' || x.players.some(p => p.uid === uid && p.win && !p.got && dgBetOf(p))));
       dgId = r && !dgSim ? r.id : '';
       dgSettle(r);
       const btn = (act, label, id = '') => `<button type="button" class="btn btn-primary" data-dg="${act}" data-id="${escapeHtml(id)}">${label}</button>`;
@@ -23489,7 +23632,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
         return `<div class="dg-tile${cls}" style="grid-area:${row}/${col};${color ? `--c:${color};` : ''}${o >= 0 ? `--o:${DG_COLOR[o]};` : ''}">${name}<small>${note}</small><div class="dg-tokens">${r.players.filter(p => !p.out && p.prog % 20 === i).map(dgPiece).join('')}</div></div>`;
       }).join('');
       const who = r.players.map((p, i) => `<span class="dg-who" style="--o:${DG_COLOR[i]}">${escapeHtml(p.name)} ${p.left ? '나감' : p.out ? '파산' : `${DG_STAR}${dgMoney(p)} · 땅 ${(p.lands || []).length}곳 · ${Math.min(Math.floor(p.prog / 20), 3)}/3바퀴`}</span>`).join('');
-      dg$('dg-body').innerHTML = `<div id="dg-board">${tiles}<div id="dg-center">${dgDie.n ? dgDiceHtml(-Math.min(ago, 1.1)) : '<h3 class="font-title">걸즈파라 타운</h3>'}${now.uid === uid ? '' : card}${center}</div>${luck}${card && now.uid === uid ? `<div class="dg-luck dg-later" style="animation-delay:${wait}s">${card}</div>` : ''}${result}</div>
+      dg$('dg-body').innerHTML = `<div id="dg-board">${tiles}<div id="dg-center">${dgDie.n ? dgDiceHtml(-Math.min(ago, 1.1)) : '<h3 class="font-title">걸즈파라 타운</h3>'}${card && now.uid !== uid ? `<span>${escapeHtml(now.name)}님이 살지 고민 중이에요</span>` : ''}${center}</div>${luck}${card && now.uid === uid ? `<div class="dg-luck dg-later" style="animation-delay:${wait}s">${card}</div>` : ''}${result}</div>
         <div style="margin:8px 0;">${who}${!dgSim && r.status !== 'wait' && dgPot(r) ? `<strong style="display:block;font-size:13px;">상금 ${dgPot(r)}P</strong>` : ''}</div>
         <p style="font-size:11.5px;margin:0 0 8px;">${DG_STAR}1000개로 시작해요. 남의 땅에 멈추면 땅값의 절반을 내고 땅값의 2배를 주면 인수할 수 있어요. 누군가 3바퀴를 돌면 재산(별+땅값)이 가장 많은 사람이 승리!</p>${dgSim ? `${r.status === 'play' ? btn('auto', '끝까지 자동 진행') + ' ' : ''}${btn('leave', '연습 끝내기')}` : btn('leave', '방 나가기')} ${btn('guide', '게임 방법')}`;
       dgWalk(r);
@@ -23657,7 +23800,11 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
         if (act === 'roll') r.players.forEach(q => { if (q.roll && !q.roll.t) q.roll.t = r.movedAt; });
         tx.update(ref, { players: r.players, uids: r.uids, status: r.status, turn: r.turn, log: r.log, movedAt: r.movedAt });
       });
-      if (act === 'leave') { dgId = ''; dgRender(); }
+      if (act === 'leave') {
+        // 새 목록이 도착하기 전에도 바로 로비가 보이도록 내 목록에서 먼저 빼요
+        dgRooms = dgRooms.map(x => x.id === ref?.id ? { ...x, uids: x.uids.filter(u => u !== uid) } : x);
+        dgId = ''; dgRender();
+      }
       else if (sim) dgRender();
     }
 
@@ -23683,6 +23830,8 @@ window.openDiceGame = () => {
       if (b.dataset.dg === 'end-ok') { dgEndSeen = (dgSim || dgRooms.find(x => x.id === dgId))?.movedAt; return dgRender(); }
       if (b.dataset.dg === 'ok') { dgCardSeen = dgDie.key; return dgRender(); }
       if (b.dataset.dg === 'guide' || b.dataset.dg === 'guide-ok') { dgGuide = b.dataset.dg === 'guide' && 'open'; return dgRender(); }
+      // 연습은 자동 진행 중에도 바로 끝낼 수 있어요
+      if (b.dataset.dg === 'leave' && dgSim) { dgSim = null; dgId = ''; dgBusy = false; dgSay(''); return dgRender(); }
       if (dgBusy) return;
       dgBusy = true; dgSay('');
       try { await dgAct(b.dataset.dg, b.dataset.id); }
