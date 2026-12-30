@@ -4828,6 +4828,11 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
               <span class="rank-tag" style="font-size:13px; padding:6px 14px;">내 누적 매력 보너스: +<span id="charm-score">0</span></span>
             </div>
             <div class="grid-3" id="charm-grid"></div>
+            <div id="ach-admin" style="display:none; margin-top:14px; padding:12px; border:1.5px solid #e9d5ff; border-radius:12px; background:#fff;">
+              <label for="ach-admin-member" style="font-size:12.5px; font-weight:700; color:#4a154b;">아이돌별 업적 확인 (관리자)</label>
+              <select id="ach-admin-member" onchange="window.achAdminRender()" style="margin-left:6px; padding:7px 10px; border-radius:10px; border:1.5px solid #e9d5ff; font-size:12.5px; font-weight:700; color:#4a154b; background:#fff;"></select>
+              <div id="ach-admin-result" style="margin-top:10px; font-size:12px; color:#4a154b;"></div>
+            </div>
           </div>
 
           <!-- 자유라이브(Free Live) 플레이 패널 -->
@@ -21980,6 +21985,27 @@ shotBtn.disabled = false;
       achRenderStatus();
     };
 
+    // ---- 관리자: 아이돌별 업적 확인 ----
+    window.achAdminRender = () => {
+      const box = document.getElementById('ach-admin');
+      if (!box) return;
+      box.style.display = currentUser && isAdminUser ? 'block' : 'none';
+      const sel = document.getElementById('ach-admin-member'), out = document.getElementById('ach-admin-result');
+      if (!currentUser || !isAdminUser) { sel.replaceChildren(); out.textContent = ''; return; }
+      if (!lhAll) { sel.replaceChildren(); out.textContent = '전체 아이돌의 기록을 불러오는 중이에요.'; return; }
+      const names = new Map();
+      (latestRosterDocs || []).forEach(m => { if (m && m.uid) names.set(m.uid, String(m.name || '아이돌')); });
+      [...lhRecords, ...gpDramaDocs, ...achManualDocs].forEach(r => { if (r.ownerUid && !names.has(r.ownerUid)) names.set(r.ownerUid, String(r.ownerName || r.ownerUid)); });
+      const picked = sel.value;
+      sel.replaceChildren(new Option('아이돌을 선택해 주세요', ''), ...[...names].sort((a, b) => a[1].localeCompare(b[1], 'ko')).map(([uid, name]) => new Option(name, uid)));
+      sel.value = names.has(picked) ? picked : '';
+      const uid = sel.value;
+      if (!uid) { out.textContent = ''; return; }
+      const of = list => list.filter(r => r.ownerUid === uid);
+      const res = achCompute(of(lhRecords), of(gpDramaDocs), of(achManualDocs));
+      out.innerHTML = `<p style="font-weight:800; margin-bottom:8px;">달성 ${res.count}개 · 매력 +${res.points}</p><div class="grid-3">` + charmGroups.map(g => `<div><strong>${g.title.replace(/^\S+\s/, '')}</strong>` + g.list.map(([id, label, pts]) => `<div style="display:flex; justify-content:space-between; gap:6px; margin-top:4px; ${res.set[id] ? 'font-weight:800;' : 'color:#9a8aa8;'}"><span>${label}</span><span style="white-space:nowrap;">${res.set[id] ? '달성 +' + pts : '미달성'}</span></div>`).join('') + '</div>').join('') + '</div>';
+    };
+
     // ---- 시트 N열(업적 점수) 반영 ----
     //  · 점수는 '더하기'가 아니라 계산한 합계 그대로 덮어써요 (내역을 삭제하면 점수도 같이 내려가요).
     //  · 일반 멤버는 본인 것만, 관리자는 팀 라이브에 참여한 멤버 전원 것까지 맞춰 줘요.
@@ -27194,6 +27220,8 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
             lhUnsub = listen(collection(db, LIVE_HISTORY_COLLECTION), true);
           });
           lhWatch.observe(lhList);
+          const achBox = document.getElementById('ach-admin');
+          if (achBox) { achBox.style.display = 'block'; lhWatch.observe(achBox); }
         }
       } catch (err) { console.warn('라이브 내역 구독 실패:', err); lhUnsub = null; }
     }
@@ -27204,6 +27232,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
 
     function lhRender() {
       try { if (typeof window.achApplyMine === 'function') window.achApplyMine(); } catch (e) { console.warn(e); }
+      try { window.achAdminRender?.(); } catch (e) { console.warn(e); }
       const listEl = document.getElementById('live-history-list');
       if (!listEl) return;
       const bar = document.getElementById('live-history-admin-bar');
