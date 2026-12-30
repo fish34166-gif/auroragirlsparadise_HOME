@@ -4924,6 +4924,8 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
             <details id="live-history-details" open>
               <summary style="cursor:pointer; font-size:18px; font-weight:800; color:#4a154b;">나의 라이브 내역 <span id="live-history-count" style="font-size:12px; font-weight:700; color:#9a8aa8;"></span></summary>
               <div id="live-history-admin-bar" style="display:none; margin-top:10px; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft" data-lh-view="all" aria-pressed="true" style="background:#ffe680;" onclick="window.lhViewChanged('all')">전체 내역</button>
+                <button type="button" class="btn btn-soft" data-lh-view="mine" aria-pressed="false" style="" onclick="window.lhViewChanged('mine')">내 내역</button>
                 <label for="live-history-member" style="font-size:12.5px; font-weight:700; color:#4a154b;">멤버별 보기</label>
                 <select id="live-history-member" onchange="window.lhMemberChanged(this.value)" style="padding:7px 10px; border-radius:10px; border:1.5px solid #e9d5ff; font-size:12.5px; font-weight:700; color:#4a154b; background:#fff;"></select>
                 <span id="live-history-member-sum" style="font-size:12px; color:#6c5ce7; font-weight:700;"></span>
@@ -22030,7 +22032,7 @@ shotBtn.disabled = false;
         });
         // 내역을 전부 지워서 0점이 된 멤버도 시트를 0으로 맞춰요
         Object.keys(written).forEach(uid => {
-          if (!byOwner.has(uid) && Number(written[uid]) > 0 && (isAdminUser || uid === currentUser.uid)) byOwner.set(uid, []);
+          if (!byOwner.has(uid) && Number(written[uid]) > 0 && ((isAdminUser && lhAll) || uid === currentUser.uid)) byOwner.set(uid, []);
         });
         const jobs = [];
         byOwner.forEach((recs, uid) => { const pts = achCompute(recs, dramaOf.get(uid), manualOf.get(uid)).points; if (force || written[uid] !== pts) jobs.push({ uid, pts, recs }); });
@@ -26772,6 +26774,7 @@ const academyFloors = [
     const flTeamIds = new Set();
     const flTeamGrades = {};
     let lhRecords = [];
+    let lhAll = false; // 관리자가 전체 멤버의 내역을 읽었는지
     let achManualDocs = []; // 직접 체크한 업적 기록 (kind:'ach_manual')
     let gpDramaDocs = []; // 그랑프리 결과 저장 시 남는 메이킹 드라마 기록 (라이브 내역 목록·횟수에는 넣지 않아요)
     let lhUnsub = null;
@@ -27162,37 +27165,41 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       gpDramaDocs = [];
       achManualDocs = [];
       lhAdminMember = '';
+      lhAll = false;
       if (!key || !isFirebaseReady || !db) { lhRender(); return; }
       try {
-        const listen = q => serverSnap(q, snap => {
+        const listen = (q, all) => serverSnap(q, snap => {
           const items = [];
           snap.forEach(d => items.push({ id: d.id, ...d.data() }));
           lhRecords = items.filter(r => r.kind !== 'gp_drama' && r.kind !== 'ach_manual');
           gpDramaDocs = items.filter(r => r.kind === 'gp_drama');
           achManualDocs = items.filter(r => r.kind === 'ach_manual');
+          lhAll = all;
           lhRender();
           if (typeof window.achSchedule === 'function') window.achSchedule();
         }, err => {
-// 읽기 절약: 관리자도 로그인 때는 내 기록만 읽고, 전체는 내역 목록이 화면에 보일 때 읽어요
-lhUnsub = listen(query(collection(db, LIVE_HISTORY_COLLECTION), where('ownerUid', '==', uid)));
-const lhList = isAdminUser && document.getElementById('live-history-list');
-if (lhList) {
-lhWatch = new IntersectionObserver(entries => {
-if (!entries.some(e => e.isIntersecting)) return;
-lhWatch.disconnect(); lhWatch = null;
-lhUnsub?.();
-lhUnsub = listen(collection(db, LIVE_HISTORY_COLLECTION));
-});
-lhWatch.observe(lhList);
-}
           console.warn('라이브 내역 불러오기 오류:', err);
           lhUnsub = null;
           const el = document.getElementById('live-history-list');
           if (el) el.innerHTML = '<p style="font-size:12px; color:#be123c; font-weight:700;">라이브 내역을 불러오지 못했어요. Firestore 보안 규칙에 live_history 규칙이 추가돼 있는지 확인해 주세요.</p>';
         });
+        // 읽기 절약: 관리자도 로그인 때는 내 기록만 읽고, 전체는 내역 목록이 화면에 보일 때 읽어요
+        lhUnsub = listen(query(collection(db, LIVE_HISTORY_COLLECTION), where('ownerUid', '==', uid)), false);
+        const lhList = isAdminUser && document.getElementById('live-history-list');
+        if (lhList) {
+          lhWatch = new IntersectionObserver(entries => {
+            if (!entries.some(e => e.isIntersecting)) return;
+            lhWatch.disconnect(); lhWatch = null;
+            lhUnsub?.();
+            lhUnsub = listen(collection(db, LIVE_HISTORY_COLLECTION), true);
+          });
+          lhWatch.observe(lhList);
+        }
       } catch (err) { console.warn('라이브 내역 구독 실패:', err); lhUnsub = null; }
     }
 
+    let lhAdminView = 'all'; // 관리자 보기: 전체 내역 / 내 내역
+    window.lhViewChanged = (view) => { lhAdminView = view === 'mine' ? 'mine' : 'all'; lhRender(); };
     window.lhMemberChanged = (uid) => { lhAdminMember = uid || ''; lhRender(); };
 
     function lhRender() {
@@ -27219,9 +27226,18 @@ lhWatch.observe(lhList);
           if (lhAdminMember && !owners.has(lhAdminMember)) lhAdminMember = '';
           sel.value = lhAdminMember;
         }
-        if (lhAdminMember) recs = recs.filter(r => r.ownerUid === lhAdminMember);
+        const mineOnly = lhAdminView === 'mine';
+        bar.querySelectorAll('[data-lh-view]').forEach(b => {
+          const on = b.dataset.lhView === lhAdminView;
+          b.setAttribute('aria-pressed', on);
+          b.style.background = on ? '#ffe680' : '';
+        });
+        bar.querySelector('label[for="live-history-member"]').style.display = mineOnly ? 'none' : '';
+        if (sel) sel.style.display = mineOnly ? 'none' : '';
+        const viewUid = mineOnly ? currentUser.uid : lhAdminMember;
+        if (viewUid) recs = recs.filter(r => r.ownerUid === viewUid);
         const sumEl = document.getElementById('live-history-member-sum');
-        if (sumEl) sumEl.textContent = lhAdminMember ? `${recs.length}회 · 누적 +${recs.reduce((a, r) => a + (Number(r.earned) || 0), 0).toLocaleString()} LIKE` : '';
+        if (sumEl) sumEl.textContent = viewUid ? `${recs.length}회 · 누적 +${recs.reduce((a, r) => a + (Number(r.earned) || 0), 0).toLocaleString()} LIKE` : '';
       }
       recs.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
       if (countEl) countEl.textContent = recs.length ? `(${recs.length}건)` : '';
