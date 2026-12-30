@@ -8135,7 +8135,7 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
       const others = new Map();
       // 주사위 말판에서 방을 만들고 기다리는 사람 머리 위에 '모집중' 말풍선을 띄워요
       let diceHosts = new Set(), diceWatch = null;
-      if (currentUser && isFirebaseReady && db) diceWatch = onSnapshot(collection(db, 'dice_rooms'), snap => {
+      if (currentUser && isFirebaseReady && db) diceWatch = onSnapshot(query(collection(db, 'dice_rooms'), where('status', '==', 'wait')), snap => {
         diceHosts = new Set(snap.docs.map(d => d.data()).filter(r => r.status === 'wait' && r.uids.length < 4 && Date.now() - r.createdAt < 3600000).map(r => r.hostUid));
       }, err => console.warn('모집 말풍선 확인 실패:', err));
       // 풍선 들기 (손 위치는 아바타 viewBox 기준 12, 7)
@@ -23334,8 +23334,8 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
           }, err => { libUnsub = null; console.warn('도서관 책 불러오기 오류:', err); });
         };
 
-        // 방명록은 최신 글부터 100개씩 불러와요
-        let gbLimit = 100, gbUnsub = null;
+        // 방명록은 최신 글부터 30개씩 불러와요
+        let gbLimit = 30, gbUnsub = null;
         const gbMore = document.createElement('button');
         gbMore.type = 'button';
         gbMore.className = 'btn btn-primary';
@@ -23351,7 +23351,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
             renderGuestbookUI(items);
           }, err => console.warn('방명록 불러오기 오류:', err));
         };
-        gbMore.onclick = () => { gbLimit += 100; watchGuestbook(); };
+        gbMore.onclick = () => { gbLimit += 30; watchGuestbook(); };
         watchGuestbook();
       } else {
         window.__gpRosterLoaded = true;
@@ -24003,12 +24003,13 @@ window.openDiceGame = () => {
       const b = e.target.closest('button'); if (!b) return;
       ['page-shop', 'shop-goods-panel'].forEach(id => fleaEl(id).classList.toggle('flea-on', 'fleaTab' in b.dataset));
       fleaEl('flea-tabs').querySelectorAll('button').forEach(x => { x.setAttribute('aria-selected', x === b); x.classList.toggle('btn-primary', x === b); x.classList.toggle('btn-soft', x !== b); });
-      if ('fleaTab' in b.dataset) fleaFillPick();
+      if ('fleaTab' in b.dataset) { fleaOpenAll(); fleaFillPick(); }
     });
     fleaEl('flea-panel').addEventListener('click', async e => {
       const b = e.target.closest('button');
       if (!b || fleaBusy) return;
       if (!isFirebaseReady || !db || !currentUser || !myRegisteredIdol) return fleaSay('로그인하고 아이돌 등록을 마친 뒤 이용할 수 있어요.');
+      if (!fleaAllReady) return fleaSay('목록을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
       if (isShopClosedNow()) return fleaSay('지금은 상점 운영시간이 아니에요.');
       const row = fleaRows.find(r => r.id === b.dataset.id);
       fleaBusy = true;
@@ -24026,14 +24027,25 @@ window.openDiceGame = () => {
       fleaEl('flea-price').max = max;
       fleaEl('flea-price').placeholder = max ? `최대 ${max}P` : '가격(P)';
     });
+    // 읽기 절약: 로그인 때는 내 판매글만(정산용), 전체 목록은 플리마켓 탭을 처음 열 때 구독해요
+    let fleaAllUnsub = null, fleaAllReady = false;
+    const fleaTake = snap => {
+      fleaRows = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+      fleaRender(); fleaFillPick(); setTimeout(fleaSettle, 1500);
+    };
+    const fleaFail = err => { console.error(err); fleaSay('플리마켓을 불러오지 못했어요. DB 권한 설정을 확인해 주세요.'); };
+    const fleaOpenAll = () => {
+      if (fleaAllUnsub || !isFirebaseReady || !db || !currentUser) return;
+      if (fleaUnsub) { fleaUnsub(); fleaUnsub = null; }
+      fleaAllUnsub = serverSnap(collection(db, 'flea_market'), snap => { fleaAllReady = true; fleaTake(snap); }, err => { fleaAllUnsub = null; fleaFail(err); });
+    };
     if (isFirebaseReady && db) onAuthStateChanged(auth, user => {
       if (fleaUnsub) { fleaUnsub(); fleaUnsub = null; }
-      fleaRows = [];
+      if (fleaAllUnsub) { fleaAllUnsub(); fleaAllUnsub = null; }
+      fleaRows = []; fleaAllReady = false;
       if (!user) return fleaRender();
-      fleaUnsub = serverSnap(collection(db, 'flea_market'), snap => {
-        fleaRows = snap.docs.map(d => ({ ...d.data(), id: d.id }));
-        fleaRender(); fleaFillPick(); setTimeout(fleaSettle, 1500);
-      }, err => { console.error(err); fleaSay('플리마켓을 불러오지 못했어요. DB 권한 설정을 확인해 주세요.'); });
+      if (document.getElementById('page-shop')?.classList.contains('flea-on')) return fleaOpenAll();
+      fleaUnsub = serverSnap(query(collection(db, 'flea_market'), where('sellerUid', '==', user.uid)), fleaTake, fleaFail);
     });
 
           onAuthStateChanged(auth, user => {
