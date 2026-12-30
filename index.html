@@ -7762,7 +7762,7 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
       const rtdb = R.getDatabase(getApp());
       const room = R.ref(rtdb, 'fountainPlaza');
       const mine = R.ref(rtdb, 'fountainPlaza/' + uid);
-      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, g: me.g || null }) });
+      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
       const fail = (e) => { console.warn('분수광장 접속 실패:', e); onStatus('접속 실패 · 혼자 산책 중'); };
       let online = false, sent = '', sentAt = 0;
       const offs = [
@@ -7812,7 +7812,7 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
       const pad = (d, t, area) => `<button type="button" data-d="${d}" aria-label="${d}" style="grid-area:${area};height:44px;font-size:18px;border:2px solid #8a4a72;border-radius:8px;background:#fff;color:#4a154b;touch-action:none;user-select:none;">${t}</button>`;
       modal.innerHTML = `<div style="width:min(1100px,100%,calc((100vh - 310px) * 1.21));min-width:260px;background:#fff6fb;border-radius:14px;padding:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#4a154b;">
-          <strong>분수광장 <span id="fp-count" style="font-size:12px;font-weight:600;" aria-live="polite"></span></strong><span><button type="button" class="btn btn-soft" onclick="window.openDiceGame()">주사위 말판</button> <button type="button" id="fp-shot" class="btn btn-soft">사진찍기</button> <button type="button" id="fp-close" class="btn btn-pink">닫기</button></span></div>
+          <strong>분수광장 <span id="fp-count" style="font-size:12px;font-weight:600;" aria-live="polite"></span></strong><span><button type="button" class="btn btn-soft" onclick="window.openDiceGame()">주사위 말판</button> <button type="button" id="fp-hall" class="btn btn-soft">아이돌 오락관</button> <button type="button" id="fp-shot" class="btn btn-soft">사진찍기</button> <button type="button" id="fp-close" class="btn btn-pink">닫기</button></span></div>
         <div style="position:relative;overflow:hidden;border-radius:8px;isolation:isolate;">
           <canvas width="${VW}" height="${VH}" style="width:100%;display:block;image-rendering:pixelated;"></canvas>
           <div id="fp-me" style="position:absolute;width:${34 / VW * 100}%;aspect-ratio:64/82;pointer-events:none;line-height:0;"></div>
@@ -8203,6 +8203,10 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
           setBalloon(p.el, look?.bal);
           setItem(p.el, look?.item);
           p.seat = Number(look?.seat) || 0;
+          p.hall = look?.hall || null;
+          p.ans = look?.ans || null;
+          p.chat = look?.chat || null;
+          p.del = look?.del || null;
         }
       };
       const onLeave = (id) => {
@@ -8612,7 +8616,405 @@ if (m === GREETS.length - 1) list.appendChild([...list.children].find(v => v.tex
 const timer = setInterval(() => { if (!box.isConnected) clearInterval(timer); else render(); }, 300);
 render();
 }
-function leaveShop() { me.seat = 0; inside?.remove(); inside = null; }
+// 아이돌 오락관: 들어온 순서대로 빈 자리에 아바타가 고정돼요 (자리 번호 101~140)
+function enterHall() {
+if (inside) return;
+held.clear();
+const freeSeat = () => { const used = new Set([...others.values()].map(p => p.seat)); for (let n = 101; n <= 140; n++) if (!used.has(n)) return n; return 0; };
+me.seat = freeSeat();
+const W = [36, 34, 32, 30], RAIL = [242, 200, 162, 127];
+const xy = i => { const r = Math.floor(i / 10), w = W[r]; return [200 - 5 * w + (i % 10) * w, RAIL[r] - w * 1.08, w, RAIL[r]]; };
+const grad = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="hl-${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+let art = `<defs>${grad('bg', '#fdf0f8', '#e6e4ff')}${grad('led', '#f9a8d4', '#a5d8ff', 1, 1)}${grad('step', '#e9dcff', '#d3c4f5')}${grad('seat', '#ffd3e6', '#ffb3d1')}${grad('floor', '#fff4fa', '#ffd9ea')}${grad('beam', 'rgba(255,255,255,.75)', 'rgba(255,255,255,0)')}<radialGradient id="hl-glow"><stop stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs><rect width="400" height="330" fill="url(#hl-bg)"/>`;
+// LED 벽면
+for (let i = 0; i < 16; i++) art += `<rect x="${4 + i * 24.6}" y="-118" width="22" height="362" rx="3" fill="url(#hl-led)" opacity="${[.22, .35, .5, .28][i % 4]}"/>`;
+art += '<ellipse cx="200" cy="40" rx="170" ry="60" fill="url(#hl-glow)"/>';
+art += '<g transform="translate(0,-140)">';
+// 천장 트러스와 조명
+art += '<path d="M0 5H400M0 13H400" stroke="#c4b5e8" stroke-width="1.5"/><path d="M0 13' + Array.from({ length: 40 }, (_, i) => `L${i * 10 + 5} 5L${i * 10 + 10} 13`).join('') + '" stroke="#d8ccf2" fill="none"/>';
+[34, 82, 318, 366].forEach(x => { art += `<path d="M${x - 4} 17L${x - 34} 190H${x + 34}L${x + 4} 17Z" fill="url(#hl-beam)"/><rect x="${x - 6}" y="12" width="12" height="9" rx="2" fill="#b9a7e6" stroke="#ffffff"/><ellipse cx="${x}" cy="21" rx="4" ry="1.8" fill="#fff7c2"/>`; });
+art += '</g>';
+// 메인 전광판
+art += '<g transform="translate(0,-129)">';
+art += '<rect x="96" y="19" width="208" height="34" rx="6" fill="#ffffff" stroke="url(#hl-led)" stroke-width="2.5"/><text x="200" y="41" text-anchor="middle" font-size="17" font-weight="800" letter-spacing="2" fill="#c0397a">아이돌 오락관</text><path d="M112 48H288" stroke="#a5d8ff" stroke-width="1" opacity=".7"/>';
+art += '</g>';
+for (let r = 3; r >= 0; r--) {
+const w = W[r], y = RAIL[r], half = 5 * w + 12;
+art += `<path d="M${200 - half} ${y}H${200 + half}L${206 + half} ${y + 44}H${194 - half}Z" fill="url(#hl-step)"/>`;
+for (let c = 0; c < 10; c++) { const x = 200 - 5 * w + c * w + 3; art += `<rect x="${x}" y="${y - w * .7}" width="${w - 6}" height="${w * .75}" rx="8" fill="url(#hl-seat)"/><path d="M${x + 6} ${y - w * .7 + 2}H${x + w - 12}" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>`; }
+art += `<rect x="${200 - half}" y="${y}" width="${half * 2}" height="13" rx="3" fill="#ffffff" stroke="#d8ccf2" stroke-width=".8"/><rect x="${200 - half + 4}" y="${y + 14}" width="${half * 2 - 8}" height="2" rx="1" fill="url(#hl-led)"/>`;
+}
+// 유광 무대 바닥과 원형 무대
+art += '<path d="M0 286Q200 260 400 286V330H0Z" fill="url(#hl-floor)"/><path d="M0 286Q200 260 400 286" fill="none" stroke="url(#hl-led)" stroke-width="2.5"/><ellipse cx="200" cy="311" rx="90" ry="17" fill="url(#hl-glow)"/><ellipse cx="200" cy="312" rx="62" ry="10" fill="#fffafd" stroke="#f9a8d4" stroke-width="1.8"/><ellipse cx="200" cy="312" rx="46" ry="6.5" fill="none" stroke="#c4b5fd" stroke-width="1"/>';
+// 스튜디오 소품
+const star = (x, y, r, c) => { art += `<path d="M${Array.from({ length: 10 }, (_, i) => { const k = i % 2 ? r * .45 : r, t = Math.PI * i / 5 - Math.PI / 2; return (x + k * Math.cos(t)).toFixed(1) + ' ' + (y + k * Math.sin(t)).toFixed(1); }).join('L')}Z" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`; };
+const colors = ['#ff9cc4', '#ffd86b', '#9fd8ff', '#b9a7f5'];
+// 가랜드
+art += '<path d="M0 -112Q50 -92 100 -110M300 -110Q350 -92 400 -112" fill="none" stroke="#b9a7e6" stroke-width="1.5"/>';
+[10, 30, 50, 70].forEach((x, i) => { [x, 390 - x].forEach(px => { const y = -105 + 6 * Math.sin(Math.PI * x / 90); art += `<path d="M${px - 1} ${y}h12l-6 14Z" fill="${colors[i]}"/>`; }); });
+// TV 둘레 전구
+for (let y = -68; y <= 36; y += 13) [98, 302].forEach(x => { art += `<circle cx="${x}" cy="${y}" r="3" fill="#fff3a6" stroke="#f9a8d4"/>`; });
+// 양옆 네온 간판과 별
+[[46, '#6d8ef0'], [354, '#ff6fae']].forEach(([x, c]) => { art += `<circle cx="${x}" cy="-34" r="30" fill="#fff" stroke="${c}" stroke-width="4"/><circle cx="${x}" cy="-34" r="23" fill="none" stroke="${c}" stroke-dasharray="2 4"/>`; art += x < 200 ? `<g fill="${c}"><ellipse cx="${x - 8}" cy="-25" rx="6" ry="4.5"/><ellipse cx="${x + 9}" cy="-29" rx="6" ry="4.5"/><path d="M${x - 4} -25V-47L${x + 15} -51V-29H${x + 12}V-44L${x - 1} -41V-25Z"/></g>` : `<path d="M${x} -21C${x - 26} -37 ${x - 12} -56 ${x} -42C${x + 12} -56 ${x + 26} -37 ${x} -21Z" fill="${c}"/>`; });
+star(82, -62, 9, '#ffd86b'); star(318, -5, 9, '#ff9cc4'); star(20, 12, 7, '#9fd8ff'); star(380, -68, 7, '#b9a7f5');
+// 풍선 묶음
+[30, 370].forEach(x => { art += `<path d="M${x - 12} 46L${x} 92L${x + 12} 44M${x} 30V92" fill="none" stroke="#c4b5e8"/>`; [[-12, 40], [12, 36], [0, 22]].forEach(([dx, y], i) => { art += `<ellipse cx="${x + dx}" cy="${y}" rx="12" ry="15" fill="${colors[(i + (x > 200 ? 1 : 0)) % 4]}"/><ellipse cx="${x + dx - 4}" cy="${y - 5}" rx="3" ry="5" fill="#fff" opacity=".7"/>`; }); });
+// 방송 카메라와 스피커
+[[52, 1], [348, -1]].forEach(([x, d]) => { art += `<g transform="translate(${x} 296) scale(${d} 1)"><path d="M0 8L-12 30M0 8L12 30M0 8V30" stroke="#6b5f8f" stroke-width="2.5"/><rect x="-16" y="-10" width="30" height="19" rx="4" fill="#8f7fc0"/><path d="M14 -6L27 -12V11L14 5Z" fill="#4d436e"/><circle cx="-7" cy="-15" r="6" fill="#b9a7e6"/><circle cx="6" cy="-15" r="6" fill="#b9a7e6"/><circle cx="-10" cy="-4" r="2.5" fill="#ff4d6d"/></g>`; });
+[104, 278].forEach(x => { art += `<rect x="${x}" y="294" width="18" height="30" rx="3" fill="#4d436e"/><circle cx="${x + 9}" cy="302" r="4" fill="#b9a7e6"/><circle cx="${x + 9}" cy="315" r="6" fill="#b9a7e6"/>`; });
+// 색종이
+for (let i = 0; i < 36; i++) { const x = i % 2 ? 8 + (i * 29) % 82 : 310 + (i * 23) % 82; art += `<rect x="${x}" y="${-90 + (i * 47) % 180}" width="3" height="6" rx="1" fill="${colors[i % 4]}" transform="rotate(${i * 37} ${x} ${-90 + (i * 47) % 180})"/>`; }
+const at = (x, y, w) => `position:absolute;left:${x / 4}%;top:${(y + 140) / 4.7}%;width:${w / 4}%;aspect-ratio:64/82;line-height:0;`;
+const mc = `<svg viewBox="-32 -56 64 82" width="100%" height="100%" aria-hidden="true">${buildAvatarFigureSvg('long', 'smile', '#cfc9c3', shadeHexColor('#cfc9c3', -28), '#6b6258', '#6b6258', '#334155', { face: 'monocleF' }, '#d9a441', 'front5', false, true, 'out5', '', '#fff1f2', '', 'smile', 'V', 'hbk4', 'none', 'shoe2', 'pov', 'hl3')}</svg>`;
+inside = document.createElement('div');
+inside.style.cssText = 'position:absolute;inset:0;z-index:4;display:flex;overflow:auto;padding:6px;background:rgba(74,21,75,.55);';
+const inp = 'width:100%;box-sizing:border-box;padding:6px;border:2px solid #f9a8d4;border-radius:8px;font:inherit;font-size:12px;margin-bottom:4px;';
+const panel = isAdminUser ? `<aside style="text-align:left;font-size:12px;background:#fff;border-radius:12px;padding:8px;">
+<b>노래 틀기</b><input data-url placeholder="유튜브 링크" style="${inp}"><button type="button" class="btn btn-soft" data-play>틀기</button> <button type="button" class="btn btn-soft" data-stop>끄기</button> <a href="https://www.youtube.com/" target="_blank" rel="noopener">찾기</a><hr>
+<b>모노클 오빠 대사</b><textarea data-line rows="3" maxlength="200" style="${inp}"></textarea><button type="button" class="btn btn-soft" data-say>말하기</button><hr>
+<b>문제 출제</b><textarea data-q rows="3" maxlength="200" placeholder="문제" style="${inp}"></textarea><input data-a maxlength="60" placeholder="정답 (여러 개는 /로 구분)" style="${inp}"><button type="button" class="btn btn-soft" data-ask>출제</button> <button type="button" class="btn btn-soft" data-answer>정답 공개</button> <button type="button" class="btn btn-soft" data-clear>지우기</button><hr><b>팀 나누기</b><br><button type="button" class="btn btn-soft" data-team>랜덤 팀 뽑기</button><hr><button type="button" class="btn btn-pink" data-end style="width:100%;">오락관 끝내기</button></aside>` : '';
+inside.innerHTML = `<div style="margin:auto;width:min(1200px,100%);box-sizing:border-box;background:#fff0f8;border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-start;color:#4a154b;">
+<div class="hl-left" style="flex:1 1 210px;max-width:250px;display:flex;flex-direction:column;gap:8px;">${panel}</div><div style="flex:1 1 320px;max-width:max(320px,calc((100vh - 130px) * .85));text-align:center;">
+<div style="border:14px solid #3d3552;border-bottom-width:22px;border-radius:22px;box-shadow:0 0 0 3px #c4b5fd,inset 0 0 0 2px #fff;overflow:hidden;"><div style="position:relative;"><svg viewBox="0 -140 400 470" style="width:100%;display:block;"><rect y="-140" width="400" height="141" fill="#fdf0f8"/>${art}<rect x="104" y="-73" width="192" height="112" rx="10" fill="#3d3552"/><rect x="110" y="-68" width="180" height="101" fill="#1f1933"/><circle cx="200" cy="36" r="1.8" fill="#ff7eb3"/></svg>
+<div data-screen style="position:absolute;left:27.5%;top:15.3%;width:45%;height:21.5%;display:flex;flex-direction:column;overflow:hidden;color:#fff;"><div data-quiz style="display:none;flex:1;min-height:0;overflow:auto;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:2px 6px;font-size:clamp(10px,1.6vw,15px);font-weight:800;line-height:1.35;white-space:pre-wrap;"></div><div data-video style="display:none;flex:2;min-height:0;"></div><div data-idle style="margin:auto;font-size:12px;font-weight:800;">ON AIR</div></div>
+<div data-mc style="${at(174, 248, 52)}z-index:2;">${mc}</div><div style="position:absolute;left:50%;top:96%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800;padding:0 8px;border-radius:8px;background:#fff;">MC 모노클 오빠</div>
+<div data-seats></div></div></div>
+<p role="status" style="margin:4px 0;font-size:12px;font-weight:700;">${me.seat ? (me.seat - 100) + '번 자리에 앉았어요' : '자리가 모두 찼어요'}</p><div data-ex style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:6px;"></div><button type="button" data-leave class="btn btn-pink">나가기</button></div><style>@media (max-width:820px){.hl-left{order:1}.hl-right{order:2}}</style><div class="hl-right" style="flex:1 1 210px;max-width:250px;display:flex;flex-direction:column;gap:8px;"><aside style="background:#fff;border-radius:12px;padding:8px;font-size:12px;"><div data-board></div><div data-form style="display:none;margin-top:8px;"><b>우리 팀 답</b><input data-mine maxlength="60" style="${inp}"><button type="button" class="btn btn-pink" data-send>제출</button></div></aside><section aria-label="오락관 채팅" style="background:#fff;border:2px solid #f9a8d4;border-radius:12px;padding:8px;text-align:left;font-size:12px;"><b data-chat-title style="display:block;text-align:center;font-size:14px;">팀 채팅</b><div data-log role="log" style="height:260px;overflow-y:auto;overflow-wrap:anywhere;margin:6px 0;padding:4px 6px;border-radius:8px;background:#fff6fb;line-height:1.6;"></div>${isAdminUser ? '<select data-to aria-label="보낼 팀" disabled style="width:100%;margin-bottom:4px;padding:5px;border:2px solid #f9a8d4;border-radius:8px;font:inherit;font-size:12px;"></select>' : ''}<div style="display:flex;gap:4px;"><button type="button" class="btn btn-soft" data-mega aria-pressed="false" style="padding:4px 8px;font-size:12px;white-space:nowrap;">확성기</button><input data-chat disabled aria-label="채팅 입력" maxlength="80" autocomplete="off" placeholder="팀이 정해지면 채팅할 수 있어요" style="flex:1;min-width:0;padding:6px;border:2px solid #f9a8d4;border-radius:8px;font:inherit;font-size:12px;"><button type="button" class="btn btn-pink" data-chat-send disabled style="padding:4px 10px;font-size:12px;">보내기</button></div></section></div></div>`;
+modal.appendChild(inside);
+inside.querySelector('[data-leave]').onclick = leaveShop;
+const box = inside, layer = box.querySelector('[data-seats]');
+const setHall = o => { me.hall = { ...(me.hall || {}), ...o }; render(); };
+if (isAdminUser) {
+const val = k => box.querySelector(`[data-${k}]`).value.trim();
+const on = (k, f) => { box.querySelector(`[data-${k}]`).onclick = f; };
+on('play', () => {
+const id = val('url').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)?.[1];
+if (!id) { box.querySelector('[role=status]').textContent = '유튜브 영상 링크를 확인해 주세요'; return; }
+if (location.protocol === 'file:') { box.querySelector('[role=status]').textContent = '파일을 직접 열면 유튜브가 재생되지 않아요. 배포한 주소에서 틀어 주세요'; return; }
+setHall({ yt: id, q: '', a: '', end: 0 });
+});
+on('stop', () => setHall({ yt: '' }));
+on('say', () => val('line') && setHall({ say: val('line'), sid: Date.now() }));
+on('ask', () => val('q') && setHall({ q: val('q'), a: '', yt: '', qid: Date.now(), end: 0 }));
+on('answer', () => {
+const a = val('a');
+if (!me.hall?.q || me.hall.a || !a) return;   // 한 번 공개한 문제는 다시 채점하지 않아요
+render();
+const norm = s => String(s).toLowerCase().replace(/[\s.,!?~'"’‘“”]/g, '');
+const ok = a.split('/').map(norm).filter(Boolean);
+const teams = me.hall.teams?.map((t, i) => latest[i] && ok.includes(norm(latest[i])) ? { m: t.m, s: t.s + 10 } : t);
+setHall(teams ? { a, teams } : { a });
+});
+on('clear', () => setHall({ q: '', a: '', end: 0 }));
+on('end', () => {
+if (!me.hall?.teams?.length) { box.querySelector('[role=status]').textContent = '팀을 먼저 뽑아 주세요'; return; }
+if (!confirm('오락관을 끝내고 1등 팀을 발표할까요?')) return;
+setHall({ end: Date.now(), q: '', a: '', yt: '' });
+});
+on('team', () => {
+const names = [...others.values()].filter(p => p.seat > 100).map(p => p.tag.textContent);
+if (!names.length) { box.querySelector('[role=status]').textContent = '팀을 나눌 참가자가 없어요'; return; }
+if (me.hall?.teams?.some(t => t.s) && !confirm('점수를 지우고 팀을 새로 뽑을까요?')) return;
+for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
+const teams = Array.from({ length: Math.ceil(names.length / 4) }, () => ({ m: [], s: 0 }));
+names.forEach((n, i) => teams[i % teams.length].m.push(n));
+setHall({ teams, tid: Date.now(), end: 0 });
+});
+}
+const screen = box.querySelector('[data-screen]');
+const [quiz, video, idle] = screen.children;
+const board = box.querySelector('[data-board]');
+const EX_NAME = { smile: '기본', angry: '화남', sad: '슬픔', sleepy: '잠듦', excited: '신남', bored: '따분', squint: '><' };
+WR_EXPRESSIONS.forEach(e => {
+const b = document.createElement('button');
+b.type = 'button'; b.className = 'btn btn-soft'; b.textContent = EX_NAME[e.id] || e.id;
+b.onclick = () => {
+me.ex = e.id === 'smile' ? '' : e.id;
+who.innerHTML = wrPkSvg(me.ex ? { expr: e.id, brow: FP_BROW[e.id], mouth: FP_MOUTH[e.id] } : {}, '-32 -56 64 82').replace('<svg ', '<svg width="100%" height="100%" ');
+setBalloon(who, me.bal); setItem(who, me.item);
+render();
+};
+box.querySelector('[data-ex]').appendChild(b);
+});
+// 채팅: 내 마지막 말을 접속 상태에 실어 보내고, 받은 말을 화면에 쌓아요
+const log = box.querySelector('[data-log]'), chatIn = box.querySelector('[data-chat]');
+const heardChat = new Map([...others.values()].filter(p => p.chat).map(p => [p.uid, p.chat.id])); // 입장 전 대화는 건너뛰어요
+const addChat = (name, text, mine, when) => {
+const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
+const row = document.createElement('div'), who3 = document.createElement('b');
+who3.textContent = name + ' '; who3.style.color = mine ? '#c0397a' : '#2b7fc4';
+row.append(who3, String(text).slice(0, 80));
+if (when) {
+const t = document.createElement('small');
+t.textContent = ' ' + when; t.style.opacity = '.55';
+row.appendChild(t);
+}
+log.appendChild(row);
+while (log.children.length > 100) log.firstChild.remove();
+if (mine || atEnd) log.scrollTop = log.scrollHeight;
+return row;
+};
+let chatAt = 0, mega = false;
+const myUid = currentUser?.uid || 'me';
+const addDel = (row, key) => { // 내 메시지, 관리자는 모든 메시지에 삭제 버튼
+row.dataset.k = key;
+if (!isAdminUser && !key.startsWith(myUid + ':')) return;
+const del = document.createElement('button');
+del.type = 'button'; del.textContent = '삭제';
+del.style.cssText = 'margin-left:4px;padding:0 4px;border:0;background:none;color:#be123c;font:inherit;font-size:11px;text-decoration:underline;cursor:pointer;';
+del.onclick = () => {
+if (!confirm('이 메시지를 삭제할까요?')) return;
+row.remove();
+me.chatDel = { a: isAdminUser, k: [...(me.chatDel?.k || []), key].slice(-10) };
+};
+row.appendChild(del);
+};
+const readDel = list => list.forEach(p => (Array.isArray(p.del?.k) ? p.del.k : []).forEach(key => {
+if (!p.del.a && !String(key).startsWith(p.uid + ':')) return;
+[...log.children].find(r => r.dataset.k === key)?.remove();
+}));
+const megaBtn = box.querySelector('[data-mega]');
+const lockChat = () => { // 확성기를 켜면 팀이 정해지기 전에도 입력할 수 있어요
+const team = isAdminUser ? toState : chatKey;
+chatIn.disabled = box.querySelector('[data-chat-send]').disabled = !mega && !team;
+chatIn.placeholder = mega ? '모두에게 외치기' : !team ? '확성기를 켜면 말할 수 있어요' : isAdminUser ? '관리자 메시지' : '우리 팀에게 메시지';
+};
+megaBtn.onclick = () => {
+mega = !mega;
+megaBtn.setAttribute('aria-pressed', mega);
+megaBtn.style.background = mega ? '#ffe680' : '';
+lockChat();
+chatIn.focus();
+};
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 확성기: 내 자리 아바타가 폴짝 뛰고, 모노클 오빠처럼 대사창에 지금 표정 그대로 나와요
+const shout = (name, text, avatar, seat) => {
+if (!still) cells[seat]?.a.animate([0, -38, 0, -22, 0].map(y => ({ translate: '0 ' + y + '%' })), { duration: 800, easing: 'ease-out' });
+box.querySelector('[data-talk]')?.remove();
+playClick();
+const d = document.createElement('div');
+d.dataset.talk = '';
+d.style.cssText = 'position:absolute;left:0;right:0;bottom:0;z-index:5;height:48%;display:flex;align-items:flex-end;gap:6px;padding:8px;cursor:pointer;';
+d.innerHTML = `<div style="flex:none;position:relative;width:34%;max-height:100%;aspect-ratio:64/82;line-height:0;">${avatar}</div><div style="flex:1;min-width:0;max-height:100%;overflow:auto;box-sizing:border-box;margin-bottom:10px;padding:6px 10px;background:#fff;border:2px solid #f9a8d4;border-radius:12px;color:#4a154b;text-align:center;line-height:1.5;overflow-wrap:anywhere;"><b style="color:#c0397a;"></b><div style="white-space:pre-wrap;font-weight:700;"></div><small>눌러서 닫기</small></div>`;
+d.lastElementChild.children[0].textContent = name;
+d.lastElementChild.children[1].textContent = String(text).slice(0, 80);
+d.onclick = () => d.remove();
+setTimeout(() => d.remove(), 6000);
+layer.parentNode.appendChild(d);
+};
+const heardMega = new Map([...others.values()].filter(p => p.chat).map(p => [p.uid, p.chat.id]));
+const readMega = list => list.forEach(p => {
+if (!p.chat?.mega || !(p.seat > 100) || heardMega.get(p.uid) === p.chat.id) return;
+heardMega.set(p.uid, p.chat.id);
+if (!chatKey) addDel(addChat(p.tag.textContent, p.chat.x, false), p.uid + ':' + p.chat.id);
+shout(p.tag.textContent, p.chat.x, p.el.innerHTML, p.seat - 101);
+});
+// 끝내기: 무대 위에 폭죽
+let ended = 0;
+const fireworks = () => {
+if (still) return;
+const host = layer.parentNode, cv = document.createElement('canvas');
+cv.width = 400; cv.height = 470;
+cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;';
+host.appendChild(cv);
+const c = cv.getContext('2d'), colors = ['#ff4d8d', '#ffb300', '#3ba7ff', '#8b5cf6', '#22c55e'];
+const shells = Array.from({ length: 12 }, (_, i) => ({ at: i * 380, x: 60 + Math.random() * 280, y: 50 + Math.random() * 220, color: colors[i % colors.length] }));
+let start = 0;
+const draw = now => {
+start ||= now;
+const t = now - start;
+c.clearRect(0, 0, 400, 470);
+shells.forEach(f => {
+const q = (t - f.at) / 1100;
+if (q < 0 || q > 1) return;
+c.globalAlpha = 1 - q * q; c.fillStyle = f.color;
+for (let n = 0; n < 36; n++) {
+const a = n / 36 * Math.PI * 2, r = (n % 2 ? 90 : 60) * (1 - (1 - q) ** 3);
+c.beginPath(); c.arc(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r + q * q * 30, 3.2, 0, 7); c.fill();
+}
+});
+if (t < 5500 && cv.isConnected) requestAnimationFrame(draw); else cv.remove();
+};
+requestAnimationFrame(draw);
+};
+const sendChat = () => {
+const x = chatIn.value.trim();
+let team = isAdminUser ? toSel.value : chatKey;
+if (mega) team = team ? team.split('-')[0] + '-all' : 'all'; // 확성기는 팀이 없어도 쓸 수 있어요
+if (!team || !x || Date.now() - chatAt < 700) return; // 연속 도배 방지
+chatAt = Date.now();
+me.chat = { id: chatAt, x, team, admin: isAdminUser, mega };
+if (mega) shout(myName, x, who.innerHTML, me.seat - 101);
+chatIn.value = '';
+if (!kept) addDel(addChat(isAdminUser ? `[${teamLabel(team)}] ${myName}` : myName, x, true), myUid + ':' + chatAt);
+if (chatRef) addDoc(chatRef, { uid: currentUser.uid, name: myName, text: x, at: chatAt, team, admin: isAdminUser }).catch(err => {
+console.warn('채팅 저장 실패 (Firestore 규칙에 hall_chat을 추가해 주세요):', err);
+if (kept) { box.querySelector('[role=status]').textContent = '메시지를 저장하지 못했어요'; chatIn.value = x; }
+});
+};
+box.querySelector('[data-chat-send]').onclick = () => { sendChat(); chatIn.focus(); };
+chatIn.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); sendChat(); } };
+// 채팅 기록: 저장소를 읽을 수 있으면 최근 100개를 불러오고, 못 읽으면 지금 오가는 말만 보여 줘요
+const chatRef = currentUser && isFirebaseReady && db ? collection(db, 'hall_chat') : null;
+// 아이돌은 우리 팀 대화만, 관리자는 모든 팀 대화를 보기만 해요 (팀이 정해지기 전에는 입력 잠금)
+let kept = false, chatKey = '', stopChat = null;
+const teamLabel = key => { const n = String(key || '').split('-')[1]; return !n || n === 'all' ? '전체' : (Number(n) + 1) + '팀'; };
+const toSel = box.querySelector('[data-to]');
+let toState = '';
+const syncTo = (tid, count) => { // 관리자: 팀이 뽑히면 받는 팀 목록을 채우고 입력을 열어요
+const state = tid && count ? tid + ':' + count : '';
+if (state === toState) return;
+toState = state;
+toSel.replaceChildren(...(state ? [new Option('전체 팀에게', tid + '-all'), ...Array.from({ length: count }, (_, i) => new Option((i + 1) + '팀에게', tid + '-' + i))] : []));
+toSel.disabled = chatIn.disabled = box.querySelector('[data-chat-send]').disabled = !state;
+chatIn.placeholder = state ? '관리자 메시지' : '팀이 정해지면 채팅할 수 있어요';
+};
+const syncChat = (tid, myTeam) => {
+const key = isAdminUser ? 'admin' : tid && myTeam >= 0 ? tid + '-' + myTeam : '';
+if (key === chatKey) return;
+chatKey = key;
+stopChat?.(); stopChat = null; kept = false; me.chat = null;
+log.replaceChildren(); chatIn.value = '';
+if (!isAdminUser) {
+const locked = !key;
+chatIn.disabled = box.querySelector('[data-chat-send]').disabled = locked;
+chatIn.placeholder = key ? '우리 팀에게 메시지' : '팀이 정해지면 채팅할 수 있어요';
+}
+box.querySelector('[data-chat-title]').textContent = isAdminUser ? '전체 팀 채팅' : key ? (myTeam + 1) + '팀 채팅' : '팀 채팅';
+if (!key || !chatRef) return;
+const q2 = isAdminUser ? query(chatRef, orderBy('at', 'desc'), limit(100)) : query(chatRef, where('team', 'in', [key, tid + '-all']));
+stopChat = serverSnap(q2, snap => {
+if (key !== chatKey) return;
+const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 24, first = !kept, top = log.scrollTop;
+kept = true;
+log.replaceChildren();
+[...snap.docs].sort((a, b) => a.data().at - b.data().at).slice(-100).forEach(item => {
+const m = item.data(), d = new Date(Number(m.at) || 0);
+const row = addChat((m.team && (isAdminUser || m.team.endsWith('-all')) ? `[${teamLabel(m.team)}] ` : '') + String(m.name || '아이돌').slice(0, 20), m.text, m.uid === currentUser.uid, `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`);
+if (m.uid === currentUser.uid || isAdminUser) { // 내 메시지, 관리자는 모든 메시지
+const del = document.createElement('button');
+del.type = 'button'; del.textContent = '삭제';
+del.setAttribute('aria-label', '메시지 삭제: ' + String(m.text).slice(0, 80));
+del.style.cssText = 'margin-left:4px;padding:0 4px;border:0;background:none;color:#be123c;font:inherit;font-size:11px;text-decoration:underline;cursor:pointer;';
+del.onclick = () => {
+if (!confirm('이 메시지를 삭제할까요?')) return;
+deleteDoc(doc(db, 'hall_chat', item.id)).catch(err => {
+console.warn('채팅 삭제 실패:', err);
+box.querySelector('[role=status]').textContent = '삭제하지 못했어요. Firestore 규칙을 확인해 주세요';
+});
+};
+row.appendChild(del);
+}
+});
+log.scrollTop = first || atEnd ? log.scrollHeight : top;
+}, err => { kept = false; console.warn('채팅 기록을 불러오지 못했어요 (Firestore 규칙에 hall_chat을 추가해 주세요):', err); });
+};
+const readChat = list => !kept && list.forEach(p => {
+if (!p.chat || !(p.seat > 100) || !chatKey || (!isAdminUser && p.chat.team !== chatKey && p.chat.team !== chatKey.split('-')[0] + '-all') || heardChat.get(p.uid) === p.chat.id) return;
+heardChat.set(p.uid, p.chat.id);
+addDel(addChat((isAdminUser || String(p.chat.team).endsWith('-all') ? `[${teamLabel(p.chat.team)}] ` : '') + p.tag.textContent, p.chat.x, false), p.uid + ':' + p.chat.id);
+});
+let drawn = null;
+const form = box.querySelector('[data-form]'), mineIn = form.querySelector('[data-mine]');
+let formQ = 0, latest = [];
+const send = () => {
+const x = mineIn.value.trim(), qid = formQ;
+if (!x || !qid) return;
+me.ans = { qid, x: x.slice(0, 60), t: Date.now() };
+box.querySelector('[role=status]').textContent = '답을 제출했어요';
+render();
+};
+form.querySelector('[data-send]').onclick = send;
+mineIn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); send(); } };
+board.onclick = e => {
+const b = e.target.closest('button[data-i]');
+if (!b || !isAdminUser || !me.hall?.teams) return;
+setHall({ teams: me.hall.teams.map((t, i) => i === +b.dataset.i ? { m: t.m, s: t.s + +b.dataset.d } : t) });
+};
+let playing = '', heard = 0, line = '';
+const talk = () => {
+box.querySelector('[data-talk]')?.remove();
+playClick();
+const d = document.createElement('div');
+d.dataset.talk = '';
+d.style.cssText = 'position:absolute;left:0;right:0;bottom:0;z-index:5;height:48%;display:flex;align-items:flex-end;gap:6px;padding:8px;cursor:pointer;';
+d.innerHTML = `${window.GP_MONOCLE_OPPA ? `<img src="${window.GP_MONOCLE_OPPA}" alt="모노클 오빠" style="flex:none;max-width:34%;max-height:100%;object-fit:contain;object-position:left bottom;">` : ''}<div style="flex:1;min-width:0;max-height:100%;overflow:auto;box-sizing:border-box;margin-bottom:10px;padding:6px 10px;background:#fff;border:2px solid #f9a8d4;border-radius:12px;color:#4a154b;text-align:center;line-height:1.5;font-size:12px;"><b style="color:#2b7fc4;">모노클 오빠</b><br><strong style="font-size:14px;">스타일리쉬! 터프! 가이!</strong><br>환영합니다! 여기는 여러분이 오늘 ‘아이돌 오락관’을 촬영하게 될 스튜디오입니다.<br><small>눌러서 닫기</small></div>`;
+if (line) { const t = d.lastElementChild; t.innerHTML = '<b style="color:#2b7fc4;">모노클 오빠</b><div style="white-space:pre-wrap;"></div><small>눌러서 닫기</small>'; t.children[1].textContent = line; }
+d.onclick = () => d.remove();
+box.querySelector('[data-seats]').parentNode.appendChild(d);
+};
+const cells = Array.from({ length: 40 }, (_, i) => {
+const [x, y, w, rail] = xy(i), a = document.createElement('div'), t = document.createElement('div');
+a.style.cssText = at(x, y, w) + 'clip-path:inset(-20% -10% 16% -10%);';
+t.style.cssText = `position:absolute;left:${x / 4}%;top:${(rail + 140) / 4.7}%;width:${w / 4}%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:9px;line-height:1.4;color:#4a154b;`;
+layer.prepend(a); layer.append(t);
+return { a, t, sig: '' };
+});
+const render = () => {
+const list = [...others.values()];
+const cur = k => (me.hall ? me.hall[k] : list.find(p => p.hall)?.hall[k]) || '';
+const yt = /^[\w-]{11}$/.test(cur('yt')) ? cur('yt') : '';
+if (yt !== playing) { playing = yt; video.innerHTML = yt ? `<iframe src="https://www.youtube.com/embed/${yt}?autoplay=1&playsinline=1" title="오락관 전광판" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;"></iframe>` : ''; }
+const q = String(cur('q')).slice(0, 200), a = String(cur('a')).slice(0, 60);
+const end = Number(cur('end')) || 0, all = Array.isArray(cur('teams')) ? cur('teams').slice(0, 14) : [];
+const best = Math.max(0, ...all.map(t => Number(t?.s) || 0));
+const win = all.map((t, i) => ({ i, t })).filter(v => (Number(v.t?.s) || 0) === best);
+const text = end && win.length
+? `${win.length > 1 ? '공동 ' : ''}1등 ${win.map(v => v.i + 1 + '팀').join(', ')} (${best}점)\n${win.map(v => (v.t?.m || []).join(', ')).join('\n')}`
+: q && 'Q. ' + q + (a ? '\n정답: ' + a : '');
+if (end && end !== ended) { ended = end; fireworks(); }
+if (quiz.textContent !== text) quiz.textContent = text;
+quiz.style.display = text ? 'flex' : 'none';
+video.style.display = yt ? 'block' : 'none';
+idle.style.display = text || yt ? 'none' : '';
+const teams = Array.isArray(cur('teams')) ? cur('teams').slice(0, 14) : [];
+const qid = q ? Number(cur('qid')) || 0 : 0;
+if (qid !== formQ) { formQ = qid; mineIn.value = ''; }
+const myTeam = teams.findIndex(t => t?.m?.includes(myName));
+syncChat(Number(cur('tid')) || 0, myTeam);
+if (isAdminUser) syncTo(Number(cur('tid')) || 0, teams.length);
+readChat(list);
+form.style.display = qid && !a && myTeam >= 0 ? 'block' : 'none';
+// 팀원 중 마지막으로 낸 답이 그 팀의 답이에요
+const sent = [{ n: myName, ans: me.ans }, ...list.map(p => ({ n: p.tag.textContent, ans: p.ans }))].filter(v => qid && v.ans?.qid === qid);
+const answers = teams.map(t => sent.filter(v => t?.m?.includes(v.n)).sort((x, y) => y.ans.t - x.ans.t)[0]?.ans.x || '');
+latest = answers;
+const key = JSON.stringify([teams, qid, answers, !!a]);
+if (key !== drawn) {
+drawn = key;
+board.innerHTML = '<b style="display:block;text-align:center;font-size:14px;">점수표</b>' + (teams.length ? '' : '<p style="text-align:center;">아직 팀이 없어요</p>');
+teams.forEach((t, i) => {
+const row = document.createElement('div');
+row.style.cssText = 'margin-top:6px;padding:6px;border-radius:8px;background:' + ['#ffe4ef', '#e6e4ff', '#e0f2fe', '#fff6cc'][i % 4] + ';';
+row.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:800;"><span>${i + 1}팀</span><span>${Number(t?.s) || 0}점</span></div><div></div>` + (isAdminUser ? `<button type="button" class="btn btn-soft" data-i="${i}" data-d="10">+10</button> <button type="button" class="btn btn-soft" data-i="${i}" data-d="-10">-10</button>` : '');
+row.children[1].textContent = (Array.isArray(t?.m) ? t.m : []).join(', ');
+if (qid) {
+const line2 = document.createElement('div');
+line2.style.cssText = 'margin:4px 0;padding:3px 6px;border-radius:6px;background:#fff;font-weight:700;overflow-wrap:anywhere;';
+line2.textContent = !answers[i] ? '답변 대기 중' : isAdminUser || a || i === myTeam ? '답: ' + String(answers[i]).slice(0, 60) : '제출 완료';
+row.children[1].after(line2);
+}
+board.appendChild(row);
+});
+}
+const sid = cur('sid');
+if (sid && sid !== heard) { heard = sid; line = String(cur('say')).slice(0, 200); talk(); }
+if (me.seat && list.some(p => p.seat === me.seat && String(p.uid) < String(currentUser?.uid))) me.seat = freeSeat();
+cells.forEach((c, i) => {
+const mine = me.seat === 101 + i, p = mine ? null : list.find(v => v.seat === 101 + i);
+const html = mine ? who.innerHTML : p ? p.el.innerHTML : '';
+if (c.sig !== html) c.a.innerHTML = c.sig = html;
+c.t.textContent = mine ? myName : p ? p.tag.textContent : String(i + 1);
+});
+lockChat();
+readMega(list);
+readDel(list);
+};
+const timer = setInterval(() => { if (!box.isConnected) { clearInterval(timer); stopChat?.(); } else render(); }, 500);
+render();
+}
+modal.querySelector('#fp-hall').onclick = enterHall;
+function leaveShop() { me.seat = 0; me.hall = null; me.ans = null; me.chat = null; me.chatDel = null; inside?.remove(); inside = null; }
 function enterShop({ shop }) {
 held.clear();
 inside = document.createElement('div');
