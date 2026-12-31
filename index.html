@@ -8686,7 +8686,7 @@ inside.innerHTML = `<div style="margin:auto;width:min(1200px,100%);box-sizing:bo
 <div data-screen style="position:absolute;left:27.5%;top:15.3%;width:45%;height:21.5%;display:flex;flex-direction:column;overflow:hidden;color:#fff;"><div data-quiz style="display:none;flex:1;min-height:0;overflow:auto;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:2px 6px;font-size:clamp(10px,1.6vw,15px);font-weight:800;line-height:1.35;white-space:pre-wrap;"></div><div data-video style="display:none;flex:2;min-height:0;"></div><div data-idle style="margin:auto;font-size:12px;font-weight:800;">ON AIR</div></div>
 <div data-mc style="${at(174, 248, 52)}z-index:2;">${mc}</div><div style="position:absolute;left:50%;top:96%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800;padding:0 8px;border-radius:8px;background:#fff;">MC 모노클 오빠</div>
 <div data-seats></div></div></div>
-<p role="status" style="margin:4px 0;font-size:12px;font-weight:700;">${me.seat ? (me.seat - 100) + '번 자리에 앉았어요' : '자리가 모두 찼어요'}</p><div data-ex style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:6px;"></div><button type="button" data-leave class="btn btn-pink">나가기</button></div><style>@media (max-width:820px){.hl-left{order:1}.hl-right{order:2}}</style><div class="hl-right" style="flex:1 1 210px;max-width:250px;display:flex;flex-direction:column;gap:8px;"><aside style="background:#fff;border-radius:12px;padding:8px;font-size:12px;"><div data-board></div><div data-form style="display:none;margin-top:8px;"><b>우리 팀 답</b><input data-mine maxlength="60" style="${inp}"><button type="button" class="btn btn-pink" data-send>제출</button></div></aside><section aria-label="오락관 채팅" style="background:#fff;border:2px solid #f9a8d4;border-radius:12px;padding:8px;text-align:left;font-size:12px;"><b data-chat-title style="display:block;text-align:center;font-size:14px;">팀 채팅</b><div data-log role="log" style="height:260px;overflow-y:auto;overflow-wrap:anywhere;margin:6px 0;padding:4px 6px;border-radius:8px;background:#fff6fb;line-height:1.6;"></div>${isAdminUser ? '<select data-to aria-label="보낼 팀" disabled style="width:100%;margin-bottom:4px;padding:5px;border:2px solid #f9a8d4;border-radius:8px;font:inherit;font-size:12px;"></select>' : ''}<div style="display:flex;gap:4px;"><button type="button" class="btn btn-soft" data-mega aria-pressed="false" style="padding:4px 8px;font-size:12px;white-space:nowrap;">확성기</button><input data-chat disabled aria-label="채팅 입력" maxlength="80" autocomplete="off" placeholder="팀이 정해지면 채팅할 수 있어요" style="flex:1;min-width:0;padding:6px;border:2px solid #f9a8d4;border-radius:8px;font:inherit;font-size:12px;"><button type="button" class="btn btn-pink" data-chat-send disabled style="padding:4px 10px;font-size:12px;">보내기</button></div></section></div></div>`;
+<p role="status" style="margin:4px 0;font-size:12px;font-weight:700;">${me.seat ? (me.seat - 100) + '번 자리에 앉았어요' : '자리가 모두 찼어요'}</p><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 8px;font-size:12px;font-weight:700;"><label for="hl-vol">노래 소리</label><input id="hl-vol" data-vol type="range" min="0" max="100" step="5" style="width:180px;max-width:50%;"><span data-vol-num style="min-width:34px;text-align:right;"></span></div><div data-ex style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:6px;"></div><button type="button" data-leave class="btn btn-pink">나가기</button></div><style>@media (max-width:820px){.hl-left{order:1}.hl-right{order:2}}</style><div class="hl-right" style="flex:1 1 210px;max-width:250px;display:flex;flex-direction:column;gap:8px;"><aside style="background:#fff;border-radius:12px;padding:8px;font-size:12px;"><div data-board></div><div data-form style="display:none;margin-top:8px;"><b>우리 팀 답</b><input data-mine maxlength="60" style="${inp}"><button type="button" class="btn btn-pink" data-send>제출</button></div></aside><section aria-label="오락관 채팅" style="background:#fff;border:2px solid #f9a8d4;border-radius:12px;padding:8px;text-align:left;font-size:12px;"><b data-chat-title style="display:block;text-align:center;font-size:14px;">팀 채팅</b><div data-log role="log" style="height:260px;overflow-y:auto;overflow-wrap:anywhere;margin:6px 0;padding:4px 6px;border-radius:8px;background:#fff6fb;line-height:1.6;"></div>${isAdminUser ? '<select data-to aria-label="보낼 팀" disabled style="width:100%;margin-bottom:4px;padding:5px;border:2px solid #f9a8d4;border-radius:8px;font:inherit;font-size:12px;"></select>' : ''}<div style="display:flex;gap:4px;"><button type="button" class="btn btn-soft" data-mega aria-pressed="false" style="padding:4px 8px;font-size:12px;white-space:nowrap;">확성기</button><input data-chat disabled aria-label="채팅 입력" maxlength="80" autocomplete="off" placeholder="팀이 정해지면 채팅할 수 있어요" style="flex:1;min-width:0;padding:6px;border:2px solid #f9a8d4;border-radius:8px;font:inherit;font-size:12px;"><button type="button" class="btn btn-pink" data-chat-send disabled style="padding:4px 10px;font-size:12px;">보내기</button></div></section></div></div>`;
 modal.appendChild(inside);
 inside.querySelector('[data-leave]').onclick = leaveShop;
 const box = inside, layer = box.querySelector('[data-seats]');
@@ -8940,6 +8940,23 @@ if (!b || !isAdminUser || !me.hall?.teams) return;
 setHall({ teams: me.hall.teams.map((t, i) => i === +b.dataset.i ? { m: t.m, s: t.s + +b.dataset.d } : t) });
 };
 let playing = '', heard = 0, line = '';
+// 노래 소리 크기: 각자 화면에서만 바뀌고, 이 기기에 기억해요
+const volIn = box.querySelector('[data-vol]'), volNum = box.querySelector('[data-vol-num]');
+let savedVol = 100; try { const v = localStorage.getItem('gp_hall_vol'); if (v !== null) savedVol = Number(v); } catch (_) {}
+volIn.value = savedVol; volNum.textContent = volIn.value;
+const applyVol = () => {
+const w = video.querySelector('iframe')?.contentWindow;
+if (!w) return;
+const cmd = (func, args = []) => w.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube.com');
+const v = Number(volIn.value);
+cmd('setVolume', [v]);
+cmd(v ? 'unMute' : 'mute');
+};
+volIn.oninput = () => {
+volNum.textContent = volIn.value;
+try { localStorage.setItem('gp_hall_vol', volIn.value); } catch (_) {}
+applyVol();
+};
 const talk = () => {
 box.querySelector('[data-talk]')?.remove();
 playClick();
@@ -8962,7 +8979,7 @@ const render = () => {
 const list = [...others.values()];
 const cur = k => (me.hall ? me.hall[k] : list.find(p => p.hall)?.hall[k]) || '';
 const yt = /^[\w-]{11}$/.test(cur('yt')) ? cur('yt') : '';
-if ((me.hall || list.some(p => p.hall)) && yt !== playing) { playing = yt; video.innerHTML = yt ? `<iframe src="https://www.youtube.com/embed/${yt}?autoplay=1&playsinline=1" title="오락관 전광판" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;"></iframe>` : ''; }
+if ((me.hall || list.some(p => p.hall)) && yt !== playing) { playing = yt; video.innerHTML = yt ? `<iframe src="https://www.youtube.com/embed/${yt}?autoplay=1&playsinline=1&enablejsapi=1" title="오락관 전광판" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;"></iframe>` : ''; const f = video.querySelector('iframe'); if (f) f.onload = () => [300, 1000, 2500].forEach(t => setTimeout(applyVol, t)); }
 const q = String(cur('q')).slice(0, 200), a = String(cur('a')).slice(0, 60);
 const end = Number(cur('end')) || 0, all = Array.isArray(cur('teams')) ? cur('teams').slice(0, 14) : [];
 const best = Math.max(0, ...all.map(t => Number(t?.s) || 0));
