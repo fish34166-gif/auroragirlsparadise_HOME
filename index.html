@@ -8153,7 +8153,7 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
         diceHosts = new Set(snap.docs.map(d => d.data()).filter(r => r.status === 'wait' && !r.secret && r.uids.length < 4 && Date.now() - r.createdAt < 3600000).map(r => r.hostUid));
       }, err => console.warn('모집 말풍선 확인 실패:', err));
       // 풍선 들기 (손 위치는 아바타 viewBox 기준 12, 7)
-      const BALLOONS = [['#ff6fa8', 326, 192], ['#ffd84d', 336, 190], ['#7cc8f0', 346, 193]];
+      const BALLOONS = [['#ff6fa8', 326, 192], ['#ffd84d', 336, 190], ['#7cc8f0', 346, 193], ['#5fcf80'], ['#a78bfa'], ['#f4555f'], ['#ff9f45'], ['#ffffff']];
       const setBalloon = (el, color) => {
         el.querySelector('.fp-bal')?.remove();
         if (!BALLOONS.some(b => b[0] === color)) return;
@@ -8539,7 +8539,7 @@ const INSIDE = [
 { name: '꽃집', wall: '#bfe3c0', trim: '#3f8f6a', hello: '마음에 드는 꽃을 골라 보세요.', acts: [['장미', hold('rose')], ['보라꽃', hold('tulip')], ['데이지', hold('daisy')]] },
 { name: '빵집', wall: '#ffd9a8', trim: '#e0784a', hello: '갓 구운 빵이 나왔어요.', acts: [['식빵', hold('bread')], ['메론빵', hold('melon')], ['딸기빵', hold('berry')]] },
 { name: '아이스크림 가게', wall: '#ffc2da', trim: '#e84b8a', hello: '어떤 맛을 드릴까요?', acts: [['딸기', hold('straw')], ['민트', hold('mint')], ['초코', hold('choco')]] },
-{ name: '풍선 가게', wall: '#c4b5fd', trim: '#7c5cd6', hello: '풍선 색을 골라 보세요.', acts: [['분홍', balloon('#ff6fa8')], ['노랑', balloon('#ffd84d')], ['하늘', balloon('#7cc8f0')]] },
+{ name: '풍선 가게', wall: '#c4b5fd', trim: '#7c5cd6', hello: '풍선 색을 골라 보세요.', acts: [['분홍', balloon('#ff6fa8')], ['노랑', balloon('#ffd84d')], ['하늘', balloon('#7cc8f0')], ['초록', balloon('#5fcf80')], ['보라', balloon('#a78bfa')], ['빨강', balloon('#f4555f')], ['주황', balloon('#ff9f45')], ['하양', balloon('#ffffff')]] },
 { name: '타로 가게', wall: '#fff0b8', trim: '#c9452f', hello: '마음속으로 질문을 떠올리고 카드를 골라 보세요.', acts: [['타로 카드 펼치기', drawTarot]] },
 { name: '카페', cafe: true, wall: '#f3dcc0', trim: '#9a6a48', hello: '빈 자리를 눌러 앉아 보세요. 친구도 같이 앉을 수 있어요.', acts: [['코코아', hold('cocoa')], ['딸기에이드', hold('ade')], ['메론소다', hold('soda')]] }
 ];
