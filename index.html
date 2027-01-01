@@ -8301,7 +8301,7 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
         if (e.key === 'Escape' && e.type === 'keydown') { if (inside) leaveShop(); else close(); return; }
         if (e.key === 'Enter' && e.type === 'keydown' && atDoor && !inside) { e.preventDefault(); enterShop(atDoor); return; }
         if (inside) return;
-        if (e.code === 'Space' && !e.target.closest?.('input,textarea,select,button,[contenteditable]')) {
+        if (e.code === 'Space' && !e.target.closest?.('input,textarea,select,[contenteditable]')) {
           e.preventDefault(); e.stopPropagation();
           if (e.type === 'keydown' && !e.repeat) jump();
           return;
