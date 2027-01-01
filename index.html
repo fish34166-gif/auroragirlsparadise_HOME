@@ -7743,6 +7743,54 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     // 기분에 맞는 눈썹·입 파츠 (두꺼운 눈썹 brow4·5, ^ 입, 송곳니 입은 쓰지 않아요)
 const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1', sleepy: 'brow2', bored: 'brow2', squint: 'brow1' };
     const FP_MOUTH = { smile: 'smile', excited: 'bowl', angry: 'frown', sad: 'slant', sleepy: 'arc', bored: 'flat', squint: 'bowl' };
+    // ---- 분수광장 드레스룸: 광장 전용 옷 (아바타 꾸미기 저장값은 바꾸지 않아요) ----
+    let fpFit = {};
+    try { fpFit = JSON.parse(localStorage.getItem('gp_fp_fit')) || {}; } catch (_) {}
+    function fpMeSvg(ex) { return fpLookSvg({ ...fpMyLook(), ...fpFit, ex: ex || '' }); }
+    function fpDressPanel(box, refresh) {
+      const panel = document.createElement('div');
+      panel.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-bottom:8px;';
+      box.querySelector('[data-acts]').before(panel);
+      const draw = () => {
+        const now = { ...fpMyLook(), ...fpFit };
+        const of = sanitizeWrOutfit(now.of);
+        panel.textContent = '';
+        const row = (title, list) => {
+          const d = document.createElement('div');
+          d.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;';
+          d.innerHTML = `<b style="width:100%;font-size:12px;">${title}</b>`;
+          list.forEach(([label, on, patch, hex]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = on ? 'btn btn-pink' : 'btn btn-soft';
+            b.setAttribute('aria-pressed', on);
+            b.style.cssText = 'padding:4px 9px;font-size:11.5px;';
+            if (hex) {
+              b.setAttribute('aria-label', label); b.title = label;
+              b.style.cssText = `width:26px;height:26px;padding:0;border-radius:50%;background:${hex};border:${on ? '3px solid #4a154b' : '2px solid #fff'};`;
+            } else b.textContent = label;
+            b.onclick = () => {
+              fpFit = patch ? { ...fpFit, ...patch } : {};
+              try { localStorage.setItem('gp_fp_fit', JSON.stringify(fpFit)); } catch (_) {}
+              refresh(); draw();
+            };
+            d.appendChild(b);
+          });
+          panel.appendChild(d);
+        };
+        row('옷', WR_AV_OUTFITS.map(o => [o.name, of === o.id, { of: o.id }]));
+        if (!WR_NO_TINT_OUTFITS.has(of)) {
+          const key = of === 'dress' ? 'dc' : 'oc';
+          const colors = WR_DRESS_COLORS.map(c => [c.name, now[key] === c.hex, { [key]: c.hex }, c.hex]);
+          if (key === 'oc') colors.unshift(['원래 색', !now.oc, { oc: '' }]);
+          row('옷 색', colors);
+        }
+        row('신발', WR_SHOES.map(o => [o.name, sanitizeWrShoes(now.sh) === o.id, { sh: o.id }]));
+        row('', [['꾸미기에서 정한 옷으로 되돌리기', false, null]]);
+      };
+      draw();
+    }
+
     function fpMyLook() {
       return {
         exp: wrAvatarExpression, hs: wrAvatarHairStyle, hc: wrAvatarHairColor, ec: wrAvatarEyeColor, ec2: wrAvatarEyeColor2, odd: wrAvatarOddEye,
@@ -7776,7 +7824,7 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
       const rtdb = R.getDatabase(getApp());
       const room = R.ref(rtdb, 'fountainPlaza');
       const mine = R.ref(rtdb, 'fountainPlaza/' + uid);
-      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
+      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), ...fpFit, bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
       const fail = (e) => { console.warn('분수광장 접속 실패:', e); onStatus('접속 실패 · 혼자 산책 중'); };
       let online = false, sent = '', sentAt = 0;
       const offs = [
@@ -8139,7 +8187,7 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
 
 // 내 아바타: 대기실과 같은 SVG를 화면에 직접 넣어요 (얼굴·머리 부품 연결이 유지돼요)
       const who = modal.querySelector('#fp-me');
-      who.innerHTML = wrPkSvg({}, '-32 -56 64 82').replace('<svg ', '<svg width="100%" height="100%" ');
+      who.innerHTML = fpMeSvg();
 
       const me = { x: 130 + Math.random() * 60, y: 195 + Math.random() * 30, flip: false };
 
@@ -8315,7 +8363,7 @@ const EX_LABEL = { smile: '기본', angry: '화남', sad: '슬픔', sleepy: '잠
 startGroup('표정', '#ffe9f3', '#f5a3c7');
 WR_EXPRESSIONS.forEach(e => { actButton(EX_LABEL[e.id] || e.id, e.name.slice(e.name.indexOf(' ') + 1), () => {
 me.ex = e.id === 'smile' ? '' : e.id; // 기본 = 내가 꾸며 둔 표정 그대로
-who.innerHTML = wrPkSvg(me.ex ? { expr: e.id, brow: FP_BROW[e.id], mouth: FP_MOUTH[e.id] } : {}, '-32 -56 64 82').replace('<svg ', '<svg width="100%" height="100%" ');
+who.innerHTML = fpMeSvg(me.ex);
 setBalloon(who, me.bal); setItem(who, me.item);
 });
 });
@@ -8370,7 +8418,15 @@ o(shop.trim, 80, 91, 30, 8); o('#fff0d9', 80, 91, 26, 6.5); o(shop.wall, 80, 91,
 // 간판
 b(shop.trim, 54, 9, 52, 17); r('#fffaf0', 56.5, 11.5, 47, 12);
 // 점원과 계산대
-if (shop.cafe) {
+if (shop.dress) {
+        b(shop.trim, 58, 30, 44, 60); r('#d9f1ff', 61, 33, 38, 54); r('#fff', 66, 37, 3, 20); // 전신 거울
+        [8, 114].forEach(x => { // 옷걸이
+          r('#8a5a7a', x, 36, 38, 2); r('#8a5a7a', x + 1, 36, 2, 52); r('#8a5a7a', x + 35, 36, 2, 52);
+          ['#ff7eb3', '#7dd3fc', '#c4b5fd'].forEach((col, k) => { const cx = x + 8 + k * 11; b(col, cx - 3, 38, 6, 14); b(col, cx - 5, 52, 10, 12); });
+        });
+        return;
+      }
+      if (shop.cafe) {
 [8, 118].forEach(x => { b('#fffaf0', x, 10, 34, 32); r('#bfe6ff', x + 2, 12, 30, 28); o('#fff', x + 10, 20, 6, 3); o('#fff', x + 15, 22, 5, 2.5); r('#fffaf0', x + 16, 12, 2, 28); r('#fffaf0', x + 2, 25, 30, 1.5); o('#55b56f', x + 7, 40, 5, 4); o('#ff6fa8', x + 8, 37, 1.5); b('#d98a63', x + 3, 42, 9, 5); });
 [47, 113].forEach(x => { r('#6b4230', x, 3, .5, 10); o('#ffd84d', x, 15, 3.5, 3); o('rgba(255,230,128,.3)', x, 17, 8); });
 [68, 80, 92].forEach(x => { b('#fff', x - 4, 15, 7, 6); r('#9a6a48', x - 3, 16, 5, 2); r('#fff', x + 3, 16.5, 2, 2.5); r('#c9a98f', x - 1, 12, .5, 2); });
@@ -8541,9 +8597,10 @@ const INSIDE = [
 { name: '아이스크림 가게', wall: '#ffc2da', trim: '#e84b8a', hello: '어떤 맛을 드릴까요?', acts: [['딸기', hold('straw')], ['민트', hold('mint')], ['초코', hold('choco')]] },
 { name: '풍선 가게', wall: '#c4b5fd', trim: '#7c5cd6', hello: '풍선 색을 골라 보세요.', acts: [['분홍', balloon('#ff6fa8')], ['노랑', balloon('#ffd84d')], ['하늘', balloon('#7cc8f0')], ['초록', balloon('#5fcf80')], ['보라', balloon('#a78bfa')], ['빨강', balloon('#f4555f')], ['주황', balloon('#ff9f45')], ['하양', balloon('#ffffff')]] },
 { name: '타로 가게', wall: '#fff0b8', trim: '#c9452f', hello: '마음속으로 질문을 떠올리고 카드를 골라 보세요.', acts: [['타로 카드 펼치기', drawTarot]] },
-{ name: '카페', cafe: true, wall: '#f3dcc0', trim: '#9a6a48', hello: '빈 자리를 눌러 앉아 보세요. 친구도 같이 앉을 수 있어요.', acts: [['코코아', hold('cocoa')], ['딸기에이드', hold('ade')], ['메론소다', hold('soda')]] }
+{ name: '카페', cafe: true, wall: '#f3dcc0', trim: '#9a6a48', hello: '빈 자리를 눌러 앉아 보세요. 친구도 같이 앉을 수 있어요.', acts: [['코코아', hold('cocoa')], ['딸기에이드', hold('ade')], ['메론소다', hold('soda')]] },
+      { name: '드레스룸', dress: true, wall: '#ffe3f1', trim: '#c2559b', hello: '입고 싶은 옷을 골라 보세요. 분수광장에서만 적용돼요.', acts: [] }
 ];
-const DOORS = SHOPS.slice(0, 6).map(([cx, by, s], n) => ({ x: cx - 10 * s, y: by - 30, s, shop: INSIDE[n] }));
+const DOORS = SHOPS.slice(0, 7).map(([cx, by, s], n) => ({ x: cx - 10 * s, y: by - 30, s, shop: INSIDE[n] }));
 let atDoor = null, inside = null;
 const enterBtn = document.createElement('button');
 enterBtn.type = 'button';
@@ -8556,7 +8613,7 @@ DOORS.forEach(d => { // 들어갈 수 있는 문 위의 화살표
 const y = d.y - 26 * d.s + bob;
 [9, 7, 5, 3, 1].forEach((w, row) => { box('#4a154b', d.x - w / 2 - 1, y + row, w + 2, 1); box('#ffe066', d.x - w / 2, y + row - .5, w, 1); });
 });
-DOORS.filter(d => d.shop.cafe).forEach(d => { box('#4a154b', d.x - 13, d.y - 44 * d.s, 26, 12); box('#fff6e0', d.x - 12, d.y - 44 * d.s + 1, 24, 10); ctx.fillStyle = '#4a154b'; ctx.font = '700 7px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('카페', d.x, d.y - 44 * d.s + 6.5); });
+DOORS.filter(d => d.shop.cafe || d.shop.dress).forEach(d => { box('#4a154b', d.x - 17, d.y - 44 * d.s, 34, 12); box('#fff6e0', d.x - 16, d.y - 44 * d.s + 1, 32, 10); ctx.fillStyle = '#4a154b'; ctx.font = '700 7px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(d.shop.cafe ? '카페' : '드레스룸', d.x, d.y - 44 * d.s + 6.5); });
 atDoor = DOORS.find(d => Math.abs(me.x - d.x) < 14 && me.y >= d.y && me.y < d.y + 18) || null;
 enterBtn.style.display = atDoor && !inside ? 'block' : 'none';
 if (atDoor) {
@@ -8744,7 +8801,7 @@ const b = document.createElement('button');
 b.type = 'button'; b.className = 'btn btn-soft'; b.textContent = EX_NAME[e.id] || e.id;
 b.onclick = () => {
 me.ex = e.id === 'smile' ? '' : e.id;
-who.innerHTML = wrPkSvg(me.ex ? { expr: e.id, brow: FP_BROW[e.id], mouth: FP_MOUTH[e.id] } : {}, '-32 -56 64 82').replace('<svg ', '<svg width="100%" height="100%" ');
+who.innerHTML = fpMeSvg(me.ex);
 setBalloon(who, me.bal); setItem(who, me.item);
 render();
 };
@@ -9061,6 +9118,7 @@ inside.querySelector('[data-exit]').onclick = leaveShop;
 fpDrawInside(inside.querySelector('canvas').getContext('2d'), shop);
 const show = () => { if (!shop.cafe) inside.querySelector('.fp-inside-avatar').innerHTML = who.innerHTML; };
 if (shop.cafe) cafeSeats(inside);
+      if (shop.dress) fpDressPanel(inside, () => { who.innerHTML = fpMeSvg(me.ex); setBalloon(who, me.bal); setItem(who, me.item); show(); });
 show();
 const acts = inside.querySelector('[data-acts]');
 [...shop.acts, ['나가기', null]].forEach(([label, run]) => {
