@@ -8150,7 +8150,7 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
       // 주사위 말판에서 방을 만들고 기다리는 사람 머리 위에 '모집중' 말풍선을 띄워요
       let diceHosts = new Set(), diceWatch = null;
       if (currentUser && isFirebaseReady && db) diceWatch = onSnapshot(query(collection(db, 'dice_rooms'), where('status', '==', 'wait')), snap => {
-        diceHosts = new Set(snap.docs.map(d => d.data()).filter(r => r.status === 'wait' && r.uids.length < 4 && Date.now() - r.createdAt < 3600000).map(r => r.hostUid));
+        diceHosts = new Set(snap.docs.map(d => d.data()).filter(r => r.status === 'wait' && !r.secret && r.uids.length < 4 && Date.now() - r.createdAt < 3600000).map(r => r.hostUid));
       }, err => console.warn('모집 말풍선 확인 실패:', err));
       // 풍선 들기 (손 위치는 아바타 viewBox 기준 12, 7)
       const BALLOONS = [['#ff6fa8', 326, 192], ['#ffd84d', 336, 190], ['#7cc8f0', 346, 193]];
@@ -24033,6 +24033,8 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       dgPaying = false;
     }
 
+    let dgSecret = false, dgPass = '';   // 비밀방 설정
+    const dgHash = async text => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gp-dice:' + text))), b => b.toString(16).padStart(2, '0')).join('');
     let dgGuide = true;   // 말판을 열면 게임 방법부터 보여줘요
     const dgGuideHtml = inGame => `<div style="font-size:13px;line-height:1.65;color:#4a154b;word-break:keep-all;padding:14px 16px;border:2px solid #fbcfe8;border-radius:18px;background:#fff;">
       <h3 class="font-title" style="font-size:18px;margin:0 0 8px;color:#be185d;">게임 방법</h3>
@@ -24060,7 +24062,7 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       if (dgGuide) { dg$('dg-body').innerHTML = dgGuideHtml(!!r); return; }
       if (!r) {
         const open = dgRooms.filter(x => x.status === 'wait' && x.uids.length < 4 && Date.now() - x.createdAt < 3600000);
-        dg$('dg-body').innerHTML = `<label style="display:block;font-size:13px;font-weight:800;margin-bottom:6px;">내기 포인트 <select id="dg-bet" class="input">${[0, 10, 20, 30, 40, 50].map(v => `<option value="${v}"${v === dgBet ? ' selected' : ''}>${v ? v + 'P' : '내기 안 함'}</option>`).join('')}</select> <small>(내 포인트 ${arcadePoints()}P)</small></label>` + btn('make', '새 방 만들기') + ' ' + btn('guide', '게임 방법') + (isAdminUser ? ' ' + btn('sim', '혼자 시뮬레이션') : '') + (open.map(x => `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;"><span>${escapeHtml(x.players[0].name)}님의 방 (${x.uids.length}/4) ${dgBetOf(x.players[0]) ? `· 내기 ${dgBetOf(x.players[0])}P` : ''}</span>${btn('join', '참여하기', x.id)}</div>`).join('') || '<p style="font-size:13px;margin-top:10px;">기다리는 방이 없어요.</p>');
+        dg$('dg-body').innerHTML = `<label style="display:block;font-size:13px;font-weight:800;margin-bottom:6px;">내기 포인트 <select id="dg-bet" class="input">${[0, 10, 20, 30, 40, 50].map(v => `<option value="${v}"${v === dgBet ? ' selected' : ''}>${v ? v + 'P' : '내기 안 함'}</option>`).join('')}</select> <small>(내 포인트 ${arcadePoints()}P)</small></label>` + `<div style="margin:0 0 8px;font-size:13px;font-weight:800;"><label><input type="checkbox" id="dg-secret"${dgSecret ? ' checked' : ''}> 비밀방</label> <input id="dg-pass" class="input" type="text" maxlength="12" autocomplete="off" placeholder="비밀번호 4~12자" value="${escapeHtml(dgPass)}" style="max-width:170px;"></div>` + btn('make', '새 방 만들기') + ' ' + btn('guide', '게임 방법') + (isAdminUser ? ' ' + btn('sim', '혼자 시뮬레이션') : '') + (open.map(x => `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;"><span>${x.secret ? '[비밀방] ' : ''}${escapeHtml(x.players[0].name)}님의 방 (${x.uids.length}/4) ${dgBetOf(x.players[0]) ? `· 내기 ${dgBetOf(x.players[0])}P` : ''}</span>${btn('join', '참여하기', x.id)}</div>`).join('') || '<p style="font-size:13px;margin-top:10px;">기다리는 방이 없어요.</p>');
         return;
       }
       const host = r.hostUid === uid, now = r.players[r.turn] || r.players[0];
@@ -24152,15 +24154,28 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       if (act === 'make' || act === 'join') {
         const bet = act === 'make' ? dgBet : dgBetOf(dgRooms.find(x => x.id === id)?.players[0]);
         if (bet > arcadePoints()) throw new Error(`내기에 필요한 ${bet}P가 모자라요.`);
+        let lock = {};
+        if (act === 'make' && dgSecret) {
+          const pass = dgPass.trim();
+          if (pass.length < 4) throw new Error('비밀번호를 4자 이상 적어 주세요.');
+          lock = { secret: true, passHash: await dgHash(pass) };
+        }
+        const target = act === 'join' && dgRooms.find(x => x.id === id);
+        if (target && target.secret) {
+          const typed = await window.gpPrompt('비밀방 비밀번호를 입력해 주세요');
+          if (!typed) return;
+          if (await dgHash(String(typed).trim()) !== target.passHash) throw new Error('비밀번호가 맞지 않아요.');
+        }
         const me = { uid, name, img: await dgAvatar(), prog: 0, rest: false, bet };
         if (act === 'make') {
-          const ref = await addDoc(collection(db, 'dice_rooms'), { hostUid: uid, uids: [uid], players: [me], status: 'wait', turn: 0, log: '', createdAt: Date.now(), movedAt: Date.now() });
+          const ref = await addDoc(collection(db, 'dice_rooms'), { hostUid: uid, uids: [uid], players: [me], status: 'wait', turn: 0, log: '', createdAt: Date.now(), movedAt: Date.now(), ...lock });
+          dgPass = '';
           dgId = ref.id; return dgRender();
         }
         dgId = id;
         return runTransaction(db, async tx => {
           const ref = doc(db, 'dice_rooms', id), r = (await tx.get(ref)).data();
-          if (!r || r.status !== 'wait' || r.uids.length >= 4) throw new Error('들어갈 수 없는 방이에요.');
+          if (!r || r.status !== 'wait' || r.uids.length >= 4 || r.uids.includes(uid)) throw new Error('들어갈 수 없는 방이에요.');
           tx.update(ref, { uids: [...r.uids, uid], players: [...r.players, me] });
         });
       }
@@ -24289,7 +24304,58 @@ window.openDiceGame = () => {
         dgRooms = snap.docs.map(d => ({ ...d.data(), id: d.id })); dgRender();
       }, err => { console.error(err); dgSay('방 목록을 불러오지 못했어요. DB 규칙을 확인해 주세요.'); });
     };
-    dg$('dice-modal').addEventListener('change', e => { if (e.target.id === 'dg-bet') dgBet = Math.min(DG_BET_MAX, +e.target.value || 0); });
+    // ---- 새 말판 방 알림 (비밀방은 알리지 않아요) ----
+    const dgNoticed = new Set();
+    let dgNoticeUnsub = null;
+    const dgNoticeClose = () => document.getElementById('dg-notice')?.remove();
+    async function dgJoinFromNotice(room) {
+      dgNoticeClose();
+      const bet = dgBetOf(room.players[0]);
+      if (bet && !confirm(`내기 ${bet}P가 걸린 방이에요. 참가할까요?`)) return;
+      window.openDiceGame();
+      if (dg$('dice-modal').classList.contains('hidden')) return;
+      dgGuide = false;
+      dgBusy = true;
+      try {
+        const mine = await getDocs(query(collection(db, 'dice_rooms'), where('uids', 'array-contains', currentUser.uid)));
+        if (mine.docs.some(d => d.data().status !== 'end')) { dgSay('이미 참여 중인 방이 있어요.'); return; }
+        dgRooms = [room];
+        await dgAct('join', room.id);
+      } catch (err) { console.error(err); dgSay(err.message || '들어가지 못했어요.'); }
+      finally { dgBusy = false; }
+    }
+    function dgNotice(room) {
+      dgNoticeClose();
+      const box = document.createElement('div');
+      box.id = 'dg-notice';
+      box.setAttribute('role', 'status');
+      box.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:100002;width:min(92vw,360px);box-sizing:border-box;padding:12px 14px;background:#fff;border:2px solid #ec4899;border-radius:16px;box-shadow:0 8px 24px rgba(74,21,75,.25);color:#4a154b;font-size:13px;font-weight:700;';
+      const text = document.createElement('div');
+      text.textContent = `${room.players[0].name}님이 주사위 말판 방을 열었어요.`;
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:8px;';
+      const mk = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label; b.onclick = fn; row.appendChild(b); };
+      mk('닫기', 'btn-soft', dgNoticeClose);
+      mk('참가하기', 'btn-primary', () => dgJoinFromNotice(room));
+      box.append(text, row);
+      box.dataset.room = room.id;
+      document.body.appendChild(box);
+    }
+    onAuthStateChanged(auth, user => {
+      dgNoticeUnsub?.(); dgNoticeUnsub = null; dgNoticeClose();
+      if (!user || !db) return;
+      dgNoticeUnsub = onSnapshot(query(collection(db, 'dice_rooms'), where('status', '==', 'wait')), snap => {
+        const open = snap.docs.map(d => ({ ...d.data(), id: d.id })).filter(r => !r.secret && r.uids.length < 4 && !r.uids.includes(user.uid) && Date.now() - r.createdAt < 3600000);
+        const shown = document.getElementById('dg-notice');
+        if (shown && !open.some(r => r.id === shown.dataset.room)) shown.remove();   // 시작했거나 없어진 방
+        const fresh = open.filter(r => !dgNoticed.has(r.id)).sort((a, b) => b.createdAt - a.createdAt);
+        fresh.forEach(r => dgNoticed.add(r.id));
+        if (fresh.length && dg$('dice-modal').classList.contains('hidden')) dgNotice(fresh[0]);
+      }, err => console.warn('말판 방 알림 확인 실패:', err));
+    });
+
+    dg$('dice-modal').addEventListener('change', e => { if (e.target.id === 'dg-bet') dgBet = Math.min(DG_BET_MAX, +e.target.value || 0); if (e.target.id === 'dg-secret') dgSecret = e.target.checked; });
+    dg$('dice-modal').addEventListener('input', e => { if (e.target.id === 'dg-pass') dgPass = e.target.value; });
     dg$('dice-modal').addEventListener('click', async e => {
       const b = e.target.closest('[data-dg]');
       if (!b) return;
@@ -32791,7 +32857,7 @@ clean();
 /* 오늘의 날씨: 게임 속 계절 일정표. 날짜(월일)별로 모두에게 같은 날씨가 보여요 */
 (function () {
   // [시작 월일, 끝 월일, 계절]. 일정표에 없는 날은 예보 없음
-  var PLAN = [[101, 105, '가을'], [106, 110, '겨울'], [115, 119, '봄'], [120, 125, '여름'], [130, 204, '가을'], [205, 209, '겨울']];
+  var PLAN = [[101, 107, '가을'], [108, 110, '겨울'], [115, 119, '봄'], [120, 125, '여름'], [130, 204, '가을'], [205, 209, '겨울']];
   var SEASON = {
     '봄': { low: 7, high: 17, sky: ['맑음', '구름', '비', '맑음', '흐림'] },
     '여름': { low: 23, high: 31, sky: ['맑음', '비', '구름', '맑음', '흐림'] },
@@ -32815,7 +32881,7 @@ clean();
     var hit = PLAN.find(function (p) { return key >= p[0] && key <= p[1]; });
     var day = '<div style="font-size:11.5px; color:#8b5cf6; font-weight:700;">' + m + '월 ' + d + '일</div>';
     if (!hit) { box.innerHTML = day + '<div>오늘은 예보가 없어요.</div>'; return; }
-    var w = SEASON[hit[2]], shift = (d % 5) - 2, sky = w.sky[(d - 1) % w.sky.length];
+    var w = SEASON[hit[2]], shift = (d % 5) - 2, sky = { 108: '눈', 109: '흐림', 110: '눈' }[key] || w.sky[(d - 1) % w.sky.length];
     var low = w.low + shift, high = w.high + shift; day = day.replace('</div>', ' · ' + hit[2] + '</div>');
     box.innerHTML = day +
       '<div style="display:flex; align-items:center; gap:12px; margin-top:4px;">' +
