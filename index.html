@@ -5819,6 +5819,11 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
           <button type="button" class="btn btn-primary" style="width:100%;" onclick="window.openGirlsPass(this)">📱 걸즈패스 바로가기</button>
         </div>
 
+        <div class="widget-box" id="side-weather-box">
+          <div class="widget-title"><span>오늘의 날씨</span></div>
+          <div id="side-weather" style="font-size:12.5px; color:#4a154b; line-height:1.7;"></div>
+        </div>
+
         <div class="widget-box" id="side-memo-box">
           <div class="widget-title"><span>📝 나의 메모장</span></div>
           <div id="side-memo-list" class="side-memo-list"></div>
@@ -6847,7 +6852,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       getAuth, onAuthStateChanged, signInWithEmailAndPassword,
       createUserWithEmailAndPassword, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
+    import { increment,
       initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, updateDoc, addDoc, deleteDoc,
       onSnapshot, query, orderBy, limit, serverTimestamp, collectionGroup, getDocs, where, runTransaction, getDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -7187,6 +7192,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       me: currentUser ? currentUser.uid : '', myLikes: Math.max(0, Number(profile.likes) || 0), myName: profile.name
     });
 
+    let ptsBase = null; // 서버에서 마지막으로 받은 내 포인트 (저장할 때 늘거나 준 만큼만 반영)
     let profile = {
       uid: '',
       name: '신입 아이돌',
@@ -7260,6 +7266,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       document.getElementById('in-god').checked = Boolean(p.isGod);
       document.getElementById('in-catch').value = p.catchphrase || '꿈의 무대를 향해 반짝반짝 빛날래요!';
       profile.points = Math.max(0, parseInt(p.points) || 0);
+      ptsBase = profile.points;
       profile.eventLogDate = p.eventLogDate || '';
       profile.diaryLogDate = p.diaryLogDate || '';
       profile.favBrand = p.favBrand || '';
@@ -9745,10 +9752,12 @@ shotBtn.disabled = false;
     }
     async function ptGrantPoints(amount) {
       const next = Math.max(0, parseInt(profile.points) || 0) + amount;
+      if (ptsBase !== null) ptsBase += next - (parseInt(profile.points) || 0);
+      const diff = next - (parseInt(profile.points) || 0);
       profile.points = next;
       syncPointDisplays();
       if (isFirebaseReady && db && currentUser && myRegisteredIdol) {
-        try { await updateDoc(doc(db, 'idols', currentUser.uid), { points: next, updatedAt: Date.now() }); } catch (err) { console.error('포인트 지급 저장 오류:', err); }
+        try { await updateDoc(doc(db, 'idols', currentUser.uid), { points: increment(diff), updatedAt: Date.now() }); } catch (err) { console.error('포인트 지급 저장 오류:', err); }
       }
     }
     function ptRandCustomer(expr) {
@@ -10829,6 +10838,7 @@ shotBtn.disabled = false;
 
       const nextPts = currentPts - price;
       profile.points = nextPts;
+      if (ptsBase !== null) ptsBase -= price;
       syncPointDisplays();
 
       const now = new Date();
@@ -10859,7 +10869,7 @@ shotBtn.disabled = false;
       if (isFirebaseReady && db && currentUser) {
         try {
           await setDoc(doc(db, 'idols', currentUser.uid), {
-            points: nextPts,
+            points: increment(-price),
             updatedAt: Date.now()
           }, { merge: true });
           const addedRef = await addDoc(collection(db, 'idols', currentUser.uid, 'purchases'), {
@@ -11619,10 +11629,12 @@ shotBtn.disabled = false;
 
     async function arcadeAddPoints(delta) {
       const next = Math.max(0, arcadePoints() + delta);
+      if (ptsBase !== null) ptsBase += next - (parseInt(profile.points) || 0);
+      const diff = next - (parseInt(profile.points) || 0);
       profile.points = next;
       syncPointDisplays();
       if (isFirebaseReady && db && currentUser && myRegisteredIdol) {
-        try { await updateDoc(doc(db, 'idols', currentUser.uid), { points: next, updatedAt: Date.now() }); } catch (err) { console.error('오락실 포인트 저장 오류:', err); }
+        try { await updateDoc(doc(db, 'idols', currentUser.uid), { points: increment(diff), updatedAt: Date.now() }); } catch (err) { console.error('오락실 포인트 저장 오류:', err); }
       }
     }
 
@@ -22270,7 +22282,7 @@ async function updateStamps(change) {
     });
     if (!out) return null;
     if (myRegisteredIdol) myRegisteredIdol.stamps = out.d;
-    if (out.reward) { profile.points = out.points; syncPointDisplays(); }
+    if (out.reward) { profile.points = out.points; ptsBase = out.points; syncPointDisplays(); }
     window.renderStamps();
     return out;
   } catch (err) {
@@ -23359,7 +23371,12 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       if (isFirebaseReady && db) {
         try {
           if (myRegisteredIdol) {
-            await updateDoc(docRef, payload);
+            const base = ptsBase ?? (parseInt(myRegisteredIdol.points) || 0);
+            const diff = profile.points - base;
+            if (diff) payload.points = increment(diff); else delete payload.points;
+            ptsBase = profile.points;
+            try { await updateDoc(docRef, payload); }
+            catch (e) { ptsBase -= diff; throw e; }
             if (!silent) { window.playTestBell(); alert(`✨ [${profile.name}]님의 프리티켓 정보가 수정되었습니다! (계정당 1명 고정)`); }
           } else {
             // 명부를 아직 못 불러온 것일 수 있으니, 서버에 내 문서가 없을 때만 새로 만들어요
@@ -24307,7 +24324,7 @@ window.openDiceGame = () => {
         idolName: fleaName(), email: currentUser.email || '', uid: currentUser.uid, createdAt: Date.now() };
     }
     function fleaApply(points, record) {
-      profile.points = points; syncPointDisplays();
+      profile.points = points; ptsBase = points; syncPointDisplays();
       if (record) { purchaseHistory.unshift(record); savePurchaseHistory(); }
     }
     function fleaFillPick() {
@@ -32770,5 +32787,46 @@ clean();
  #po-room.po-room{zoom:.7}
 }
 </style>
+<script>
+/* 오늘의 날씨: 게임 속 계절 일정표. 날짜(월일)별로 모두에게 같은 날씨가 보여요 */
+(function () {
+  // [시작 월일, 끝 월일, 계절]. 일정표에 없는 날은 예보 없음
+  var PLAN = [[101, 105, '가을'], [106, 110, '겨울'], [115, 119, '봄'], [120, 125, '여름'], [130, 204, '가을'], [205, 209, '겨울']];
+  var SEASON = {
+    '봄': { low: 7, high: 17, sky: ['맑음', '구름', '비', '맑음', '흐림'] },
+    '여름': { low: 23, high: 31, sky: ['맑음', '비', '구름', '맑음', '흐림'] },
+    '가을': { low: 10, high: 19, sky: ['맑음', '구름', '맑음', '비', '흐림'] },
+    '겨울': { low: -5, high: 4, sky: ['눈', '맑음', '구름', '눈', '흐림'] }
+  };
+  var TEXT = { '맑음': '해가 떴어요', '구름': '해와 구름이 함께 있어요', '흐림': '구름이 많고 흐려요', '비': '비가 와요', '눈': '눈이 와요' };
+  var SUN = '<circle cx="24" cy="24" r="10" fill="#fbbf24"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>';
+  function cloud(fill) { return '<path d="M14 34a8 8 0 0 1 1-16 11 11 0 0 1 20 2 7 7 0 0 1 0 14z" fill="' + fill + '"/>'; }
+  var ART = {
+    '맑음': SUN,
+    '구름': '<g transform="translate(12 -4) scale(.7)">' + SUN + '</g>' + cloud('#bfdbfe'),
+    '흐림': cloud('#9ca3af'),
+    '비': cloud('#94a3b8') + '<path d="M17 38l-3 7M26 38l-3 7M35 38l-3 7" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>',
+    '눈': cloud('#cbd5e1') + '<g fill="#60a5fa"><circle cx="15" cy="41" r="2.5"/><circle cx="24" cy="45" r="2.5"/><circle cx="33" cy="41" r="2.5"/></g>'
+  };
+  function draw() {
+    var box = document.getElementById('side-weather');
+    if (!box) return;
+    var now = new Date(), m = now.getMonth() + 1, d = now.getDate(), key = m * 100 + d;
+    var hit = PLAN.find(function (p) { return key >= p[0] && key <= p[1]; });
+    var day = '<div style="font-size:11.5px; color:#8b5cf6; font-weight:700;">' + m + '월 ' + d + '일</div>';
+    if (!hit) { box.innerHTML = day + '<div>오늘은 예보가 없어요.</div>'; return; }
+    var w = SEASON[hit[2]], shift = (d % 5) - 2, sky = w.sky[(d - 1) % w.sky.length];
+    var low = w.low + shift, high = w.high + shift; day = day.replace('</div>', ' · ' + hit[2] + '</div>');
+    box.innerHTML = day +
+      '<div style="display:flex; align-items:center; gap:12px; margin-top:4px;">' +
+      '<svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true">' + ART[sky] + '</svg>' +
+      '<div><div style="font-size:22px; font-weight:800;">' + Math.round((low + high) / 2) + '°C</div><div style="font-weight:800;">' + sky + '</div></div></div>' +
+      '<div style="margin-top:4px;">' + TEXT[sky] + '</div>' +
+      '<div style="font-size:11.5px;">최저 ' + low + '°C / 최고 ' + high + '°C</div>';
+  }
+  draw();
+  setInterval(draw, 60000);
+})();
+</script>
 </body>
 </html>
