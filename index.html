@@ -7824,7 +7824,7 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
       const rtdb = R.getDatabase(getApp());
       const room = R.ref(rtdb, 'fountainPlaza');
       const mine = R.ref(rtdb, 'fountainPlaza/' + uid);
-      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), ...fpFit, j: me.j || 0, bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
+      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), ...fpFit, j: me.j || 0, dn: me.dn ? 1 : 0, bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
       const fail = (e) => { console.warn('분수광장 접속 실패:', e); onStatus('접속 실패 · 혼자 산책 중'); };
       let online = false, sent = '', sentAt = 0;
       const offs = [
@@ -8231,7 +8231,11 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
       const place = (el, tag, p, bob) => {
         el.style.left = (p.x - 17 + OX) / VW * 100 + '%';
         el.style.top = (p.y - 40 - bob + OY) / VH * 100 + '%';
-        el.style.transform = p.flip ? 'scaleX(-1)' : '';
+        // 춤추기: 눌렸다가 쭉 늘어나며 좌우로 또잉또잉 (발끝 기준)
+        const beat = p.dn ? performance.now() / 420 * Math.PI : 0;
+        const boing = Math.cos(beat * 2) * (p.dn ? 0.11 : 0);
+        el.style.transformOrigin = '50% 88%';
+        el.style.transform = (p.dn ? `translateY(${-Math.abs(Math.sin(beat)) * 10}%) rotate(${Math.sin(beat) * 11}deg) scale(${1 + boing}, ${1 - boing}) ` : '') + (p.flip ? 'scaleX(-1)' : '');
         el.style.zIndex = Math.round(p.y) + (p.y < 139 ? 0 : 1000);
         tag.style.left = (p.x + OX) / VW * 100 + '%';
         tag.style.top = (p.y - 38 - bob + OY) / VH * 100 + '%';
@@ -8267,6 +8271,7 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
           p.seat = Number(look?.seat) || 0;
           if (p.j !== undefined && look?.j && look.j !== p.j) p.jumpAt = performance.now();
           p.j = look?.j || 0;
+          p.dn = !!look?.dn;
           p.hall = look?.hall || null;
           p.ans = look?.ans || null;
           p.chat = look?.chat || null;
@@ -8296,6 +8301,20 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
       jumpBtn.onpointerdown = (e) => e.stopPropagation();
       jumpBtn.onclick = (e) => { e.stopPropagation(); jump(); jumpBtn.blur(); };
       stage.appendChild(jumpBtn);
+      // ---- 춤추기: 누르면 시작, 다시 누르거나 걸으면 멈춤 ----
+      const danceBtn = jumpBtn.cloneNode(false);
+      danceBtn.style.right = '68px';
+      const setDance = (on) => {
+        me.dn = on;
+        danceBtn.textContent = on ? '그만' : '춤추기';
+        danceBtn.title = on ? '춤 멈추기' : '춤추기';
+        danceBtn.setAttribute('aria-pressed', on);
+        danceBtn.style.background = on ? '#ffb3d1' : '#ffe680';
+      };
+      setDance(false);
+      danceBtn.onpointerdown = (e) => e.stopPropagation();
+      danceBtn.onclick = (e) => { e.stopPropagation(); if (!inside) setDance(!me.dn); danceBtn.blur(); };
+      stage.appendChild(danceBtn);
       const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
       const onKey = (e) => {
         if (e.key === 'Escape' && e.type === 'keydown') { if (inside) leaveShop(); else close(); return; }
@@ -8327,7 +8346,7 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
       window.addEventListener('keyup', onKey, true);
       window.addEventListener('blur', release);
 // 표정 바꾸기와 인사하기 (정해진 말만 보내요)
-const GREETS = ['안녕!', '반가워!', '같이 놀자!', '같이 사진 찍자!', '다음에 또 봐!', '이리 와!', '주사위 게임할래?', '좋아', '싫어', '잠시만'];
+const GREETS = ['안녕!', '반가워!', '같이 놀자!', '같이 사진 찍자!', '다음에 또 봐!', '따라와!', '주사위 게임할래?', '좋아', '싫어', '잠시만'];
 const greeting = (m, to) => (to ? String(to).slice(0, 20) + '님, ' : '') + (GREETS[m] || GREETS[0]);
 const bubble = (text) => {
 const el = document.createElement('canvas'), c = el.getContext('2d'), font = '700 12px sans-serif';
@@ -8644,8 +8663,8 @@ const canvas = box.querySelector('canvas'), room = canvas.parentNode;
 box.querySelector('.fp-inside-avatar').style.display = 'none';
 const layer = document.createElement('div');
 layer.style.cssText = 'position:absolute;inset:0;';
-// 10자리: 뒷줄 5개 + 앞줄 5개. [가운데 x, 캐릭터 윗선 y]
-      const SEATS = [30, 61].flatMap(y => [16, 48, 80, 112, 144].map(x => [x, y]));
+// 12자리: 2인 소파를 한 줄에 3개씩, 두 줄. [가운데 x, 캐릭터 윗선 y]
+      const SEATS = [30, 61].flatMap(y => [16, 38, 69, 91, 122, 144].map(x => [x, y]));
 // 뒤(의자) → 캐릭터 → 앞(접은 다리·탁자) 순서로 겹쳐요
 const sheet = () => {
 const cv = document.createElement('canvas'); cv.width = 320; cv.height = 200;
@@ -8656,21 +8675,22 @@ const b = (color, x, y, w, h) => { r('#4a2a4a', x - .5, y - .5, w + 1, h + 1); r
 return { cv, c, r, b };
 };
 const back = sheet(), front = sheet();
-SEATS.forEach(([x, y]) => {
-        // 1인용 소파
-        back.b('#c96a7e', x - 11, y + 13, 22, 11); back.r('#e8909f', x - 11, y + 13, 22, 1.5);
-        back.b('#e8909f', x - 11, y + 23, 22, 4); back.b('#b75a70', x - 11, y + 27, 22, 2.5);
-        [-13, 11].forEach(d => { back.b('#c96a7e', x + d, y + 19, 2, 10); back.b('#6b4230', x + d + .25, y + 29.5, 1.5, 1.5); });
-        // 작은 탁자와 커피
-        front.b('#8a5a44', x - 1, y + 27, 2, 4); front.b('#e8b48c', x - 6, y + 25, 12, 2);
-        front.b('#fff', x - 2, y + 22, 3.5, 2.5); front.r('#8a5a44', x - 1.5, y + 22.5, 2.5, 1);
+SEATS.forEach(([x, y], i) => {
+        if (i % 2) return; // 두 자리를 한 번에 그려요
+        const m = x + 11; // 소파 가운데
+        back.b('#c96a7e', x - 11, y + 13, 44, 11); back.r('#e8909f', x - 11, y + 13, 44, 1.5);
+        back.b('#e8909f', x - 11, y + 23, 44, 4); back.b('#b75a70', x - 11, y + 27, 44, 2.5);
+        [-13, 33].forEach(d => { back.b('#c96a7e', x + d, y + 19, 2, 10); back.b('#6b4230', x + d + .25, y + 29.5, 1.5, 1.5); });
+        // 둘이 같이 쓰는 탁자와 커피 두 잔
+        front.b('#8a5a44', m - 1, y + 27, 2, 4); front.b('#e8b48c', m - 11, y + 25, 22, 2);
+        [-6, 2.5].forEach(d => { front.b('#fff', m + d, y + 22, 3.5, 2.5); front.r('#8a5a44', m + d + .5, y + 22.5, 2.5, 1); });
       });
       const seats = SEATS.map(([x, y], i) => {
 const who2 = document.createElement('div'), say2 = document.createElement('div'), b = document.createElement('button');
 who2.style.cssText = `position:absolute;left:${(x - 10.5) / 1.6}%;top:${y}%;width:13.125%;aspect-ratio:64/82;line-height:0;pointer-events:none;`;
 say2.style.cssText = `position:absolute;left:${x / 1.6}%;top:${y - (i % 2 ? 8 : 3)}%;transform:translateX(-50%);z-index:2;white-space:nowrap;font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:#fff;color:#4a154b;display:none;`;
 b.type = 'button';
-b.style.cssText = `position:absolute;left:${(x - 14) / 1.6}%;top:${y + 31}%;width:17.5%;z-index:2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:2px 0;border:2px solid #9a6a48;border-radius:6px;font-size:11px;font-weight:800;color:#4a154b;cursor:pointer;`;
+b.style.cssText = `position:absolute;left:${(x - 10.5) / 1.6}%;top:${y + 31}%;width:13.125%;z-index:2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:2px 0;border:2px solid #9a6a48;border-radius:6px;font-size:10px;font-weight:800;color:#4a154b;cursor:pointer;`;
 b.onclick = () => { me.seat = me.seat === i + 1 ? 0 : i + 1; render(); };
 layer.append(who2, say2);
 return { who2, say2, b, sig: '' };
@@ -9188,7 +9208,7 @@ const out = document.createElement('canvas');
 out.width = base.width * 2; out.height = base.height * 2;
 const g = out.getContext('2d');
 const layers = [];
-for (const el of [...stage.children].filter(c => c !== enterBtn)) {
+for (const el of [...stage.children].filter(c => c !== enterBtn && c !== danceBtn)) {
 const r = el.getBoundingClientRect();
 const L = { el, z: parseInt(el.style.zIndex) || 0, x: (r.left - br.left) * k, y: (r.top - br.top) * k, w: r.width * k, h: r.height * k };
 if (el.tagName === 'DIV') L.imgs = await Promise.all([...el.querySelectorAll(':scope > svg')].map(v => svgImg(v, Math.ceil(L.w), Math.ceil(L.h)).catch(() => null)));
@@ -9246,6 +9266,7 @@ shotBtn.disabled = false;
         if (!blocked(nx, me.y)) me.x = nx;
         if (!blocked(me.x, ny)) me.y = ny;
         if (dx) me.flip = dx < 0;
+        if (me.dn && (dx || dy || inside)) setDance(false);
         const bob = (dx || dy) && Math.floor(t / 130) % 2 ? 2 : 0;
         paintBg();
         ctx = base.getContext('2d');
