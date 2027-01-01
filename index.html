@@ -8327,7 +8327,7 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
       window.addEventListener('keyup', onKey, true);
       window.addEventListener('blur', release);
 // 표정 바꾸기와 인사하기 (정해진 말만 보내요)
-const GREETS = ['안녕!', '반가워!', '같이 놀자!', '같이 사진 찍자!', '다음에 또 봐!'];
+const GREETS = ['안녕!', '반가워!', '같이 놀자!', '같이 사진 찍자!', '다음에 또 봐!', '이리 와!', '주사위 게임할래?', '좋아', '싫어', '잠시만'];
 const greeting = (m, to) => (to ? String(to).slice(0, 20) + '님, ' : '') + (GREETS[m] || GREETS[0]);
 const bubble = (text) => {
 const el = document.createElement('canvas'), c = el.getContext('2d'), font = '700 12px sans-serif';
@@ -8644,7 +8644,8 @@ const canvas = box.querySelector('canvas'), room = canvas.parentNode;
 box.querySelector('.fp-inside-avatar').style.display = 'none';
 const layer = document.createElement('div');
 layer.style.cssText = 'position:absolute;inset:0;';
-const SEATS = [20, 40, 70, 90, 120, 140];
+// 10자리: 뒷줄 5개 + 앞줄 5개. [가운데 x, 캐릭터 윗선 y]
+      const SEATS = [30, 61].flatMap(y => [16, 48, 80, 112, 144].map(x => [x, y]));
 // 뒤(의자) → 캐릭터 → 앞(접은 다리·탁자) 순서로 겹쳐요
 const sheet = () => {
 const cv = document.createElement('canvas'); cv.width = 320; cv.height = 200;
@@ -8655,24 +8656,21 @@ const b = (color, x, y, w, h) => { r('#4a2a4a', x - .5, y - .5, w + 1, h + 1); r
 return { cv, c, r, b };
 };
 const back = sheet(), front = sheet();
-[30, 80, 130].forEach(x => {
-// 아담한 2인용 소파
-back.b('#c96a7e', x - 19, 65, 38, 13); back.r('#e8909f', x - 19, 65, 38, 1.5);
-back.b('#e8909f', x - 19, 78, 38, 5); back.r('#f4aab6', x - 19, 78, 38, 1); back.r('#a84f66', x, 78, .5, 5);
-back.b('#b75a70', x - 19, 83, 38, 4);
-[-21, 18].forEach(d => { back.b('#c96a7e', x + d, 74, 3, 13); back.b('#6b4230', x + d + .5, 87.5, 2, 2); });
-// 소파 앞 카페 테이블: 케이크와 커피
-front.b('#8a5a44', x - 1, 84, 2, 8); front.b('#8a5a44', x - 4, 92, 8, 1.5);
-front.b('#e8b48c', x - 6, 81, 12, 2.5); front.r('#fff0d9', x - 6, 81, 12, .5);
-front.b('#fff', x - 4.5, 77.5, 3.5, 3); front.r('#8a5a44', x - 4, 78, 2.5, 1);
-front.b('#fff0b8', x + 1, 78, 3.5, 2.5); front.r('#ff9cc4', x + 1, 78, 3.5, 1); front.r('#e8455a', x + 2, 76.5, 1.5, 1.5);
-});
-const seats = SEATS.map((x, i) => {
+SEATS.forEach(([x, y]) => {
+        // 1인용 소파
+        back.b('#c96a7e', x - 11, y + 13, 22, 11); back.r('#e8909f', x - 11, y + 13, 22, 1.5);
+        back.b('#e8909f', x - 11, y + 23, 22, 4); back.b('#b75a70', x - 11, y + 27, 22, 2.5);
+        [-13, 11].forEach(d => { back.b('#c96a7e', x + d, y + 19, 2, 10); back.b('#6b4230', x + d + .25, y + 29.5, 1.5, 1.5); });
+        // 작은 탁자와 커피
+        front.b('#8a5a44', x - 1, y + 27, 2, 4); front.b('#e8b48c', x - 6, y + 25, 12, 2);
+        front.b('#fff', x - 2, y + 22, 3.5, 2.5); front.r('#8a5a44', x - 1.5, y + 22.5, 2.5, 1);
+      });
+      const seats = SEATS.map(([x, y], i) => {
 const who2 = document.createElement('div'), say2 = document.createElement('div'), b = document.createElement('button');
-who2.style.cssText = `position:absolute;left:${(x - 14) / 1.6}%;top:47%;width:17.5%;aspect-ratio:64/82;line-height:0;pointer-events:none;`;
-say2.style.cssText = `position:absolute;left:${x / 1.6}%;top:${i % 2 ? 36 : 44}%;transform:translateX(-50%);z-index:2;white-space:nowrap;font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:#fff;color:#4a154b;display:none;`;
+who2.style.cssText = `position:absolute;left:${(x - 10.5) / 1.6}%;top:${y}%;width:13.125%;aspect-ratio:64/82;line-height:0;pointer-events:none;`;
+say2.style.cssText = `position:absolute;left:${x / 1.6}%;top:${y - (i % 2 ? 8 : 3)}%;transform:translateX(-50%);z-index:2;white-space:nowrap;font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:#fff;color:#4a154b;display:none;`;
 b.type = 'button';
-b.style.cssText = `position:absolute;left:${(x - 9.5) / 1.6}%;bottom:1%;width:11.9%;z-index:2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:2px 0;border:2px solid #9a6a48;border-radius:6px;font-size:11px;font-weight:800;color:#4a154b;cursor:pointer;`;
+b.style.cssText = `position:absolute;left:${(x - 14) / 1.6}%;top:${y + 31}%;width:17.5%;z-index:2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:2px 0;border:2px solid #9a6a48;border-radius:6px;font-size:11px;font-weight:800;color:#4a154b;cursor:pointer;`;
 b.onclick = () => { me.seat = me.seat === i + 1 ? 0 : i + 1; render(); };
 layer.append(who2, say2);
 return { who2, say2, b, sig: '' };
@@ -24139,6 +24137,13 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       </ul>
       <div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-primary" data-dg="guide-ok">${inGame ? '게임으로 돌아가기' : '알겠어요, 시작하기'}</button></div></div>`;
 
+    // 살 것이 없어 차례가 바로 넘어가도, 말이 도착하고 결과를 볼 시간만큼은 다음 사람이 기다려요 (남은 밀리초)
+    function dgHold(r) {
+      const p = r.players.find(q => q.roll);
+      if (r.status !== 'play' || r.players[r.turn]?.buy || !p || p.roll.t !== r.movedAt) return 0;
+      return Math.max(0, (1.15 + p.roll.n * DG_STEP + (r.players.some(q => q.card) ? 5 : 3)) * 1000 - (Date.now() - dgDie.t));
+    }
+    let dgHoldT = 0;
     function dgRender() {
       const uid = dgSim ? dgSim.players[dgSim.turn].uid : currentUser?.uid, r = dgSim || dgRooms.find(x => x.id === dgId && x.uids.includes(uid))
         // 끝난 방은 다시 붙잡지 않아요 (못 받은 내기 상금이 있는 방만 예외)
@@ -24156,7 +24161,7 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       const host = r.hostUid === uid, now = r.players[r.turn] || r.players[0];
       const center = r.status === 'wait'
         ? `<strong>친구를 기다리는 중 (${r.uids.length}/4)</strong>${dgBetOf(r.players[0]) ? `<span>한 사람당 ${dgBetOf(r.players[0])}P 내기, 1등이 모두 가져가요</span>` : ''}${host ? (r.uids.length > 1 ? btn('start', '게임 시작') : '<span>2명부터 시작할 수 있어요</span>') : '<span>방장이 시작하면 게임이 열려요</span>'}`
-        : `<span>${escapeHtml(r.log || '').replace(/별 (?=\d)/g, DG_STAR)}</span>${r.status === 'end' ? '' : `<strong>${escapeHtml(now.name)}님 차례</strong>${now.buy ? '' : '<small id="dg-left"></small>'}${now.uid !== uid ? btn('skip', '1분 넘게 멈췄으면 넘기기') : now.buy ? '' : btn('roll', '주사위 굴리기')}`}`;
+        : `<span>${escapeHtml(r.log || '').replace(/별 (?=\d)/g, DG_STAR)}</span>${r.status === 'end' ? '' : dgHold(r) ? `<strong role="status">잠시 후 ${escapeHtml(now.name)}님 차례예요</strong>` : `<strong>${escapeHtml(now.name)}님 차례</strong>${now.buy ? '' : '<small id="dg-left"></small>'}${now.uid !== uid ? btn('skip', '1분 넘게 멈췄으면 넘기기') : now.buy ? '' : btn('roll', '주사위 굴리기')}`}`;
       const rolled = r.players.map(p => p.roll).find(Boolean), rollKey = rolled?.t || 0;
       if (rolled && dgDie.key !== rollKey) {
         dgDie = { n: rolled.n, key: rollKey, t: Date.now() };
@@ -24195,6 +24200,8 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
         <div style="margin:8px 0;">${who}${!dgSim && r.status !== 'wait' && dgPot(r) ? `<strong style="display:block;font-size:13px;">상금 ${dgPot(r)}P</strong>` : ''}</div>
         <p style="font-size:11.5px;margin:0 0 8px;">${DG_STAR}1000개로 시작해요. 남의 땅에 멈추면 땅값의 절반을 내고 땅값의 2배를 주면 인수할 수 있어요. 누군가 3바퀴를 돌면 재산(별+땅값)이 가장 많은 사람이 승리!</p>${dgSim ? `${r.status === 'play' ? btn('auto', '끝까지 자동 진행') + ' ' : ''}${btn('leave', '연습 끝내기')}` : btn('leave', '방 나가기')} ${btn('guide', '게임 방법')}`;
       dgWalk(r);
+      clearTimeout(dgHoldT);
+      if (dgHold(r)) dgHoldT = setTimeout(dgRender, dgHold(r) + 50);
     }
 
     // 20초 안에 안 굴리면 자동으로 굴려요 (본인 화면이 닫혀 있으면 5초 뒤 다른 참가자 화면에서 대신 굴려요)
@@ -24204,6 +24211,7 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       if (dg$('dice-modal').classList.contains('hidden')) return;
       const r = dgSim || dgRooms.find(x => x.id === dgId), now = r?.players[r.turn];
       if (!r || r.status !== 'play' || !now || now.buy) return;
+      if (dgHold(r)) { dgTurn.key = ''; return; }   // 20초 자동 굴림은 기다림이 끝난 뒤부터 세요
       const key = `${dgSim ? 'sim' : r.id}:${r.movedAt}`;
       if (dgTurn.key !== key) dgTurn = { key, t: Date.now() };
       const past = (Date.now() - dgTurn.t) / 1000, left = dg$('dg-left');
