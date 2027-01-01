@@ -7824,7 +7824,7 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
       const rtdb = R.getDatabase(getApp());
       const room = R.ref(rtdb, 'fountainPlaza');
       const mine = R.ref(rtdb, 'fountainPlaza/' + uid);
-      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), ...fpFit, bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
+      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), ...fpFit, j: me.j || 0, bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
       const fail = (e) => { console.warn('분수광장 접속 실패:', e); onStatus('접속 실패 · 혼자 산책 중'); };
       let online = false, sent = '', sentAt = 0;
       const offs = [
@@ -8265,6 +8265,8 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
           setBalloon(p.el, look?.bal);
           setItem(p.el, look?.item);
           p.seat = Number(look?.seat) || 0;
+          if (p.j !== undefined && look?.j && look.j !== p.j) p.jumpAt = performance.now();
+          p.j = look?.j || 0;
           p.hall = look?.hall || null;
           p.ans = look?.ans || null;
           p.chat = look?.chat || null;
@@ -8285,11 +8287,25 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
       } else status = '로그인하면 친구들이 보여요';
       showCount();
       const held = new Set();
+      // ---- 점프: Space 키 또는 점프 버튼 ----
+      const jumpY = (p) => { const k = (performance.now() - (p.jumpAt || -1e9)) / 450; return k < 1 ? Math.sin(Math.PI * k) * 18 : 0; };
+      const jump = () => { if (inside || jumpY(me) > 0) return; me.jumpAt = performance.now(); me.j = Date.now(); };
+      const jumpBtn = document.createElement('button');
+      jumpBtn.type = 'button'; jumpBtn.textContent = '점프'; jumpBtn.title = '점프 (Space)';
+      jumpBtn.style.cssText = 'position:absolute;right:8px;bottom:8px;z-index:3100;min-width:52px;min-height:44px;border:2px solid #4a154b;border-radius:8px;background:#ffe680;color:#4a154b;font-weight:800;cursor:pointer;touch-action:manipulation;';
+      jumpBtn.onpointerdown = (e) => e.stopPropagation();
+      jumpBtn.onclick = (e) => { e.stopPropagation(); jump(); jumpBtn.blur(); };
+      stage.appendChild(jumpBtn);
       const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
       const onKey = (e) => {
         if (e.key === 'Escape' && e.type === 'keydown') { if (inside) leaveShop(); else close(); return; }
         if (e.key === 'Enter' && e.type === 'keydown' && atDoor && !inside) { e.preventDefault(); enterShop(atDoor); return; }
         if (inside) return;
+        if (e.code === 'Space' && !e.target.closest?.('input,textarea,select,button,[contenteditable]')) {
+          e.preventDefault(); e.stopPropagation();
+          if (e.type === 'keydown' && !e.repeat) jump();
+          return;
+        }
         const d = KEYS[e.key];
         if (!d) return;
         e.preventDefault(); e.stopPropagation();
@@ -9241,11 +9257,11 @@ shotBtn.disabled = false;
         ctx.clearRect(-OX, -OY, VW, VH);
         fountain(t);
         doorCheck(t);
-        place(who, myTag, me, bob);
+        place(who, myTag, me, bob + jumpY(me));
         others.forEach(p => {
           const gx = p.tx - p.x, gy = p.ty - p.y;
           p.x += gx * 0.25; p.y += gy * 0.25;    // 부드럽게 따라가기
-          place(p.el, p.tag, p, Math.hypot(gx, gy) > 1 && Math.floor(t / 130) % 2 ? 2 : 0);
+          place(p.el, p.tag, p, (Math.hypot(gx, gy) > 1 && Math.floor(t / 130) % 2 ? 2 : 0) + jumpY(p));
         });
         net?.send(t);
         raf = requestAnimationFrame(frame);
