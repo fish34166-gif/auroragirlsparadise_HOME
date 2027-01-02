@@ -9499,18 +9499,17 @@ shotBtn.disabled = false;
       const mascotPath = (rand) => {
         if (rand(6) < .5) { // 가게에 들러 간식을 사 가는 마스코트
           const [dx, dy, sx, goods] = ERRANDS[Math.floor(rand(7) * 3)], out = sx < W / 2 ? -OX + 12 : W + OX - 12;
-          const p = [[0, out, 223], [7, sx, 223], [13, sx, 110], [18, dx, dy], [26, dx, dy], [31, sx, 110], [38, sx, 223], [46, out, 223]];
+          const p = [[0, out, 223], [7, sx, 223], [13, sx, 110], [18, dx, dy], [26, dx, dy], [31, sx, 110], [38, sx, 223], [50, W - out, 223]];
           p.item = goods[Math.floor(rand(8) * goods.length)];
           return p;
         }
         const left = rand(2) < .5, edge = left ? -OX + 12 : W + OX - 12;
-        if (rand(5) < .5) { // 들어왔다가 바로 나가는 마스코트
-          const near = left ? 22 : W - 22;
-          return [[0, edge, 223], [4, near, 223], [6, near, 223], [10, edge, 223]];
+        if (rand(5) < .5) { // 일직선으로 쭉 지나가는 마스코트
+          return [[0, edge, 223], [18, W - edge, 223]];
         }
         const a = 70 + rand(3) * 180, b = 70 + rand(4) * 180; // 한참 돌아다니다 가는 마스코트
         return [[0, edge, 223], [9, a, 223], [15, a, 223], [20, 160, 223], [23, 160, 273], [29, b, 273], [36, b, 273],
-          [42, 160, 273], [45, 160, 223], [50, 320 - a, 223], [55, 320 - a, 223], [66, edge, 223]];
+          [42, 160, 273], [45, 160, 223], [50, 320 - a, 223], [55, 320 - a, 223], [68, W - edge, 223]];
       };
       const mascotWalk = (t) => {
         const imgs = window.GP_MASCOT_IMG || {}, keys = Object.keys(MASCOTS).filter(k => imgs[k]);
