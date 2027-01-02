@@ -4166,9 +4166,9 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
             </div>
             <button type="button" id="rankup-cheer" class="ru-cheer" onclick="window.gpRankUpCheer()">응원하기</button>
           </div>
-          <details class="home-fold"><summary>🏆 이번 주 랭크 상승 TOP 5</summary>
+          <details class="home-fold"><summary>🏆 랭크 상승 TOP 5 (1/2~1/10)</summary>
 <div id="rankweek-panel" class="rankweek">
-            <h3 class="font-title">🏆 이번 주 랭크 상승 TOP 5<small>월요일 0시부터 집계 · 랭크가 많이 오른 순서예요</small></h3>
+            <h3 class="font-title">🏆 랭크 상승 TOP 5<small>1월 2일 ~ 1월 10일 집계 · 랭크가 많이 오른 순서예요</small></h3>
             <ol id="rankweek-list"></ol>
           </div>
 </details>
@@ -24155,9 +24155,10 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
     }
     function ruRenderWeek() {
       const box = document.getElementById('rankweek-list'); if (!box) return;
-      const ws = ruWeekStart(), rows = [];
+      // 이번 집계 기간: 2027-01-02 0시 ~ 01-10 밤 12시 (한국 시간)
+        const ws = Date.parse('2027-01-02T00:00:00+09:00'), we = Date.parse('2027-01-11T00:00:00+09:00'), rows = [];
       ruItems.forEach(it => {
-        const wk = ruEntries(it).filter(r => r.at >= ws);
+        const wk = ruEntries(it).filter(r => r.at >= ws && r.at < we);
         const gain = wk.reduce((s, r) => s + Math.max(0, ruLv(r.to) - ruLv(r.from)), 0);
         if (gain > 0) { const last = wk.reduce((x, y) => (y.at > x.at ? y : x)); rows.push({ name: it.name, gain, to: last.to, at: last.at }); }
       });
@@ -24165,7 +24166,7 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       const medals = ['🥇', '🥈', '🥉', '4', '5'];
       box.innerHTML = rows.length
         ? rows.slice(0, 5).map((r, i) => `<li class="rw-row r${i + 1}"><span class="rw-medal">${medals[i]}</span><span class="rw-name">${escapeHtml(r.name || '아이돌')}</span><span class="rw-gain">▲ ${r.gain}단계</span><span class="rw-to">${escapeHtml(r.to)}</span></li>`).join('')
-        : '<li class="rw-empty">이번 주에는 아직 랭크가 오른 아이돌이 없어요. 첫 번째 주인공이 되어 볼까요? 🌸</li>';
+        : '<li class="rw-empty">이번 기간에는 아직 랭크가 오른 아이돌이 없어요. 첫 번째 주인공이 되어 볼까요? 🌸</li>';
     }
     function ruShow(ev, animate) {
       const el = document.getElementById('rankup-banner'); if (!el) return;
