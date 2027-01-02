@@ -9498,7 +9498,8 @@ shotBtn.disabled = false;
         petSayUntil = Date.now() + 2800;
       };
       // 가게: [문 x, 문 y, 옆길 x, 살 것들]
-      const ERRANDS = [[111, 66, 45, ['bread', 'melon', 'berry']], [209, 66, 275, ['straw', 'mint', 'choco']], [298, 101, 298, ['cocoa', 'ade', 'soda']]];
+      const ERRANDS = [['빵집', 96, ['bread', 'melon', 'berry']], ['아이스크림 가게', 224, ['straw', 'mint', 'choco']], ['카페', 22, ['cocoa', 'ade', 'soda']]]
+        .map(([name, sx, goods]) => { const d = DOORS.find(o => o.shop.name === name); return [d.x, d.y + 3, sx, goods]; }); // 가게 이름으로 문 위치를 찾아요
       const petItem = document.createElement('img');
       petItem.alt = '';
       petItem.style.cssText = `display:none;position:absolute;width:${14 / VW * 100}%;height:${14 / VH * 100}%;object-fit:contain;pointer-events:none;`;
