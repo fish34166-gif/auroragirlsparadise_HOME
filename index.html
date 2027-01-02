@@ -9375,7 +9375,7 @@ out.width = base.width * 2; out.height = base.height * 2;
 const g = out.getContext('2d');
 const layers = [];
 // 누른 순간의 자세(기울기 · 늘어남 · 좌우반전)를 먼저 모두 기억해요
-        const poses = [...stage.children].filter(c => c !== enterBtn && c !== danceBtn && c !== wishBtn && c !== wishCard && c !== askBtn && c !== askCard).map(el => {
+        const poses = [...stage.children].filter(c => c.tagName !== 'BUTTON' && c !== wishCard && c !== askCard).map(el => {
           const cs = getComputedStyle(el), [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
           return { el, m: new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform), ox, oy,
             x: (el.offsetLeft - base.offsetLeft) * k, y: (el.offsetTop - base.offsetTop) * k, w: el.offsetWidth * k, h: el.offsetHeight * k };
@@ -9390,7 +9390,7 @@ g.save(); g.imageSmoothingEnabled = false;
 const px = x + ox * k, py = y + oy * k;
           g.translate(px, py); g.transform(m.a, m.b, m.c, m.d, m.e * k, m.f * k); g.translate(-px, -py);
           if (el.tagName === 'CANVAS') g.drawImage(el, x, y, w, h);
-else if (imgs.length) {
+else if (imgs?.length) {
 g.imageSmoothingEnabled = true;
 imgs.forEach(im => im && g.drawImage(im, x, y, w, h));
 } else if (el.textContent) { // 이름표
