@@ -23333,8 +23333,10 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       try {
         gpResultsUnsub = serverSnap(collection(db, GP_RESULTS_COLLECTION), snap => {
           const items = [];
-          snap.forEach(d => { const r = d.data(); if (r.kind === 'event') { if (!gpExtraEvents.includes(r.grandprix)) gpExtraEvents.push(r.grandprix); } else if (r.kind === 'tv_drama') gpTvMerge(r); else items.push({ id: d.id, ...r }); });
+const marks = new Set();
+          snap.forEach(d => { const r = d.data(); if (r.kind === 'event') { if (!gpExtraEvents.includes(r.grandprix)) gpExtraEvents.push(r.grandprix); } else if (r.kind === 'tv_drama') gpTvMerge(r); else if (r.kind === 'likes') marks.add(d.id); else items.push({ id: d.id, ...r }); });
           gpResults = items;
+gpLikesMarks.clear(); marks.forEach(k => gpLikesMarks.add(k));
           gpRenderEventSelect();
           renderGpResults();
         }, err => {
@@ -23383,7 +23385,72 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       }
     };
 
-    function renderGpResults() {
+// ---- 순위표의 버튼: 인당 점수를 시트 H열(좋아요)에 더해요 · 팀은 팀원 각각에게 ----
+let gpLikesBusy = false;
+const gpLikesMarks = new Set(); // 이미 더한 결과·캐릭터
+const gpLikesTargets = r => (r.kind === 'team' && Array.isArray(r.members) ? r.members : [{ id: r.charId, name: r.name }])
+.map(m => ({ id: String(m.id), name: m.name, mark: `likes__${r.id}__${m.id}` }));
+const gpLikesAmt = r => Math.round(Number(typeof r.perPerson === 'number' ? r.perPerson : r.total) || 0); // 좋아요는 정수
+const gpLikesLine = m => `${m.name} +${m.amt.toLocaleString()}`;
+const gpLikesItems = r => gpLikesTargets(r).map(m => ({ ...m, amt: gpLikesAmt(r), grandprix: r.grandprix || '' })).filter(m => m.amt > 0);
+async function gpApplyLikes(list) {
+const ok = [], failed = [];
+for (const m of list) {
+try {
+const member = (latestRosterDocs || []).find(x => String(x.id || x.uid) === m.id);
+const key = member && sheetKeyOf(member);
+const found = key && findMyOwnSheetRow(await flFetchRows(), [key]);
+if (!found) throw new Error('시트에 일치하는 행이 없어요');
+const expected = Math.max(0, Math.round(parseNumLoose(found.row.likes))) + m.amt;
+await flPostLikesDelta(found.row.name, found.row.rowNumber, m.amt);
+gpLikesMarks.add(m.mark);
+await setDoc(doc(db, GP_RESULTS_COLLECTION, m.mark), { kind: 'likes', grandprix: m.grandprix, amount: m.amt, savedAt: Date.now() })
+.catch(err => console.warn('좋아요 반영 표시 저장 실패:', err));
+const after = findMyOwnSheetRow(await flFetchRows(), [key]);
+const actual = after ? Math.round(parseNumLoose(after.row.likes)) : NaN;
+if (actual !== expected) throw new Error('시트 반영을 확인하지 못했어요. 다시 누르기 전에 시트를 확인해 주세요');
+await updateDoc(doc(db, 'idols', m.id), { likes: actual, updatedAt: Date.now() });
+if (currentUser && m.id === currentUser.uid) applySheetRowLikesToProfile(actual);
+ok.push(m);
+} catch (e) {
+console.error('그랑프리 좋아요 반영 실패:', m.name, e);
+failed.push(`${m.name}: ${e.message}`);
+}
+}
+alert((ok.length ? `좋아요 반영 완료\n${ok.map(gpLikesLine).join('\n')}` : '') + (failed.length ? `\n실패\n${failed.join('\n')}` : ''));
+renderGpResults();
+}
+window.gpRankLikes = async (encId) => {
+if (!isAdminUser || !isFirebaseReady || !db || gpLikesBusy) return;
+const r = gpResults.find(x => x.id === decodeURIComponent(encId));
+if (!r) return;
+const all = gpLikesItems(r);
+if (!all.length) { alert('더할 점수가 없어요.'); return; }
+let list = all.filter(m => !gpLikesMarks.has(m.mark));
+const again = !list.length;
+if (again) list = all;
+gpLikesBusy = true;
+try {
+const skipped = all.filter(m => !list.includes(m)).map(m => m.name).join(', ');
+const warn = again ? '이미 좋아요를 반영한 결과예요. 한 번 더 더해져요.\n\n' : skipped ? `이미 반영한 ${skipped}은(는) 빼고 더해요.\n\n` : '';
+if (await window.gpConfirm(`${warn}시트 좋아요에 반영할까요?\n\n${list.map(gpLikesLine).join('\n')}`)) await gpApplyLikes(list);
+} finally { gpLikesBusy = false; }
+};
+// 지금 보고 있는 그랑프리 순위표 전체를 한 번에 · 이미 반영한 캐릭터는 건너뛰어요
+window.gpRankLikesAll = async () => {
+if (!isAdminUser || !isFirebaseReady || !db || gpLikesBusy) return;
+const all = gpResults.filter(r => (r.grandprix || GP_UNSORTED) === gpEvent).flatMap(gpLikesItems);
+const list = all.filter(m => !gpLikesMarks.has(m.mark));
+if (!list.length) { alert(all.length ? '이 순위표는 모두 반영됐어요.' : '더할 점수가 없어요.'); return; }
+gpLikesBusy = true;
+try {
+const twice = [...new Set(list.filter((m, i) => list.findIndex(x => x.id === m.id) !== i).map(m => m.name))];
+const warn = twice.length ? `${twice.join(', ')}은(는) 결과가 여러 개라 각각 더해져요.\n\n` : '';
+if (await window.gpConfirm(`${warn}[${gpEvent}] 순위표의 좋아요를 모두 반영할까요?\n\n${list.map(gpLikesLine).join('\n')}`)) await gpApplyLikes(list);
+} finally { gpLikesBusy = false; }
+};
+
+function renderGpResults() {
       const el = document.getElementById('gp-results-list');
       if (!el) return;
       gpRenderEventSelect();
@@ -23411,10 +23478,11 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
           <td style="padding:8px 6px; text-align:right;">${gpF2(r.fan)}</td>
           <td style="padding:8px 6px; text-align:right;">${gpF2(r.total)}</td>
           <td style="padding:8px 6px; text-align:right; font-weight:900; color:#d6336c; font-size:15px;">${gpF2(per(r))}${isTeam ? `<div style="font-size:10px; color:#9a8aa8; font-weight:600;">÷ ${cnt(r)}명</div>` : ''}</td>
-          <td style="padding:8px 6px; text-align:right;"><button type="button" class="btn btn-danger" style="padding:2px 8px; font-size:10.5px;" onclick="window.gpResultDelete('${encodeURIComponent(r.id)}')">삭제</button></td>
+          <td style="padding:8px 6px; text-align:right;"><button type="button" class="btn btn-primary" style="padding:2px 8px; font-size:10.5px; white-space:nowrap;" onclick="window.gpRankLikes('${encodeURIComponent(r.id)}')">${gpLikesTargets(r).every(m => gpLikesMarks.has(m.mark)) ? '반영됨' : '좋아요 반영'}</button> <button type="button" class="btn btn-danger" style="padding:2px 8px; font-size:10.5px;" onclick="window.gpResultDelete('${encodeURIComponent(r.id)}')">삭제</button></td>
         </tr>`;
       }).join('');
-      el.innerHTML = `<table style="width:100%; border-collapse:collapse; font-size:12.5px; min-width:480px;">
+      el.innerHTML = `<div style="text-align:right; margin-bottom:6px;"><button type="button" class="btn btn-primary" style="padding:4px 12px; font-size:12px;" onclick="window.gpRankLikesAll()">모두 반영</button></div>
+<table style="width:100%; border-collapse:collapse; font-size:12.5px; min-width:480px;">
         <thead><tr style="color:#665c70; font-size:11.5px; border-bottom:2px solid #f3d5e8;">
           <th style="padding:6px; text-align:left;">순위</th><th style="padding:6px; text-align:left;">캐릭터 · 팀</th>
           <th style="padding:6px; text-align:right;">코디</th><th style="padding:6px; text-align:right;">퍼포먼스</th>
