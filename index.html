@@ -3837,6 +3837,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
 .home-fold>div{margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important;padding:12px!important}
 .home-fold .rankweek h3{font-size:0}.home-fold .rankweek h3 small{margin:0}
 </style>
+<style>.rank-tag:empty, #me-rank:empty, .rw-to:empty { display: none !important; }</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -7136,7 +7137,9 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     bgmAudio.addEventListener('pause', () => { if (!bgmAudio.ended) { isBgmPlaying = false; syncBgmUi(); } });
 
     // ================= 2. 25단계 랭크 계산 =================
-    function getRank(likes, isGod) {
+    window.gpNoRank = name => String(name || '').trim().toUpperCase() === 'SYSTEM'; // SYSTEM 계정은 랭크 없음
+    function getRank(likes, isGod, name) {
+      if (window.gpNoRank(name)) return '';
       if (isGod) return '🏆 신급 아이돌';
       const n = Number(likes) || 0;
       if (n >= 8000) return '👑 퍼펙트 아이돌';
@@ -7190,7 +7193,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     window.__gpRanking = () => ({
       list: latestRosterDocs.filter(x => x && x.uid !== 'npc_monocle').map(x => ({
         uid: x.uid || x.id || '', name: String(x.name || '아이돌'), likes: Math.max(0, Number(x.likes) || 0),
-        avatar: x.avatar || '', rank: getRank(Number(x.likes) || 0, Boolean(x.isGod))
+        avatar: x.avatar || '', rank: getRank(Number(x.likes) || 0, Boolean(x.isGod), x.name)
       })),
       me: currentUser ? currentUser.uid : '', myLikes: Math.max(0, Number(profile.likes) || 0), myName: profile.name
     });
@@ -7598,7 +7601,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
       profile.isGod = document.getElementById('in-god').checked;
       profile.catchphrase = document.getElementById('in-catch').value.trim() || '꿈의 무대를 향해 반짝반짝 빛날래요!';
 
-      const rk = getRank(profile.likes, profile.isGod);
+      const rk = getRank(profile.likes, profile.isGod, profile.name);
       document.getElementById('pv-name').textContent = profile.name;
       document.getElementById('pv-grade').textContent = profile.grade || '나이 미선택';
       document.getElementById('pv-brand').textContent = stripEmojiText(profile.brand);
@@ -7647,7 +7650,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     };
 
     function updateSidebar() {
-      const rk = getRank(profile.likes, profile.isGod);
+      const rk = getRank(profile.likes, profile.isGod, profile.name);
       document.getElementById('sb-name').textContent = profile.name;
       document.getElementById('sb-grade').textContent = profile.grade || '나이 미선택';
       document.getElementById('sb-brand').textContent = stripEmojiText(profile.brand);
@@ -20389,7 +20392,7 @@ shotBtn.disabled = false;
       `;
 
       // UI 텍스트 동기화
-      document.getElementById('wr-rank-badge').textContent = getRank(wrOwner().likes, wrOwner().isGod);
+      document.getElementById('wr-rank-badge').textContent = getRank(wrOwner().likes, wrOwner().isGod, wrOwner().name);
       document.getElementById('wr-tier-badge').textContent = `${tier.label} · ${tier.scaleTitle}`;
       document.getElementById('wr-tier-desc').textContent = tier.desc;
       document.getElementById('wr-vip-desc').style.display = 'none';
@@ -21551,13 +21554,13 @@ shotBtn.disabled = false;
       // 랭크별로 묶어요 (위에서 높은 랭크 순으로 정렬해 두어서 묶음도 그 순서예요)
       const groups = new Map();
       wrVisitCandidates.forEach((r, i) => {
-        const rank = getRank(Number(r.likes) || 0, Boolean(r.isGod));
+        const rank = getRank(Number(r.likes) || 0, Boolean(r.isGod), r.name);
         if (!groups.has(rank)) groups.set(rank, []);
         groups.get(rank).push(`<button type="button" class="wr-visit-item" onclick="window.visitWaitingRoom(${i})">🎀 ${wrEsc(r.name || '이름 없음')}</button>`);
       });
       const items = [...groups].map(([rank, list]) => `
         <section class="wr-visit-group">
-          <h4>${wrEsc(rank)} <span>${list.length}곳</span></h4>
+          <h4>${wrEsc(rank || '관리자')} <span>${list.length}곳</span></h4>
           <div class="wr-visit-list">${list.join('')}</div>
         </section>`).join('');
       box.innerHTML = `
@@ -21651,7 +21654,7 @@ shotBtn.disabled = false;
         await addDoc(collection(db, 'guestbook'), {
           roomUid: uid, roomName: wrVisitTarget.name, uid: currentUser.uid,
           author: (myRegisteredIdol && myRegisteredIdol.name) || profile.name || '아이돌',
-          rank: getRank(profile.likes, profile.isGod), text,
+          rank: getRank(profile.likes, profile.isGod, profile.name), text,
           time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }),
           createdAt: Date.now(), likedBy: [], sadBy: [], serverTime: serverTimestamp()
         });
@@ -22360,6 +22363,10 @@ shotBtn.disabled = false;
         const n = Number(d.memberCount) || 0;
         if (n === 2) duo++; else if (n >= 3) unit++;
       });
+      (dramaDocs || []).forEach(d => { // 그랑프리에서 지급받은 좋아요도 누적·한 라이브 업적에 포함
+        const e = Math.max(0, Number(d.gpLikes) || 0);
+        gain += e; if (e > maxE) maxE = e;
+      });
       const set = {};
       const chk = (id, ok) => { if (ok) set[id] = true; };
       chk('l5', total >= 5); chk('l10', total >= 10); chk('l20', total >= 20); chk('l30', total >= 30);
@@ -22881,7 +22888,7 @@ window.filterRoster = function () {
   Array.from(document.getElementById('roster-list').children).forEach((el, i) => {
     const m = data[i]; if (!m) return;
     const likes = Number(m.likes) || 0, [lo, hi] = r.split('-').map(Number);
-    const rankOk = !r || (r === 'god' ? Boolean(m.isGod) : !m.isGod && likes >= lo && likes <= hi);
+    const rankOk = !r || !window.gpNoRank(m.name) && (r === 'god' ? Boolean(m.isGod) : !m.isGod && likes >= lo && likes <= hi);
     const ok = rankOk && el.textContent.toLowerCase().includes(q);
     el.style.display = ok ? '' : 'none'; if (ok) count++;
   });
@@ -22941,7 +22948,7 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
             </div>
             <div class="rc-body">
               <div class="rc-top">
-                <span class="rank-tag">${getRank(m.likes, m.isGod)}</span>
+                <span class="rank-tag">${getRank(m.likes, m.isGod, m.name)}</span>
                 ${canDeleteRoster ? `<button class="btn btn-danger" style="padding:3px 9px; font-size:11px;" onclick="window.deleteRosterById('${escapeHtml(m.id || m.uid)}', '${escapeHtml(m.name)}')">${isMine ? '삭제' : '🛡️ 관리자 삭제'}</button>` : ''}
               </div>
               <strong class="rc-name">${escapeHtml(m.name)}</strong>
@@ -23424,7 +23431,11 @@ console.error('그랑프리 좋아요 반영 실패:', m.name, e);
 failed.push(`${m.name}: ${e.message}`);
 }
 }
-alert((ok.length ? `좋아요 반영 완료\n${ok.map(gpLikesLine).join('\n')}` : '') + (failed.length ? `\n실패\n${failed.join('\n')}` : ''));
+for (const id of new Set(ok.map(m => m.mark.slice(7, -(m.id.length + 2))))) {
+ const r = gpResults.find(v => v.id === id);
+ if (r) await gpDramaSync(r.id, r).catch(e => console.warn('업적 기록 갱신 실패:', e));
+ }
+ alert((ok.length ? `좋아요 반영 완료\n${ok.map(gpLikesLine).join('\n')}` : '') + (failed.length ? `\n실패\n${failed.join('\n')}` : ''));
 renderGpResults();
 }
 window.gpRankLikes = async (encId) => {
@@ -23509,14 +23520,15 @@ function renderGpResults() {
     async function gpDramaSync(resultId, rec) {
       if (!db || !rec) return 0;
       const targets = (rec.kind === 'team' && Array.isArray(rec.members))
-        ? rec.members.map(m => ({ uid: gpRosterUid(m.id), name: m.name }))
-        : [{ uid: gpRosterUid(rec.charId), name: rec.name }];
+        ? rec.members.map(m => ({ rid: String(m.id), uid: gpRosterUid(m.id), name: m.name }))
+        : [{ rid: String(rec.charId), uid: gpRosterUid(rec.charId), name: rec.name }];
       let ok = 0;
       for (const t of targets) {
         if (!t.uid) continue;
         const data = {
           ownerUid: t.uid, ownerName: String(t.name || ''), kind: 'gp_drama', resultId, grandprix: rec.grandprix || '',
           perPerson: Number(typeof rec.perPerson === 'number' ? rec.perPerson : rec.total) || 0, memberCount: targets.length,
+            gpLikes: gpLikesMarks.has(`likes__${resultId}__${t.rid}`) ? gpLikesAmt(rec) : 0,
           stages: Array.isArray(rec.stages) ? rec.stages : [], savedAt: Number(rec.savedAt) || Date.now(),
           createdAt: Number(rec.savedAt) || Date.now(), createdBy: currentUser ? currentUser.uid : ''
         };
@@ -23903,7 +23915,7 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
         updatedAt: Date.now()
       };
       if (myRegisteredIdol && rankLevel(profile.likes, profile.isGod) > rankLevel(myRegisteredIdol.likes, myRegisteredIdol.isGod)) {
-        const ruEntry = { from: getRank(myRegisteredIdol.likes, myRegisteredIdol.isGod), to: getRank(profile.likes, profile.isGod), at: Date.now() };
+        const ruEntry = { from: getRank(myRegisteredIdol.likes, myRegisteredIdol.isGod, myRegisteredIdol.name), to: getRank(profile.likes, profile.isGod, profile.name), at: Date.now() };
         const ruOld = Array.isArray(myRegisteredIdol.rankUps) ? myRegisteredIdol.rankUps.slice() : [];
         const ruLast = myRegisteredIdol.lastRankUp;
         if (ruLast && ruLast.at && !ruOld.some(r => r && r.at === ruLast.at)) ruOld.push(ruLast);
@@ -23911,7 +23923,7 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
         payload.rankUps = [...ruOld, ruEntry].filter(r => r && r.at > Date.now() - 14 * 86400000).slice(-30);
       }
       if (myRegisteredIdol) {   // 자유라이브 기록 삭제 등으로 랭크가 되돌아갔다면, 더 높은 랭크로의 상승 기록은 지워요
-        const curLv = ruLv(getRank(profile.likes, profile.isGod));
+        const curLv = ruLv(getRank(profile.likes, profile.isGod, profile.name));
         const all = Array.isArray(payload.rankUps) ? payload.rankUps.slice() : (Array.isArray(myRegisteredIdol.rankUps) ? myRegisteredIdol.rankUps.slice() : []);
         const lastR = payload.lastRankUp || myRegisteredIdol.lastRankUp;
         if (lastR && lastR.at && !all.some(r => r && r.at === lastR.at)) all.push(lastR);
@@ -24120,7 +24132,7 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       const entry = {
         uid: currentUser.uid,
         author: authorName,
-        rank: getRank(profile.likes, profile.isGod),
+        rank: getRank(profile.likes, profile.isGod, profile.name),
         text,
         time: timeStr,
         createdAt: Date.now(),
@@ -24233,7 +24245,7 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
     function ruEntries(it) {
       const arr = Array.isArray(it.rankUps) ? it.rankUps.slice() : [];
       if (it.lastRankUp && it.lastRankUp.at && !arr.some(r => r && r.at === it.lastRankUp.at)) arr.push(it.lastRankUp);
-      const cur = ruLv(getRank(it.likes, it.isGod));
+      const cur = ruLv(getRank(it.likes, it.isGod, it.name));
       return arr.filter(r => r && r.at && r.to && ruLv(r.to) <= cur);
     }
     function ruWeekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
@@ -24301,7 +24313,7 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
         const bs = it.likeBase;
         if (!bs || bs.key !== LG_KEY) return;
         const gain = (typeof bs.end === 'number' ? bs.end : Number(it.likes) || 0) - (Number(bs.v) || 0);
-        if (gain > 0) rows.push({ name: it.name, gain, rank: getRank(it.likes, it.isGod) });
+        if (gain > 0) rows.push({ name: it.name, gain, rank: getRank(it.likes, it.isGod, it.name) });
       });
       rows.sort((x, y) => y.gain - x.gain || String(x.name).localeCompare(String(y.name), 'ko'));
       const medals = ['🥇', '🥈', '🥉', '4', '5'];
@@ -24350,8 +24362,9 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
           if (ch.type !== 'modified') return;
           const d = ch.doc.data(), pv = ruPrev.get(ch.doc.id);
           if (!pv || rankLevel(d.likes, d.isGod) <= rankLevel(pv.likes, pv.isGod)) return;
+          if (window.gpNoRank(d.name)) return;
           if (best && best.id === ch.doc.id && best.at > now - 60000) return; // 저장된 승급 기록이 이미 있어요
-          best = { id: ch.doc.id, name: d.name, from: getRank(pv.likes, pv.isGod), to: getRank(d.likes, d.isGod), at: d.updatedAt || now };
+          best = { id: ch.doc.id, name: d.name, from: getRank(pv.likes, pv.isGod, d.name), to: getRank(d.likes, d.isGod, d.name), at: d.updatedAt || now };
         });
       }
       items.forEach(it => ruPrev.set(it.id, { likes: it.likes, isGod: it.isGod }));
@@ -27418,7 +27431,7 @@ const academyFloors = [
       }
 
       try {
-        const rankBefore = getRank(profile.likes, profile.isGod); // 자유라이브 전 랭크
+        const rankBefore = getRank(profile.likes, profile.isGod, profile.name); // 자유라이브 전 랭크
         // 1. 매 실행 시 시트에서 최신 스탯과 H열 현재값을 직접 조회 (사용자 직접 스탯 입력 없음)
         const { matched } = await fetchSheetRowsFromWebApp();
         if (!matched) {
@@ -27456,7 +27469,7 @@ const academyFloors = [
         const nextLikes = applySheetRowLikesToProfile(updatedGLikes, { forceSave: true });
 
         if (typeof window.playFanfare === "function") window.playFanfare();
-        const rankAfter = getRank(nextLikes, profile.isGod);
+        const rankAfter = getRank(nextLikes, profile.isGod, profile.name);
         if (rankAfter !== rankBefore) setTimeout(() => window.showRankUpPopup(rankAfter, rankBefore), 700);
         await lhAdd({
           kind: 'solo', song, earned: earnedLikes, before: prevGLikes, after: updatedGLikes,
@@ -27802,7 +27815,7 @@ const academyFloors = [
       const step = (t) => { if (msgEl) { msgEl.textContent = t; msgEl.classList.remove('warn', 'ok'); } };
       step('⏳ (1/3) 시트에서 멤버별 스탯을 불러오는 중이에요… (몇 초 걸릴 수 있어요)');
       try {
-        const rankBefore = getRank(profile.likes, profile.isGod);
+        const rankBefore = getRank(profile.likes, profile.isGod, profile.name);
         const rows = await flPrefetchSheet(false);
 
         const missing = members.filter(m => !findMyOwnSheetRow(rows, [sheetKeyOf(m)])).map(m => sheetKeyOf(m));
@@ -27842,7 +27855,7 @@ const academyFloors = [
         const me = done.find(c => c.uid === currentUser.uid);
         if (me) {
           const next = applySheetRowLikesToProfile(me.newG, { forceSave: true });
-          const rankAfter = getRank(next, profile.isGod);
+          const rankAfter = getRank(next, profile.isGod, profile.name);
           if (rankAfter !== rankBefore) setTimeout(() => window.showRankUpPopup(rankAfter, rankBefore), 700);
         }
 
@@ -32260,7 +32273,7 @@ function group(){
 function filt(){
  var q=$('#roster-q').value.trim().toLowerCase(),r=$('#roster-rank').value,d=roster(),n=0,rg=r.split('-').map(Number);
  document.querySelectorAll('#roster-list .info-card').forEach(function(el){var m=d[el.dataset.gpi];if(!m)return;var lk=Number(m.likes)||0,s=el.closest('.gpu-sec');
-  var ro=!r||(r==='god'?!!m.isGod:!m.isGod&&lk>=rg[0]&&lk<=rg[1]),ok=ro&&((el.textContent+' '+(s?s.dataset.n:'')).toLowerCase().indexOf(q)>-1);el.style.display=ok?'':'none';if(ok)n++});
+  var ro=!r||!window.gpNoRank(m.name)&&(r==='god'?!!m.isGod:!m.isGod&&lk>=rg[0]&&lk<=rg[1]),ok=ro&&((el.textContent+' '+(s?s.dataset.n:'')).toLowerCase().indexOf(q)>-1);el.style.display=ok?'':'none';if(ok)n++});
  var act=!!(q||r);document.querySelectorAll('#roster-list .gpu-sec').forEach(function(s){var v=Array.prototype.some.call(s.querySelectorAll('.info-card'),function(c){return c.style.display!=='none'});s.style.display=(act&&!v)?'none':''});
  $('#roster-none').classList.toggle('hidden',!d.length||n>0)
 }
