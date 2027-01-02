@@ -3858,6 +3858,28 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
 .sns-form{display:flex;gap:6px}
 .sns-form input{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1.5px solid #e9d5ff;font-size:13px}
 </style>
+<style>
+#page-community#page-community#page-community#page-community#page-community#page-community #parasearch{padding:0!important;overflow:hidden;border:3px solid #b9a5ee!important;border-radius:32px!important;background:#f3edff!important}
+#page-community#page-community#page-community#page-community#page-community#page-community #parasearch .ps-top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:linear-gradient(100deg,#ffc4dc,#d9ccff 55%,#c6eaff)!important}
+#page-community#page-community#page-community#page-community#page-community#page-community #parasearch .ps-top h2{margin:0;font-size:22px!important;color:#5b3a86!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+#page-community#page-community#page-community#page-community#page-community#page-community #parasearch .ps-top span{font-size:11px;font-weight:800;color:#7a62b3;background:#fff;border-radius:999px;padding:4px 10px;text-shadow:none!important}
+#page-community#page-community#page-community#page-community#page-community#page-community #parasearch .ps-compose{display:flex;gap:8px;margin:14px;padding:8px;background:#fff!important;border-radius:999px}
+#page-community#page-community#page-community#page-community#page-community#page-community #parasearch .ps-compose input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important}
+#page-community#page-community#page-community#page-community#page-community#page-community #parasearch .sns-feed{padding:0 14px 14px}
+#page-community#page-community#page-community#page-community#page-community#page-community #parasearch .sns-post{border:0!important;border-radius:6px 24px 24px 24px!important;background:#fff!important}
+#page-community#page-community#page-community#page-community#page-community#page-community #parasearch .sns-ava:not(.sm){width:46px;height:46px;border:3px solid #ffc4dc}
+#page-community#page-community#page-community#page-community#page-community#page-community #songpick,#page-community#page-community#page-community#page-community#page-community#page-community .sns-pop{border:3px solid #f8cfe0!important;border-radius:28px!important;background:#fffafc!important;color:#6b4a6e}
+#page-community#page-community#page-community#page-community#page-community#page-community #songpick h2,#page-community#page-community#page-community#page-community#page-community#page-community .sns-pop h3,#page-community#page-community#page-community#page-community#page-community#page-community .sns-pop h4{color:#a9528a!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+#page-community#page-community#page-community#page-community#page-community#page-community #songpick .badge-pill{background:#eefaf5!important;color:#3f7d68!important}
+#page-community#page-community#page-community#page-community#page-community#page-community #songpick .btn,#page-community#page-community#page-community#page-community#page-community#page-community .sns-pop .btn{border:2px solid transparent!important;border-radius:999px!important;box-shadow:none!important;background:#f3edff!important;color:#7a62b3!important;text-shadow:none!important;font-weight:800}
+#page-community#page-community#page-community#page-community#page-community#page-community #songpick .btn-primary,#page-community#page-community#page-community#page-community#page-community#page-community .sns-pop .btn-primary{background:#ffd6e7!important;color:#a9366f!important}
+#page-community#page-community#page-community#page-community#page-community#page-community #song-dialog input,#page-community#page-community#page-community#page-community#page-community#page-community #song-dialog textarea,#page-community#page-community#page-community#page-community#page-community#page-community #song-who{border:2px solid #d5efe4!important;border-radius:16px!important;background:#fff!important;color:#5a3f5e}
+#page-community#page-community#page-community#page-community#page-community#page-community #song-tabs{padding:5px;border-radius:999px;background:#f6f0ff}
+#page-community#page-community#page-community#page-community#page-community#page-community #song-tabs .btn{flex:1}
+#page-community#page-community#page-community#page-community#page-community#page-community .song-item{border-radius:20px!important;background:#fff0f6!important}
+#page-community#page-community#page-community#page-community#page-community#page-community .song-item:nth-of-type(3n+2){background:#f4f0ff!important}
+#page-community#page-community#page-community#page-community#page-community#page-community .song-item:nth-of-type(3n){background:#eef6ff!important}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -5361,10 +5383,9 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
 
         <!-- [PAGE 6: 실시간 공유 아이돌 명부 & 방명록] -->
         <section id="page-community" class="hidden" style="display:flex; flex-direction:column; gap:20px;">
-          <div class="panel">
-            <span class="badge-pill" style="background:#e0f2fe; color:#0369a1;">IDOL SNS</span>
-            <h2 class="font-title" style="font-size:22px; color:#4a154b; margin-bottom:12px;">파라서치 (아이돌 SNS)</h2>
-            <div style="display:flex; gap:8px; margin-bottom:16px;">
+          <div class="panel" id="parasearch">
+            <div class="ps-top"><h2>파라서치</h2><span>아이돌 SNS</span></div>
+            <div class="ps-compose">
               <input id="gb-input" type="text" maxlength="120" placeholder="파라서치에 근황이나 응원을 올려 보세요"
                 onkeydown="if(event.key==='Enter') window.postGuestbook()"
                 style="flex:1; padding:11px 14px; border-radius:12px; border:1.5px solid #e9d5ff; font-size:13px;" />
@@ -5373,7 +5394,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
             <div id="gb-list" class="sns-feed"></div>
           </div>
 
-          <div class="panel">
+          <div class="panel" id="songpick">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
               <div>
                 <span class="badge-pill">SONG PICK</span>
@@ -5390,6 +5411,12 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
                 <h3>곡 추천 목록</h3>
                 <button type="button" class="btn" onclick="this.closest('dialog').close()">닫기</button>
               </div>
+              <div id="song-tabs" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <button type="button" class="btn btn-primary" data-kind="" onclick="window.songKind('')">전체</button>
+                <button type="button" class="btn" data-kind="char" onclick="window.songKind('char')">캐릭터</button>
+                <button type="button" class="btn" data-kind="unit" onclick="window.songKind('unit')">유닛</button>
+              </div>
+              <select id="song-who" aria-label="받는 사람 선택" onchange="window.songWho(this.value)" style="width:100%; padding:9px; border-radius:12px; border:1.5px solid #f3d5e8;"></select>
               <div id="song-list"><p style="font-size:12px; color:#8b5cf6; text-align:center;">아직 추천한 곡이 없어요.</p></div>
             </dialog>
             <dialog id="song-dialog" class="sns-pop">
@@ -5398,6 +5425,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
                 <input id="song-target" list="song-targets" maxlength="30" placeholder="받는 아이돌 또는 유닛 이름" style="padding:10px; border-radius:10px; border:1px solid #d8b4fe;">
                 <datalist id="song-targets"></datalist>
                 <input id="song-title" maxlength="60" placeholder="곡 제목 (가수)" style="padding:10px; border-radius:10px; border:1px solid #d8b4fe;">
+                <input id="song-link" type="url" maxlength="300" placeholder="곡 링크 (https://...)" style="padding:10px; border-radius:10px; border:1px solid #d8b4fe;">
                 <textarea id="song-reason" maxlength="150" rows="3" placeholder="어울리는 이유 (선택)" style="padding:10px; border-radius:10px; border:1px solid #d8b4fe;"></textarea>
                 <div style="display:flex; justify-content:flex-end; gap:8px;">
                   <button type="button" class="btn" onclick="document.getElementById('song-dialog').close()">닫기</button>
@@ -24217,14 +24245,35 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
 
     // ================= 곡 추천 (guestbook 컬렉션에 roomUid:'song_rec'로 저장해 파라서치 글과 구분) =================
     let songItems = [];
-    function songRender() {
-      const box = document.getElementById('song-list'); if (!box) return;
-      box.innerHTML = songItems.map(x => `<div class="song-item">
-          <div style="display:flex; justify-content:space-between; gap:8px;"><strong style="color:#4a154b;">To. ${escapeHtml(x.target || '')}</strong>${currentUser && (x.uid === currentUser.uid || isAdminUser) ? `<button type="button" class="btn btn-danger" style="padding:2px 8px; font-size:11px;" onclick="window.songDelete('${x.id}')">삭제</button>` : ''}</div>
-          <div style="font-weight:800; color:#d6336c;">${escapeHtml(x.song || '')}</div>
+    let songKindSel = '', songWhoSel = '';
+    const songNorm = v => String(v || '').replace(/\s/g, '').toLowerCase();
+    // 명부에 있는 이름은 캐릭터, 나머지는 유닛으로 분류해요 (유닛 목록에 있는 이름은 항상 유닛)
+    const songIsUnit = t => (window.gpUnitList || []).some(u => songNorm(u[1]) === songNorm(t)) || !(window.__rosterData || []).some(m => songNorm(m.name) === songNorm(t));
+    function songCard(x) {
+      const link = /^https?:\/\//i.test(x.link || '') ? escapeHtml(x.link).replace(/"/g, '&quot;') : '';
+      return `<div class="song-item">
+          <div style="display:flex; justify-content:space-between; gap:8px;"><div style="font-weight:800; color:#d6336c;">${escapeHtml(x.song || '')}</div>${currentUser && (x.uid === currentUser.uid || isAdminUser) ? `<button type="button" class="btn btn-danger" style="padding:2px 8px; font-size:11px;" onclick="window.songDelete('${x.id}')">삭제</button>` : ''}</div>
+          ${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer" style="font-weight:800; color:#6c5ce7;">노래 들으러 가기</a>` : ''}
           ${x.text ? `<div style="font-size:12px;">${escapeHtml(x.text)}</div>` : ''}
-          <small style="color:#9a8aa8;">추천: ${escapeHtml(x.author || '')}</small></div>`).join('') || '<p style="font-size:12px; color:#8b5cf6;">아직 추천한 곡이 없어요.</p>';
+          <small style="color:#9a8aa8;">추천: ${escapeHtml(x.author || '')}</small></div>`;
     }
+    function songRender() {
+      const box = document.getElementById('song-list'), sel = document.getElementById('song-who'); if (!box || !sel) return;
+      const pool = songItems.filter(x => !songKindSel || (songIsUnit(x.target) ? 'unit' : 'char') === songKindSel);
+      const groups = new Map();
+      pool.forEach(x => { const k = songNorm(x.target); if (!groups.has(k)) groups.set(k, { name: x.target, list: [] }); groups.get(k).list.push(x); });
+      if (!groups.has(songWhoSel)) songWhoSel = '';
+      const sorted = [...groups].sort((a, b) => String(a[1].name).localeCompare(String(b[1].name), 'ko'));
+      sel.replaceChildren(new Option('모두 보기', ''), ...sorted.map(([k, g]) => new Option(`${g.name} (${g.list.length}곡)`, k)));
+      sel.value = songWhoSel;
+      box.innerHTML = sorted.filter(([k]) => !songWhoSel || k === songWhoSel).map(([, g]) => `<h4 style="margin:16px 0 0; color:#4a154b;">${escapeHtml(g.name || '')}</h4>${g.list.map(songCard).join('')}`).join('') || '<p style="font-size:12px; color:#8b5cf6; text-align:center;">아직 추천한 곡이 없어요.</p>';
+    }
+    window.songKind = k => {
+      songKindSel = k; songWhoSel = '';
+      document.querySelectorAll('#song-tabs [data-kind]').forEach(b => b.classList.toggle('btn-primary', b.dataset.kind === k));
+      songRender();
+    };
+    window.songWho = k => { songWhoSel = k; songRender(); };
     let songWatching = false;
     function songWatch() {
       if (songWatching || !db) return; songWatching = true;
@@ -24236,18 +24285,19 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
     }
     window.songOpen = () => {
       if (!currentUser) { alert('로그인 후 곡을 추천할 수 있어요.'); return; }
-      document.getElementById('song-targets').replaceChildren(...(window.__rosterData || []).filter(m => !window.gpNoRank(m.name)).map(m => new Option(m.name)));
+      document.getElementById('song-targets').replaceChildren(...(window.__rosterData || []).filter(m => !window.gpNoRank(m.name)).map(m => new Option(m.name)), ...(window.gpUnitList || []).map(u => new Option(u[1])));
       document.getElementById('song-dialog').showModal();
     };
     window.songPost = async () => {
       const val = id => document.getElementById(id).value.trim();
-      const target = val('song-target'), song = val('song-title'), btn = document.getElementById('song-submit');
+      const target = val('song-target'), song = val('song-title'), link = val('song-link'), btn = document.getElementById('song-submit');
       if (!currentUser || !db) return;
-      if (!target || !song) { alert('받는 사람과 곡 제목을 적어 주세요.'); return; }
+      if (!target || !song || !link) { alert('받는 사람, 곡 제목, 곡 링크를 적어 주세요.'); return; }
+      if (!/^https?:\/\//i.test(link)) { alert('곡 링크는 http:// 또는 https:// 로 시작해야 해요.'); return; }
       btn.disabled = true;
       try {
-        await addDoc(collection(db, 'guestbook'), { uid: currentUser.uid, author: myRegisteredIdol?.name || profile.name || currentUser.email, roomUid: 'song_rec', target, song, text: val('song-reason'), createdAt: Date.now(), serverTime: serverTimestamp() });
-        ['song-target', 'song-title', 'song-reason'].forEach(id => { document.getElementById(id).value = ''; });
+        await addDoc(collection(db, 'guestbook'), { uid: currentUser.uid, author: myRegisteredIdol?.name || profile.name || currentUser.email, roomUid: 'song_rec', target, song, link, text: val('song-reason'), createdAt: Date.now(), serverTime: serverTimestamp() });
+        ['song-target', 'song-title', 'song-link', 'song-reason'].forEach(id => { document.getElementById(id).value = ''; });
         document.getElementById('song-dialog').close();
         songWatch();
       } catch (err) { document.getElementById('song-dialog').close(); alert('곡 추천 등록 실패: Firestore 규칙과 로그인 상태를 확인해 주세요.'); }
@@ -32399,7 +32449,7 @@ window.addEventListener('load', function () {
 <script>
 (function(){
 var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var UN=[['afterschoolsoda','방과후 소다','#8fe8d8'],['ayakashi','아야카시','#ff8a8a'],['dreamcave','드림케이브','#dcdfe5'],['velvettale','벨벳테일','#e0577c'],['meltyribbon','멜티리본','#ffc2dc'],['dowonhyang','도원향','#ffd0c2'],['magicalparfait','매지컬파르페','#ffd6f0'],['whiteshadow','화이트섀도우','#e8333f'],['stalemate','스테일메이트','#9aa3b8','banta'],['syntheticsoul','신세틱소울','#35e0ff'],['lunafeerique','루나페리크','#b9a3ff'],['symphony','심포니 오브 선라이트','#ffe27a'],['twilightexpress','트와일라잇 익스프레스','#ffb067']];
+var UN=window.gpUnitList=[['afterschoolsoda','방과후 소다','#8fe8d8'],['ayakashi','아야카시','#ff8a8a'],['dreamcave','드림케이브','#dcdfe5'],['velvettale','벨벳테일','#e0577c'],['meltyribbon','멜티리본','#ffc2dc'],['dowonhyang','도원향','#ffd0c2'],['magicalparfait','매지컬파르페','#ffd6f0'],['whiteshadow','화이트섀도우','#e8333f'],['stalemate','스테일메이트','#9aa3b8','banta'],['syntheticsoul','신세틱소울','#35e0ff'],['lunafeerique','루나페리크','#b9a3ff'],['symphony','심포니 오브 선라이트','#ffe27a'],['twilightexpress','트와일라잇 익스프레스','#ffb067']];
 var fsU=[],local=false,ed=null,col='#ff7eb3',sel=[],lastAdm=null;
 var FS=function(){return window.__gpFS},user=function(){return FS()&&FS().user()},key=function(m){return m.uid||m.id},roster=function(){return window.__rosterData||[]};
 var isAdm=function(){return!!(FS()&&user()&&FS().admin())};
