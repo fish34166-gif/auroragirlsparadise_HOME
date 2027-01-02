@@ -22352,7 +22352,14 @@ shotBtn.disabled = false;
         if (r.kind === 'team' && r.team) { const n = Number(r.team.memberCount) || 0; if (n === 2) duo++; else if (n >= 3) unit++; else solo++; }
         else solo++;
       });
-      const total = recs.length;
+      const gpRecs = dramaDocs || [];
+      const total = recs.length + gpRecs.length; // 그랑프리 기록도 라이브 횟수에 포함
+      gpRecs.forEach(d => { // 팀 그랑프리는 인원수에 따라 듀오·유닛, 개인은 솔로
+        const p = String(d.resultId || '').split('__team__')[1];
+        if (!p) { solo++; return; }
+        const n = Number(d.memberCount) || 0;
+        if (n === 2) duo++; else if (n >= 3) unit++;
+      });
       const set = {};
       const chk = (id, ok) => { if (ok) set[id] = true; };
       chk('l5', total >= 5); chk('l10', total >= 10); chk('l20', total >= 20); chk('l30', total >= 30);
@@ -23509,6 +23516,7 @@ function renderGpResults() {
         if (!t.uid) continue;
         const data = {
           ownerUid: t.uid, ownerName: String(t.name || ''), kind: 'gp_drama', resultId, grandprix: rec.grandprix || '',
+          perPerson: Number(typeof rec.perPerson === 'number' ? rec.perPerson : rec.total) || 0, memberCount: targets.length,
           stages: Array.isArray(rec.stages) ? rec.stages : [], savedAt: Number(rec.savedAt) || Date.now(),
           createdAt: Number(rec.savedAt) || Date.now(), createdBy: currentUser ? currentUser.uid : ''
         };
@@ -27464,7 +27472,7 @@ const academyFloors = [
     let lhRecords = [];
     let lhAll = false; // 관리자가 전체 멤버의 내역을 읽었는지
     let achManualDocs = []; // 직접 체크한 업적 기록 (kind:'ach_manual')
-    let gpDramaDocs = []; // 그랑프리 결과 저장 시 남는 메이킹 드라마 기록 (라이브 내역 목록·횟수에는 넣지 않아요)
+    let gpDramaDocs = []; // 그랑프리 결과 저장 시 남는 메이킹 드라마 기록 (라이브 내역 목록·횟수에도 포함해요)
     let lhUnsub = null;
     let lhKey = '';
     let lhAdminMember = '';
@@ -27905,11 +27913,12 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
         listEl.innerHTML = '<p style="font-size:12px; color:#9a8aa8;">로그인하면 내 라이브 내역을 볼 수 있어요.</p>';
         return;
       }
-      let recs = isAdminUser ? lhRecords.slice() : lhRecords.filter(r => r.ownerUid === currentUser.uid);
+      const allRecs = lhRecords.concat(gpDramaDocs); // 자유라이브 + 그랑프리
+      let recs = isAdminUser ? allRecs : allRecs.filter(r => r.ownerUid === currentUser.uid);
       if (bar) bar.style.display = isAdminUser ? 'flex' : 'none';
       if (isAdminUser) {
         const owners = new Map();
-        lhRecords.forEach(r => { if (r.ownerUid && !owners.has(r.ownerUid)) owners.set(r.ownerUid, r.ownerName || r.ownerUid); });
+        allRecs.forEach(r => { if (r.ownerUid && !owners.has(r.ownerUid)) owners.set(r.ownerUid, r.ownerName || r.ownerUid); });
         const sel = document.getElementById('live-history-member');
         if (sel) {
           sel.innerHTML = '<option value="">전체 멤버</option>' + [...owners].sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'ko'))
@@ -27934,6 +27943,14 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       if (countEl) countEl.textContent = recs.length ? `(${recs.length}건)` : '';
       if (!recs.length) { listEl.innerHTML = '<p style="font-size:12px; color:#9a8aa8;">아직 라이브 내역이 없어요. 자유라이브 결과를 산출하면 여기에 기록돼요.</p>'; return; }
       listEl.innerHTML = recs.map(r => {
+        if (r.kind === 'gp_drama') { // 그랑프리는 이름과 인당 점수만
+          const score = typeof r.perPerson === 'number' ? `${(Math.round(r.perPerson * 100) / 100).toLocaleString()}점` : '점수 미반영';
+          const count = Number(r.memberCount) || (String(r.resultId || '').includes('__team__') ? 0 : 1);
+          return `<div class="info-card" style="background:#fff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="font-size:13px; font-weight:800; color:#4a154b;">${isAdminUser ? `${escapeHtml(r.ownerName || '')} · ` : ''}${escapeHtml(r.grandprix || '그랑프리')} <span style="font-size:11px; font-weight:700; color:#6c5ce7;">${count ? `참가 ${count}인` : '참가 인원 미반영'}</span></div>
+            <strong style="color:#d6336c; font-size:15px;">${score}</strong>
+          </div>`;
+        }
         const when = new Date(Number(r.createdAt) || 0).toLocaleString('ko-KR', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
         const isTeam = r.kind === 'team' && r.team;
         let detail;
