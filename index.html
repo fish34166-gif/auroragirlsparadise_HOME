@@ -7941,13 +7941,14 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
       const mine = R.ref(rtdb, 'fountainPlaza/' + uid);
       const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), ...fpFit, j: me.j || 0, dn: me.dn ? 1 : 0, lie: me.lie ? 1 : 0, ws: me.ws || 0, dq: me.dq || '', dt: me.dt || 0, dw: me.dw || '', dr: me.dr || '', bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
       const fail = (e) => { console.warn('분수광장 접속 실패:', e); onStatus('접속 실패 · 혼자 산책 중'); };
-      let online = false, sent = '', sentAt = 0;
+      let online = false, sent = {}, sentAt = 0;
       const offs = [
         R.onValue(R.ref(rtdb, '.info/connected'), async (snap) => {
           online = snap.val() === true;
           if (!online) { onStatus('연결 중…'); return; }
           try {
             await R.onDisconnect(mine).remove();   // 창을 닫거나 끊기면 자동 퇴장
+            sent = {};   // 다시 연결되면 처음부터 전부 보내요
             await R.set(mine, state());
             onStatus('');
           } catch (e) { fail(e); }
@@ -7962,10 +7963,11 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
       return {
         send(now) {
           if (!online || now - sentAt < 120) return;
-          const s = state(), key = s.x + ',' + s.y + ',' + s.f + s.a;
-          if (key === sent) return;
-          sent = key; sentAt = now;
-          R.update(mine, s).catch(fail);
+          const s = state(), diff = {};
+          for (const k in s) if (s[k] !== sent[k]) diff[k] = s[k];
+          if (!Object.keys(diff).length) return;
+          sent = s; sentAt = now;
+          R.update(mine, diff).catch(err => { sent = {}; fail(err); });
         },
         leave() {
           online = false;
@@ -8341,16 +8343,22 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
         stage.appendChild(el);
         return el;
       };
+      who.style.willChange = 'transform';
       const myTag = makeTag(myName);
       myTag.style.background = '#ffe680';
       // 분수 뒤(y<139)는 분수 그림 아래, 앞은 위에. 아래쪽에 있을수록 앞에 보여요
+      // 같은 값을 매 프레임 다시 쓰지 않아요
+      const css = (node, prop, value) => {
+        const seen = node.fpCss || (node.fpCss = {});
+        if (seen[prop] !== value) { seen[prop] = value; node.style[prop] = value; }
+      };
       const place = (el, tag, p, bob) => {
-        el.style.left = (p.x - 17 + OX) / VW * 100 + '%';
-        el.style.top = (p.y - 40 - bob + OY) / VH * 100 + '%';
+        css(el, 'left', (p.x - 17 + OX) / VW * 100 + '%');
+        css(el, 'top', (p.y - 40 - bob + OY) / VH * 100 + '%');
         // 춤추기: 눌렸다가 쭉 늘어나며 좌우로 또잉또잉 (발끝 기준)
         const beat = p.dn ? Date.now() / 420 * Math.PI : 0;
         const boing = Math.cos(beat * 2) * (p.dn ? 0.11 : 0);
-        el.style.transformOrigin = p.lie ? '50% 60%' : '50% 88%';
+        css(el, 'transformOrigin', p.lie ? '50% 60%' : '50% 88%');
         let pose = (p.dn ? `translateY(${-Math.abs(Math.sin(beat)) * 10}%) rotate(${Math.sin(beat) * 11}deg) scale(${1 + boing}, ${1 - boing}) ` : '') + (p.flip ? 'scaleX(-1)' : '');
         if (p.lie) pose = `translateY(18%) rotate(${p.flip ? 90 : -90}deg)`; // 눕기
         // 합동 안무: 마주 보고 갸우뚱 6번 → 다 같이 높이 점프하며 빙글!
@@ -8364,17 +8372,18 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
             pose = `translateY(${-Math.sin(q * Math.PI) * 45}%) scaleX(${face * Math.cos(q * Math.PI * 2)})`;
           }
         }
-        el.style.transform = pose;
-        el.style.zIndex = Math.round(p.y) + (p.y < 139 ? 0 : 1000);
-        tag.style.left = (p.x + OX) / VW * 100 + '%';
-        tag.style.top = (p.y - 38 - bob + OY) / VH * 100 + '%';
-if (p.say) { p.say.style.left = tag.style.left; p.say.style.top = tag.style.top; }
+        css(el, 'transform', pose);
+        css(el, 'zIndex', Math.round(p.y) + (p.y < 139 ? 0 : 1000));
+        css(tag, 'left', (p.x + OX) / VW * 100 + '%');
+        css(tag, 'top', (p.y - 38 - bob + OY) / VH * 100 + '%');
+if (p.say) { css(p.say, 'left', tag.style.left); css(p.say, 'top', tag.style.top); }
         const recruiting = diceHosts.has(p === me ? currentUser?.uid : p.uid);
         if (recruiting && !p.ad) p.ad = bubble('주사위게임 모집중');
         if (!recruiting && p.ad) { p.ad.remove(); p.ad = null; }
-        if (p.ad) { p.ad.style.left = tag.style.left; p.ad.style.top = tag.style.top; p.ad.style.display = p.say ? 'none' : ''; }
+        if (p.ad) { css(p.ad, 'left', tag.style.left); css(p.ad, 'top', tag.style.top); css(p.ad, 'display', p.say ? 'none' : ''); }
       };
       const num = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || lo));
+      const FP_MOTION = new Set(['j', 'dn', 'lie', 'ws', 'dq', 'dt', 'dw', 'dr', 'seat', 'hall', 'ans', 'chat', 'del', 'g']);
       const onPlayer = (id, d) => {
         if (closed || !d) return;
         let p = others.get(id);
@@ -8382,6 +8391,7 @@ if (p.say) { p.say.style.left = tag.style.left; p.say.style.top = tag.style.top;
         if (!p) {
           const el = who.cloneNode(false);
           el.removeAttribute('id');
+          el.style.willChange = 'transform';
           stage.appendChild(el);
           p = { uid: id, x, y, el, tag: makeTag(String(d.n || '아이돌').slice(0, 20)), look: null };
           others.set(id, p);
@@ -8392,11 +8402,16 @@ if (p.say) { p.say.style.left = tag.style.left; p.say.style.top = tag.style.top;
           p.look = d.a;
           let look = {};
           try { if (String(d.a).length < 20000) look = JSON.parse(d.a); } catch (_) {}
-          p.el.innerHTML = fpLookSvg(look);
+          // 점프·춤·채팅처럼 겉모습과 상관없는 값만 바뀌면 아바타를 다시 만들지 않아요
+          const shape = JSON.stringify(Object.entries(look || {}).filter(([k]) => !FP_MOTION.has(k)));
+          if (p.shape !== shape) {
+            p.shape = shape;
+            p.el.innerHTML = fpLookSvg(look);
+            setBalloon(p.el, look?.bal);
+            setItem(p.el, look?.item);
+          }
 const gid = Number(look?.g?.id) || 0;
 if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.to), Date.now()]; say(p, greeting(look.g.m, look.g.to)); }
-          setBalloon(p.el, look?.bal);
-          setItem(p.el, look?.item);
           p.seat = Number(look?.seat) || 0;
           if (p.j !== undefined && look?.j && look.j !== p.j) p.jumpAt = performance.now();
           p.j = look?.j || 0;
@@ -8587,7 +8602,8 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
           .sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] || null;
         askBtn.style.display = target ? '' : 'none';
         askBtn.disabled = !!me.dq;
-        askBtn.textContent = me.dq ? '신청 중…' : '같이 추기';
+        const label = me.dq ? '신청 중…' : '같이 추기';
+        if (askBtn.textContent !== label) askBtn.textContent = label;
       };
       // ---- 합동 댄스: 서로 수락한 짝만 함께 춰요 ----
       const heart = (x, y, c) => { box(c, x - 3, y, 2.5, 2); box(c, x + .5, y, 2.5, 2); box(c, x - 3, y + 2, 6, 1.5); box(c, x - 2, y + 3.5, 4, 1); box(c, x - .5, y + 4.5, 1, 1); };
@@ -9716,7 +9732,8 @@ shotBtn.disabled = false;
         place(who, myTag, me, bob + jumpY(me));
         others.forEach(p => {
           const gx = p.tx - p.x, gy = p.ty - p.y;
-          p.x += gx * 0.25; p.y += gy * 0.25;    // 부드럽게 따라가기
+          if (Math.abs(gx) < 0.5 && Math.abs(gy) < 0.5) { p.x = p.tx; p.y = p.ty; }   // 다 왔으면 딱 멈춰요
+          else { p.x += gx * 0.25; p.y += gy * 0.25; }    // 부드럽게 따라가기
           place(p.el, p.tag, p, (Math.hypot(gx, gy) > 1 && Math.floor(t / 130) % 2 ? 2 : 0) + jumpY(p));
         });
         net?.send(t);
