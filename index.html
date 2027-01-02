@@ -3838,6 +3838,26 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
 .home-fold .rankweek h3{font-size:0}.home-fold .rankweek h3 small{margin:0}
 </style>
 <style>.rank-tag:empty, #me-rank:empty, .rw-to:empty { display: none !important; }</style>
+<style>
+.sns-pop{position:fixed;inset:0;margin:auto;width:min(520px,92vw);height:fit-content;max-height:86vh;box-sizing:border-box;overflow:auto;padding:22px;border:3px solid #f8cfe0;border-radius:28px;background:#fffafc;color:#6b4a6e}
+.sns-pop::backdrop{background:rgba(120,90,140,.42)}
+.sns-pop h3{margin:0;font-size:19px;color:#a9528a}
+.song-item{border-radius:20px;padding:13px 16px;margin-top:10px;font-size:13px;background:#fff0f6}
+.song-item:nth-child(3n+2){background:#f4f0ff}
+.song-item:nth-child(3n){background:#eef6ff}
+.sns-feed{display:flex;flex-direction:column;gap:12px}
+.sns-post{background:#fff;border:1.5px solid #f1dcf0;border-radius:20px;padding:14px 16px;text-align:left}
+.sns-head{display:flex;align-items:center;gap:10px}
+.sns-ava{width:40px;height:40px;flex:none;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#ffd6e7,#e0d4ff);display:flex;align-items:center;justify-content:center;font-weight:800;color:#6c3a8c}
+.sns-ava.sm{width:28px;height:28px;font-size:12px}
+.sns-text{font-size:14px;color:#333;margin:10px 0;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+.sns-actions{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #f5e8f4;padding-top:8px}
+.sns-replies{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.sns-reply{display:flex;gap:8px;align-items:flex-start;font-size:12.5px}
+.sns-bubble{flex:1;min-width:0;background:#f8f3fd;border-radius:14px;padding:8px 12px;color:#333;word-break:break-word}
+.sns-form{display:flex;gap:6px}
+.sns-form input{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1.5px solid #e9d5ff;font-size:13px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -5350,7 +5370,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
                 style="flex:1; padding:11px 14px; border-radius:12px; border:1.5px solid #e9d5ff; font-size:13px;" />
               <button class="btn btn-primary" onclick="window.postGuestbook()">등록</button>
             </div>
-            <div id="gb-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+            <div id="gb-list" class="sns-feed"></div>
           </div>
 
           <div class="panel">
@@ -5360,10 +5380,19 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
                 <h2 class="font-title" style="font-size:22px; color:#4a154b;">곡 추천</h2>
                 <p style="font-size:12px; color:#666;">아이돌이나 유닛에게 어울리는 노래를 추천해 주세요.</p>
               </div>
-              <button type="button" class="btn btn-primary" onclick="window.songOpen()">곡 추천하기</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn" onclick="document.getElementById('song-list-dialog').showModal()">추천 목록 보기</button>
+                <button type="button" class="btn btn-primary" onclick="window.songOpen()">곡 추천하기</button>
+              </div>
             </div>
-            <div id="song-list" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"><p style="font-size:12px; color:#8b5cf6;">아직 추천한 곡이 없어요.</p></div>
-            <dialog id="song-dialog" style="border:2px solid #d8b4fe; border-radius:18px; padding:18px; width:min(420px, 90vw); margin:auto;">
+            <dialog id="song-list-dialog" class="sns-pop">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3>곡 추천 목록</h3>
+                <button type="button" class="btn" onclick="this.closest('dialog').close()">닫기</button>
+              </div>
+              <div id="song-list"><p style="font-size:12px; color:#8b5cf6; text-align:center;">아직 추천한 곡이 없어요.</p></div>
+            </dialog>
+            <dialog id="song-dialog" class="sns-pop">
               <h3 class="font-title" style="color:#4a154b; margin-bottom:10px;">곡 추천하기</h3>
               <div style="display:flex; flex-direction:column; gap:8px;">
                 <input id="song-target" list="song-targets" maxlength="30" placeholder="받는 아이돌 또는 유닛 이름" style="padding:10px; border-radius:10px; border:1px solid #d8b4fe;">
@@ -24040,12 +24069,24 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       } catch (_) {}
     }
 
+    let gbReplies = [];
+    const gbReplyOpen = new Set(), gbDrafts = {};
+    const snsAvatar = (uid, name, cls = '') => {
+      const m = uid && (latestRosterDocs || []).find(x => x.uid === uid);
+      return m && m.avatar ? `<img class="sns-ava ${cls}" src="${m.avatar}" alt="" loading="lazy">` : `<span class="sns-ava ${cls}">${escapeHtml(String(name || '?').trim().charAt(0))}</span>`;
+    };
+    function snsReplyHtml(item) {
+      const list = gbReplies.filter(r => r.parentId === item.id);
+      const rows = list.map(r => `<div class="sns-reply">${snsAvatar(r.uid, r.author, 'sm')}<div class="sns-bubble"><strong>${escapeHtml(r.author || '')}</strong> <small style="color:#999;">${new Date(r.createdAt || 0).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small><div>${escapeHtml(r.text || '')}</div></div>${currentUser && (r.uid === currentUser.uid || isAdminUser) ? `<button type="button" class="btn" style="padding:2px 8px; font-size:11px;" onclick="window.delReply('${r.id}')">삭제</button>` : ''}</div>`).join('');
+      const form = gbReplyOpen.has(item.id) ? `<div class="sns-form"><input id="reply-${item.id}" maxlength="120" placeholder="답글 달기" value="${escapeHtml(gbDrafts[item.id] || '').replace(/"/g, '&quot;')}" oninput="window.replyDraft('${item.id}', this.value)" onkeydown="if(event.key==='Enter' && !event.isComposing) window.postReply('${item.id}')"><button type="button" class="btn btn-primary" onclick="window.postReply('${item.id}')">등록</button></div>` : '';
+      return rows || form ? `<div class="sns-replies">${rows}${form}</div>` : '';
+    }
     function renderGuestbookUI(list) {
       latestGuestbookDocs = list;
       const localMap = getLocalGbReactions();
       const actorKey = currentUser ? currentUser.uid : 'guest_local';
       const all = [...list, ...seedGb];
-      const renderItem = item => {
+      const renderItem = (item, withReplies) => {
         const isAuthor = Boolean(currentUser && item.uid === currentUser.uid);
         const canDelete = Boolean(currentUser && item.id !== 'seed_1' && (isAuthor || isAdminUser));
         const localRec = localMap[item.id] || {};
@@ -24054,31 +24095,59 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
         const isLiked = likedList.includes(actorKey);
         const isSad = sadList.includes(actorKey);
         return `
-          <div class="info-card" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:12px 14px;">
-            <div style="flex:1; min-width:0;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <strong style="font-size:13px; color:#4a154b;">${escapeHtml(item.author)}</strong>
+          <div class="sns-post">
+            <div class="sns-head">
+              ${snsAvatar(item.uid, item.author)}
+              <div style="flex:1; min-width:0;">
+                <strong style="font-size:13.5px; color:#4a154b;">${escapeHtml(item.author)}</strong>
                 ${item.rank ? `<span class="badge-pill" style="margin:0; font-size:10px;">${escapeHtml(item.rank)}</span>` : ''}
-                <span style="font-size:11px; color:#999;">${escapeHtml(item.time || '')}</span>
+                <div style="font-size:11px; color:#999;">${escapeHtml(item.time || '')}</div>
               </div>
-              <p style="font-size:13px; color:#333; margin-top:4px;">${escapeHtml(item.text)}</p>
-              <div style="display:flex; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap;">
+              ${canDelete ? `<button class="btn btn-pink" style="padding:3px 8px; font-size:11px;" onclick="window.delGuestbook('${item.id}')">${isAuthor ? '삭제' : '🛡️ 삭제'}</button>` : ''}
+            </div>
+            <p class="sns-text">${escapeHtml(item.text)}</p>
+            <div class="sns-actions">
                 <button type="button" class="btn" style="padding:3px 9px; font-size:11.5px; border-radius:999px; background:${isLiked ? '#ffe3ec' : '#f8f9fa'}; color:${isLiked ? '#d6336c' : '#555'}; border:1px solid ${isLiked ? '#ff7eb3' : '#e5e7eb'};" onclick="window.toggleGuestbookReaction('${item.id}', 'like')">
                   ❤️ 좋아요 ${likedList.length}
                 </button>
                 <button type="button" class="btn" style="padding:3px 9px; font-size:11.5px; border-radius:999px; background:${isSad ? '#e0f2fe' : '#f8f9fa'}; color:${isSad ? '#0369a1' : '#555'}; border:1px solid ${isSad ? '#70a1ff' : '#e5e7eb'};" onclick="window.toggleGuestbookReaction('${item.id}', 'sad')">
                   😢 슬퍼요 ${sadList.length}
                 </button>
-              </div>
+              ${withReplies && item.id !== 'seed_1' ? `<button type="button" class="btn" style="padding:3px 9px; font-size:11.5px; border-radius:999px;" onclick="window.toggleReply('${item.id}')">답글 ${gbReplies.filter(r => r.parentId === item.id).length}</button>` : ''}
             </div>
-            ${canDelete ? `<button class="btn btn-pink" style="padding:3px 8px; font-size:11px;" onclick="window.delGuestbook('${item.id}')">${isAuthor ? '삭제' : '🛡️ 삭제'}</button>` : ''}
+            ${withReplies ? snsReplyHtml(item) : ''}
           </div>
         `;
       };
-      document.getElementById('gb-list').innerHTML = all.map(renderItem).join('');
-      document.getElementById('home-recent-guestbook').innerHTML = all.slice(0, 3).map(renderItem).join('');
+      const typing = document.activeElement?.id || '';
+      document.getElementById('gb-list').innerHTML = all.map(x => renderItem(x, true)).join('');
+      if (typing.startsWith('reply-')) document.getElementById(typing)?.focus();
+      document.getElementById('home-recent-guestbook').innerHTML = all.slice(0, 3).map(x => renderItem(x, false)).join('');
       window.renderHomeAlerts?.();
     }
+
+    window.replyDraft = (id, v) => { gbDrafts[id] = v; };
+    window.toggleReply = id => {
+      if (gbReplyOpen.has(id)) gbReplyOpen.delete(id); else gbReplyOpen.add(id);
+      renderGuestbookUI(latestGuestbookDocs);
+      document.getElementById(`reply-${id}`)?.focus();
+    };
+    let replyBusy = false;
+    window.postReply = async id => {
+      if (!currentUser) { alert('로그인 후 답글을 남길 수 있어요.'); return; }
+      const text = (gbDrafts[id] || '').trim();
+      if (!text || !db || replyBusy) return;
+      replyBusy = true; gbDrafts[id] = '';
+      const inp = document.getElementById(`reply-${id}`); if (inp) inp.value = '';
+      try {
+        await addDoc(collection(db, 'guestbook'), { uid: currentUser.uid, author: myRegisteredIdol?.name || profile.name || currentUser.email, roomUid: 'gb_reply', parentId: id, text, createdAt: Date.now(), serverTime: serverTimestamp() });
+      } catch (err) { gbDrafts[id] = text; renderGuestbookUI(latestGuestbookDocs); alert('답글 등록 실패: Firestore 규칙과 로그인 상태를 확인해 주세요.'); }
+      finally { replyBusy = false; }
+    };
+    window.delReply = async id => {
+      if (!(await window.gpConfirm('이 답글을 삭제할까요?'))) return;
+      try { await deleteDoc(doc(db, 'guestbook', id)); } catch (err) { alert('삭제하지 못했어요.'); }
+    };
 
     window.toggleGuestbookReaction = async (id, type) => {
       playClick();
@@ -24150,7 +24219,7 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
     let songItems = [];
     function songRender() {
       const box = document.getElementById('song-list'); if (!box) return;
-      box.innerHTML = songItems.map(x => `<div class="info-card" style="padding:10px 14px;">
+      box.innerHTML = songItems.map(x => `<div class="song-item">
           <div style="display:flex; justify-content:space-between; gap:8px;"><strong style="color:#4a154b;">To. ${escapeHtml(x.target || '')}</strong>${currentUser && (x.uid === currentUser.uid || isAdminUser) ? `<button type="button" class="btn btn-danger" style="padding:2px 8px; font-size:11px;" onclick="window.songDelete('${x.id}')">삭제</button>` : ''}</div>
           <div style="font-weight:800; color:#d6336c;">${escapeHtml(x.song || '')}</div>
           ${x.text ? `<div style="font-size:12px;">${escapeHtml(x.text)}</div>` : ''}
@@ -24494,7 +24563,17 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
         gbMore.textContent = '이전 글 더 보기';
         gbMore.style.cssText = 'display:none; margin:12px auto;';
         document.getElementById('gb-list')?.after(gbMore);
+        let replyWatching = false;
+        const watchReplies = () => {
+          if (replyWatching) return; replyWatching = true;
+          serverSnap(query(collection(db, 'guestbook'), where('roomUid', '==', 'gb_reply')), snap => {
+            gbReplies = []; snap.forEach(d => gbReplies.push({ id: d.id, ...d.data() }));
+            gbReplies.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            renderGuestbookUI(latestGuestbookDocs);
+          }, err => { replyWatching = false; console.warn('답글 불러오기 오류:', err); });
+        };
         const watchGuestbook = () => {
+          watchReplies();
           if (gbUnsub) gbUnsub();
           gbUnsub = serverSnap(query(collection(db, 'guestbook'), orderBy('createdAt', 'desc'), limit(gbLimit)), snap => {
             const items = [];
@@ -32320,7 +32399,7 @@ window.addEventListener('load', function () {
 <script>
 (function(){
 var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var UN=[['afterschoolsoda','방과후 소다','#8fe8d8'],['ayakashi','아야카시','#ff8a8a'],['dreamcave','드림케이브','#dcdfe5'],['velvettale','벨벳테일','#e0577c'],['meltyribbon','멜티리본','#ffc2dc'],['dowonhyang','도원향','#ffd0c2'],['magicalparfait','매지컬파르페','#ffd6f0'],['whiteshadow','화이트섀도우','#e8333f'],['stalemate','스테일메이트','#9aa3b8','banta'],['syntheticsoul','신세틱소울','#35e0ff'],['lunafeerique','루나페리크','#b9a3ff'],['symphony','심포니 오브 선라이트','#ffe27a'],['twilightexpress','트와일라잇 익스프레스','#ffb067'],['stalemate','스테일메이트','#9aa3b8']];
+var UN=[['afterschoolsoda','방과후 소다','#8fe8d8'],['ayakashi','아야카시','#ff8a8a'],['dreamcave','드림케이브','#dcdfe5'],['velvettale','벨벳테일','#e0577c'],['meltyribbon','멜티리본','#ffc2dc'],['dowonhyang','도원향','#ffd0c2'],['magicalparfait','매지컬파르페','#ffd6f0'],['whiteshadow','화이트섀도우','#e8333f'],['stalemate','스테일메이트','#9aa3b8','banta'],['syntheticsoul','신세틱소울','#35e0ff'],['lunafeerique','루나페리크','#b9a3ff'],['symphony','심포니 오브 선라이트','#ffe27a'],['twilightexpress','트와일라잇 익스프레스','#ffb067']];
 var fsU=[],local=false,ed=null,col='#ff7eb3',sel=[],lastAdm=null;
 var FS=function(){return window.__gpFS},user=function(){return FS()&&FS().user()},key=function(m){return m.uid||m.id},roster=function(){return window.__rosterData||[]};
 var isAdm=function(){return!!(FS()&&user()&&FS().admin())};
