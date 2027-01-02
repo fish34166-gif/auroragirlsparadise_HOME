@@ -22998,8 +22998,19 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       const name = String(raw || '').replace(/[\/\s]+/g, ' ').trim().slice(0, 30);
       if (!name) return;
       if (name === GP_UNSORTED) { alert(`'${GP_UNSORTED}'은 예전 기록용 이름이라 쓸 수 없어요.`); return; }
-      if (!gpEventList().includes(name)) gpExtraEvents.push(name);
+      const isNew = !gpEventList().includes(name);
+      if (isNew) gpExtraEvents.push(name);
       window.gpEventChanged(name);
+      // 결과를 저장하기 전에 새로고침해도 남도록 이름을 서버에 저장해요
+      if (isNew) {
+        try {
+          if (!isFirebaseReady || !db) throw new Error('DB 연결 없음');
+          await setDoc(doc(db, GP_RESULTS_COLLECTION, `event__${name}`), { kind: 'event', grandprix: name, savedAt: Date.now() });
+        } catch (err) {
+          console.warn('새 그랑프리 저장 오류:', err);
+          alert(`'${name}' 저장에 실패했어요. 관리자 로그인과 Firestore 규칙을 확인해 주세요. (${err.code || err.message})`);
+        }
+      }
     };
 
     const gpJudgeLog = [];
@@ -23322,8 +23333,9 @@ const rosterEmptyNote = '<p style="font-size:12.5px; color:#8b5cf6; font-weight:
       try {
         gpResultsUnsub = serverSnap(collection(db, GP_RESULTS_COLLECTION), snap => {
           const items = [];
-          snap.forEach(d => { const r = d.data(); if (r.kind === 'tv_drama') gpTvMerge(r); else items.push({ id: d.id, ...r }); });
+          snap.forEach(d => { const r = d.data(); if (r.kind === 'event') { if (!gpExtraEvents.includes(r.grandprix)) gpExtraEvents.push(r.grandprix); } else if (r.kind === 'tv_drama') gpTvMerge(r); else items.push({ id: d.id, ...r }); });
           gpResults = items;
+          gpRenderEventSelect();
           renderGpResults();
         }, err => {
           console.warn('그랑프리 결과 불러오기 오류:', err);
