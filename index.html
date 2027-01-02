@@ -8617,13 +8617,15 @@ say(me, greeting(m, to));
 });
 b.style.cssText += 'min-height:36px;padding:4px 6px;border:2px solid #bfdbfe;border-radius:999px;font-size:12px;white-space:nowrap;text-align:center;';
 });
-group.style.display = 'grid';
-group.style.gridTemplateColumns = 'repeat(auto-fill, minmax(112px, 1fr))';
-group.style.gap = '5px';
-group.style.flex = '1 1 100%';
+// 인사말은 한 줄로 두고 옆으로 넘겨요 (PC는 마우스 휠로도 넘어가요)
+group.style.cssText += 'display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;flex:1 1 100%;width:100%;min-width:0;padding-bottom:6px;overscroll-behavior-x:contain;scrollbar-width:thin;';
+[...group.querySelectorAll('button')].forEach(b => { b.style.flex = '0 0 auto'; b.style.padding = '4px 12px'; });
+const strip = group;
+strip.addEventListener('wheel', e => { if (strip.scrollWidth > strip.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); strip.scrollLeft += e.deltaY; } }, { passive: false });
 // 파란 인사 상자는 여기서 끝나고, 내려놓기는 그 옆에 따로 놓아요
 const greetBox = group.parentNode;
 greetBox.style.flex = '1 1 0';
+greetBox.style.minWidth = '0';
 group = acts;
 Object.assign(actButton('소품 내려놓기', '손에 든 것 내려놓기', () => { me.item = ''; me.bal = ''; setItem(who, ''); setBalloon(who, ''); }).style, { background: '#ffe680', borderColor: '#d9a400' });
 // ===== 가게 안 =====
