@@ -24288,7 +24288,12 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
           }, err => console.warn('방명록 불러오기 오류:', err));
         };
         gbMore.onclick = () => { gbLimit += 30; watchGuestbook(); };
-        watchGuestbook();
+        // 방명록은 화면에 처음 보일 때부터 구독해요 (읽기 절약)
+        const gbList = document.getElementById('gb-list');
+        if (gbList && 'IntersectionObserver' in window) {
+          const gbSeen = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { gbSeen.disconnect(); watchGuestbook(); } });
+          gbSeen.observe(gbList);
+        } else watchGuestbook();
       } else {
         window.__gpRosterLoaded = true;
         renderRosterUI([]);
