@@ -7837,7 +7837,7 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
       const rtdb = R.getDatabase(getApp());
       const room = R.ref(rtdb, 'fountainPlaza');
       const mine = R.ref(rtdb, 'fountainPlaza/' + uid);
-      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), ...fpFit, j: me.j || 0, dn: me.dn ? 1 : 0, ws: me.ws || 0, dq: me.dq || '', dt: me.dt || 0, dw: me.dw || '', dr: me.dr || '', bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
+      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), ...fpFit, j: me.j || 0, dn: me.dn ? 1 : 0, lie: me.lie ? 1 : 0, ws: me.ws || 0, dq: me.dq || '', dt: me.dt || 0, dw: me.dw || '', dr: me.dr || '', bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
       const fail = (e) => { console.warn('분수광장 접속 실패:', e); onStatus('접속 실패 · 혼자 산책 중'); };
       let online = false, sent = '', sentAt = 0;
       const offs = [
@@ -8248,8 +8248,9 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
         // 춤추기: 눌렸다가 쭉 늘어나며 좌우로 또잉또잉 (발끝 기준)
         const beat = p.dn ? Date.now() / 420 * Math.PI : 0;
         const boing = Math.cos(beat * 2) * (p.dn ? 0.11 : 0);
-        el.style.transformOrigin = '50% 88%';
+        el.style.transformOrigin = p.lie ? '50% 60%' : '50% 88%';
         let pose = (p.dn ? `translateY(${-Math.abs(Math.sin(beat)) * 10}%) rotate(${Math.sin(beat) * 11}deg) scale(${1 + boing}, ${1 - boing}) ` : '') + (p.flip ? 'scaleX(-1)' : '');
+        if (p.lie) pose = `translateY(18%) rotate(${p.flip ? 90 : -90}deg)`; // 눕기
         // 합동 안무: 마주 보고 갸우뚱 6번 → 다 같이 높이 점프하며 빙글!
         if (p.dn && p.partnerX != null) {
           const face = p.partnerX < p.x ? -1 : 1, c = Date.now() % 3360;
@@ -8297,7 +8298,7 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
           p.seat = Number(look?.seat) || 0;
           if (p.j !== undefined && look?.j && look.j !== p.j) p.jumpAt = performance.now();
           p.j = look?.j || 0;
-          p.dn = !!look?.dn;
+          p.dn = !!look?.dn; p.lie = !!look?.lie;
           p.dq = String(look?.dq || ''); p.dt = Number(look?.dt) || 0; p.dw = String(look?.dw || ''); p.dr = String(look?.dr || '');
           const ws = Number(look?.ws) || 0;   // 처음 만난 사람의 지난 소원은 다시 보여주지 않아요
           if (p.ws !== undefined && ws && ws !== p.ws) coins.push({ x: p.tx, y: p.ty, at: performance.now() });
@@ -8324,7 +8325,7 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
       const held = new Set();
       // ---- 점프: Space 키 또는 점프 버튼 ----
       const jumpY = (p) => { const k = (performance.now() - (p.jumpAt || -1e9)) / 450; return k < 1 ? Math.sin(Math.PI * k) * 18 : 0; };
-      const jump = () => { if (inside || jumpY(me) > 0) return; me.jumpAt = performance.now(); me.j = Date.now(); };
+      const jump = () => { if (inside || jumpY(me) > 0) return; setLie(false); me.jumpAt = performance.now(); me.j = Date.now(); };
       const jumpBtn = document.createElement('button');
       jumpBtn.type = 'button'; jumpBtn.textContent = '점프'; jumpBtn.title = '점프 (Space)';
       jumpBtn.style.cssText = 'position:absolute;right:8px;bottom:8px;z-index:3100;min-width:52px;min-height:44px;border:2px solid #4a154b;border-radius:8px;background:#ffe680;color:#4a154b;font-weight:800;cursor:pointer;touch-action:manipulation;';
@@ -8344,8 +8345,22 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
       };
       setDance(false);
       danceBtn.onpointerdown = (e) => e.stopPropagation();
-      danceBtn.onclick = (e) => { e.stopPropagation(); if (!inside) setDance(!me.dn); danceBtn.blur(); };
+      danceBtn.onclick = (e) => { e.stopPropagation(); if (!inside) { setLie(false); setDance(!me.dn); } danceBtn.blur(); };
       stage.appendChild(danceBtn);
+      // ---- 눕기: 누르면 눕고, 다시 누르거나 움직이면 일어나요 ----
+      const lieBtn = jumpBtn.cloneNode(false);
+      lieBtn.style.right = '128px';
+      function setLie(on) {
+        me.lie = on;
+        lieBtn.textContent = on ? '일어나기' : '눕기';
+        lieBtn.title = lieBtn.textContent;
+        lieBtn.setAttribute('aria-pressed', on);
+        lieBtn.style.background = on ? '#cfe8ff' : '#ffe680';
+      }
+      setLie(false);
+      lieBtn.onpointerdown = (e) => e.stopPropagation();
+      lieBtn.onclick = (e) => { e.stopPropagation(); if (!inside) { if (!me.lie) setDance(false); setLie(!me.lie); } lieBtn.blur(); };
+      stage.appendChild(lieBtn);
       // ---- 분수에 소원 빌기: 분수 가까이에서만 버튼이 나와요 ----
       const FORTUNES = ['뜻밖의 반가운 소식이 찾아올 거예요.', '용기 내어 건넨 인사가 좋은 친구를 만들어요.', '오늘은 웃을 일이 많은 하루예요.', '작은 노력이 반짝 빛나는 날이에요.',
         '좋아하는 것에 푹 빠져 보세요. 행운이 따라와요.', '서두르지 않으면 더 좋은 결과가 와요.', '분홍색 소품이 행운을 데려와요.', '친구와 함께하면 기쁨이 두 배가 돼요.', '잊고 있던 물건이나 추억을 다시 만날지도 몰라요.', '푹 쉬면 내일의 내가 더 반짝여요.'];
@@ -9571,6 +9586,7 @@ shotBtn.disabled = false;
         if (!blocked(me.x, ny)) me.y = ny;
         if (dx) me.flip = dx < 0;
         if (me.dn && (dx || dy || inside)) setDance(false);
+        if (me.lie && (dx || dy || inside)) setLie(false);
         const bob = (dx || dy) && Math.floor(t / 130) % 2 ? 2 : 0;
         paintBg();
         ctx = base.getContext('2d');
