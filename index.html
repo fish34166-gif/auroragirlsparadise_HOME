@@ -9375,7 +9375,7 @@ out.width = base.width * 2; out.height = base.height * 2;
 const g = out.getContext('2d');
 const layers = [];
 // 누른 순간의 자세(기울기 · 늘어남 · 좌우반전)를 먼저 모두 기억해요
-        const poses = [...stage.children].filter(c => c.tagName !== 'BUTTON' && c !== wishCard && c !== askCard).map(el => {
+        const poses = [...stage.children].filter(c => c.tagName !== 'BUTTON' && c !== wishCard && c !== askCard && c.style.display !== 'none').map(el => {
           const cs = getComputedStyle(el), [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
           return { el, m: new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform), ox, oy,
             x: (el.offsetLeft - base.offsetLeft) * k, y: (el.offsetTop - base.offsetTop) * k, w: el.offsetWidth * k, h: el.offsetHeight * k };
@@ -9390,6 +9390,10 @@ g.save(); g.imageSmoothingEnabled = false;
 const px = x + ox * k, py = y + oy * k;
           g.translate(px, py); g.transform(m.a, m.b, m.c, m.d, m.e * k, m.f * k); g.translate(-px, -py);
           if (el.tagName === 'CANVAS') g.drawImage(el, x, y, w, h);
+          else if (el.tagName === 'IMG') { // 마스코트: 비율을 지켜 발을 바닥에 맞춰요
+            const r = Math.min(w / el.naturalWidth, h / el.naturalHeight), iw = el.naturalWidth * r, ih = el.naturalHeight * r;
+            if (r) g.drawImage(el, x + (w - iw) / 2, y + h - ih, iw, ih);
+          }
 else if (imgs?.length) {
 g.imageSmoothingEnabled = true;
 imgs.forEach(im => im && g.drawImage(im, x, y, w, h));
@@ -9429,6 +9433,74 @@ shotBtn.disabled = false;
 || inStar(x, y)
         || bows.some(p => inPoly(p, x, y)) // 리본 화단
         || solid.some(([l, t, r, b]) => x > l && x < r && y > t && y < b);
+      // ---- 가끔 놀러 오는 마스코트 ----
+      // 시계를 기준으로 3분에 한 번, 접속한 사람 모두에게 같은 마스코트가 같은 길로 다녀가요
+      const MASCOTS = {
+        berry: ['베리', '아이돌 안녕, 츄!', '푸딩 먹고 싶어, 츄~', '당근 주스는 싫어, 츄!'],
+        mumu: ['무무', '같이 달리자 멍!', '오늘도 힘내라 왕!', '바람이 시원하다 멍!'],
+        kitsu: ['키츠', '깜짝 놀랐지 캥?', '재밌는 일 없냐 캥~', '뒤에 뭐 지나갔다 캥!'],
+        buff: ['버프', '춤, 추자! 삐롱!', '신, 곡 들었어? 삐롱!', '오늘 뭐, 해? 삐롱!'],
+        lapong: ['라퐁', '반가운 거야퐁~!', '산책은 즐거운 거야퐁!', '아이돌 최고인 거야퐁!'],
+        lumen: ['루멘', '…여행자인가.', '…잠시 쉬어 가도록.', '…분수 소리가 좋군.'],
+        mochi: ['모찌', '같이 있어줘어, 응?', '혼자는 심심해에, 응?', '아이돌 좋아아, 응?'],
+        sugar: ['슈가', '천천히… 가요… 사륵…', '다 잘 될 거예요… 사륵…', '뿔로 콕콕… 사륵…'],
+        chundo: ['천도', '후후, 반갑도다.', '너무 무리하지 말려무나.', '연습도 잊지 말려무나.'],
+        piki: ['피키', '피키님은 바쁜 몸이라고, 키킥!', '아이스크림이 먹고 싶어, 히히!', '장난칠거야, 키킥!'],
+        nero: ['네로', '천천히 말해도 돼, 냐.', '오늘도 수고했어, 냐.', '차 한 잔 할래, 냐?'],
+        coin: ['코인', '정의의 순찰이다 찍!', '걸즈파라는 내 손바닥 안이야 찍!', '크크, 비밀이다 찍.']
+      };
+      const pet = document.createElement('img');
+      pet.alt = '마스코트';
+      pet.style.cssText = `display:none;position:absolute;width:${30 / VW * 100}%;height:${30 / VH * 100}%;object-fit:contain;object-position:bottom;cursor:pointer;`;
+      stage.appendChild(pet);
+      const petTag = makeTag('');
+      petTag.style.background = '#d9f5c9';
+      let petKey = '', petSay = null, petSayUntil = 0, petLine = 0;
+      const hush = () => { petSay?.remove(); petSay = null; };
+      pet.onpointerdown = (e) => e.stopPropagation();
+      pet.onclick = (e) => {
+        e.stopPropagation();
+        if (!MASCOTS[petKey]) return;
+        hush();
+        petSay = bubble(MASCOTS[petKey][1 + petLine++ % 3]);
+        petSayUntil = Date.now() + 2800;
+      };
+      // 다녀가는 길: [초, x, y] (장애물이 없는 길로만 다녀요)
+      const mascotPath = (rand) => {
+        const left = rand(2) < .5, edge = left ? -OX + 12 : W + OX - 12;
+        if (rand(5) < .5) { // 들어왔다가 바로 나가는 마스코트
+          const near = left ? 22 : W - 22;
+          return [[0, edge, 223], [4, near, 223], [6, near, 223], [10, edge, 223]];
+        }
+        const a = 70 + rand(3) * 180, b = 70 + rand(4) * 180; // 한참 돌아다니다 가는 마스코트
+        return [[0, edge, 223], [9, a, 223], [15, a, 223], [20, 160, 223], [23, 160, 273], [29, b, 273], [36, b, 273],
+          [42, 160, 273], [45, 160, 223], [50, 320 - a, 223], [55, 320 - a, 223], [66, edge, 223]];
+      };
+      const mascotWalk = (t) => {
+        const imgs = window.GP_MASCOT_IMG || {}, keys = Object.keys(MASCOTS).filter(k => imgs[k]);
+        const now = Date.now() / 1000, slot = Math.floor(now / 180), u = now - slot * 180;
+        const rand = n => { const v = Math.sin(slot * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); };
+        const path = mascotPath(rand), i = path.findIndex(k => k[0] > u);
+        const here = keys.length && i > 0;
+        pet.style.display = petTag.style.display = here ? '' : 'none';
+        if (!here) { hush(); petKey = ''; return; }
+        const key = keys[Math.floor(rand(1) * keys.length)];
+        if (key !== petKey) { hush(); petKey = key; pet.src = imgs[key]; petTag.textContent = MASCOTS[key][0]; petLine = Math.floor(Math.random() * 3); }
+        const [t0, x0, y0] = path[i - 1], [t1, x1, y1] = path[i], q = (u - t0) / (t1 - t0);
+        const x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q, resting = x0 === x1 && y0 === y1;
+        const hop = Math.abs(Math.sin(t / (resting ? 190 : 150))) * (resting ? 6 : 3);
+        pet.style.left = (x - 15 + OX) / VW * 100 + '%';
+        pet.style.top = (y - 30 - hop + OY) / VH * 100 + '%';
+        pet.style.transform = x1 < x0 ? 'scaleX(-1)' : '';
+        pet.style.zIndex = Math.round(y) + 1000;
+        petTag.style.left = (x + OX) / VW * 100 + '%';
+        petTag.style.top = (y - 31 - hop + OY) / VH * 100 + '%';
+        if (petSay && Date.now() > petSayUntil) hush();
+        if (petSay) { petSay.style.left = petTag.style.left; petSay.style.top = petTag.style.top; petTag.style.display = 'none'; }
+        oval('rgba(74,21,75,.18)', x, y, 9, 2.5);
+        // 가까이 가면 반가워해요
+        if (Math.hypot(me.x - x, me.y - y) < 34) { const hy = y - 52 - hop; box('#ff4f93', x - 4, hy, 3.5, 3); box('#ff4f93', x + .5, hy, 3.5, 3); box('#ff4f93', x - 4, hy + 2.5, 8, 2); box('#ff4f93', x - 2.5, hy + 4.5, 5, 1.5); box('#ff4f93', x - 1, hy + 6, 2, 1.5); }
+      };
       const frame = (t) => {
         const step = Math.min(t - (last || t), 50) * 0.065; last = t;
         const dx = inside ? 0 : held.has('right') - held.has('left'), dy = inside ? 0 : held.has('down') - held.has('up');
@@ -9448,6 +9520,7 @@ shotBtn.disabled = false;
         ctx.clearRect(-OX, -OY, VW, VH);
         fountain(t);
         pairTick();
+        mascotWalk(t);
         groupDance();
         drawCoins();
         wishBtn.style.display = !inside && ((me.x - 160) / 95) ** 2 + ((me.y - 140) / 62) ** 2 < 1 ? '' : 'none';
