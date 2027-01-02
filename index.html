@@ -7749,44 +7749,57 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
     function fpMeSvg(ex) { return fpLookSvg({ ...fpMyLook(), ...fpFit, ex: ex || '' }); }
     function fpDressPanel(box, refresh) {
       const panel = document.createElement('div');
-      panel.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-bottom:8px;';
+      panel.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-bottom:8px;padding:10px;border-radius:18px;background:linear-gradient(160deg,#fff0f7,#f3efff 55%,#ecf8ff);border:2px solid #f6cfe4;color:#6b4a72;';
       box.querySelector('[data-acts]').before(panel);
+      let group = 'cloth', tab = 0, page = 0;
+      const PER = 8;
+      const el = (parent, tag, css, text) => { const n = document.createElement(tag); n.style.cssText = css; if (text) n.textContent = text; parent.appendChild(n); return n; };
+      const btn = (parent, text, on, css, fn) => {
+        const n = el(parent, 'button', `cursor:pointer;border-radius:999px;font-size:11.5px;font-weight:700;color:#6b4a72;border:2px solid ${on ? '#e58ab8' : '#eadcf2'};background:${on ? '#ffd6e9' : '#fff'};padding:5px 10px;` + css, text);
+        n.type = 'button'; n.setAttribute('aria-pressed', on); n.onclick = fn;
+        return n;
+      };
+      const wear = (patch) => {
+        fpFit = patch ? { ...fpFit, ...patch } : {};
+        try { localStorage.setItem('gp_fp_fit', JSON.stringify(fpFit)); } catch (_) {}
+        refresh(); draw();
+      };
+      const colors = (key, cur, reset) => {
+        const row = el(panel, 'div', 'display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center;');
+        if (reset) btn(row, '원래 색', !cur, '', () => wear({ [key]: '' }));
+        WR_DRESS_COLORS.forEach(c => {
+          const n = btn(row, '', cur === c.hex, 'width:24px;height:24px;padding:0;', () => wear({ [key]: c.hex }));
+          n.style.background = c.hex; n.title = c.name; n.setAttribute('aria-label', c.name);
+        });
+      };
       const draw = () => {
         const now = { ...fpMyLook(), ...fpFit };
-        const of = sanitizeWrOutfit(now.of);
+        const of = sanitizeWrOutfit(now.of), acc = sanitizeWrAcc(now.acc), own = wrXmasOwned();
+        const tabs = group === 'cloth'
+          ? [['옷', WR_AV_OUTFITS.map(o => [o.name, of === o.id, { of: o.id }])],
+             ['신발', WR_SHOES.map(o => [o.name, sanitizeWrShoes(now.sh) === o.id, { sh: o.id }])]]
+          : WR_ACC_SLOTS.map(sl => [sl.name.replace(/\s*\(.*\)/, ''), WR_ACCESSORIES[sl.id].filter(x => own || !x.xmasOnly).map(x => [x.name, acc[sl.id] === x.id, { acc: { ...acc, [sl.id]: x.id } }])]);
+        tab = Math.min(tab, tabs.length - 1);
+        const list = tabs[tab][1], pages = Math.max(1, Math.ceil(list.length / PER));
+        page = (page + pages) % pages;
         panel.textContent = '';
-        const row = (title, list) => {
-          const d = document.createElement('div');
-          d.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;';
-          d.innerHTML = `<b style="width:100%;font-size:12px;">${title}</b>`;
-          list.forEach(([label, on, patch, hex]) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = on ? 'btn btn-pink' : 'btn btn-soft';
-            b.setAttribute('aria-pressed', on);
-            b.style.cssText = 'padding:4px 9px;font-size:11.5px;';
-            if (hex) {
-              b.setAttribute('aria-label', label); b.title = label;
-              b.style.cssText = `width:26px;height:26px;padding:0;border-radius:50%;background:${hex};border:${on ? '3px solid #4a154b' : '2px solid #fff'};`;
-            } else b.textContent = label;
-            b.onclick = () => {
-              fpFit = patch ? { ...fpFit, ...patch } : {};
-              try { localStorage.setItem('gp_fp_fit', JSON.stringify(fpFit)); } catch (_) {}
-              refresh(); draw();
-            };
-            d.appendChild(b);
-          });
-          panel.appendChild(d);
+        const top = el(panel, 'div', 'display:flex;gap:6px;');
+        [['cloth', '👗 옷'], ['acc', '🎀 액세서리']].forEach(([id, name]) => btn(top, name, group === id, 'flex:1;font-size:13px;', () => { group = id; tab = 0; page = 0; draw(); }));
+        const sub = el(panel, 'div', 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center;');
+        tabs.forEach(([name], i) => btn(sub, name, tab === i, 'font-size:11px;padding:3px 9px;', () => { tab = i; page = 0; draw(); }));
+        const mid = el(panel, 'div', 'display:flex;gap:6px;align-items:center;');
+        const arrow = (text, label, d) => {
+          const n = btn(mid, text, false, 'flex:none;width:32px;height:32px;padding:0;font-size:14px;', () => { page += d; draw(); });
+          n.setAttribute('aria-label', label); n.disabled = pages < 2; n.style.opacity = pages < 2 ? '.35' : '1';
         };
-        row('옷', WR_AV_OUTFITS.map(o => [o.name, of === o.id, { of: o.id }]));
-        if (!WR_NO_TINT_OUTFITS.has(of)) {
-          const key = of === 'dress' ? 'dc' : 'oc';
-          const colors = WR_DRESS_COLORS.map(c => [c.name, now[key] === c.hex, { [key]: c.hex }, c.hex]);
-          if (key === 'oc') colors.unshift(['원래 색', !now.oc, { oc: '' }]);
-          row('옷 색', colors);
-        }
-        row('신발', WR_SHOES.map(o => [o.name, sanitizeWrShoes(now.sh) === o.id, { sh: o.id }]));
-        row('', [['꾸미기에서 정한 옷으로 되돌리기', false, null]]);
+        arrow('◀', '이전', -1);
+        const grid = el(mid, 'div', 'flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:34px;gap:5px;min-height:151px;align-content:start;');
+        list.slice(page * PER, page * PER + PER).forEach(([label, on, patch]) => btn(grid, label, on, 'border-radius:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;', () => wear(patch)));
+        arrow('▶', '다음', 1);
+        el(panel, 'div', 'text-align:center;font-size:11px;', `${page + 1} / ${pages}`);
+        if (group === 'acc') colors('ac', now.ac);
+        else if (tab === 0 && !WR_NO_TINT_OUTFITS.has(of)) colors(of === 'dress' ? 'dc' : 'oc', of === 'dress' ? now.dc : now.oc, of !== 'dress');
+        btn(panel, '↺ 꾸미기에서 정한 모습으로 되돌리기', false, 'align-self:center;', () => wear(null));
       };
       draw();
     }
