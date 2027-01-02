@@ -28261,7 +28261,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
     } catch (e) { /* 저장소 접근 불가 시 빈 상태로 시작 */ }
   }
   function save() {
-    try { localStorage.setItem(storageKey(), JSON.stringify(data)); try { window.dispatchEvent(new Event('gp-diary-saved')); } catch (e2) {} return true; }
+    try { localStorage.setItem(storageKey(), JSON.stringify(data)); cloudDirty(); try { window.dispatchEvent(new Event('gp-diary-saved')); } catch (e2) {} return true; }
     catch (e) { return false; }
   }
 
@@ -28515,26 +28515,28 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       });
     });
   }
-  function putPhoto(id, url) { return idbRun('readwrite', function (st) { return st.put(url, photoKey(id)); }); }
+  function putPhoto(id, url) { cloudPutPhoto(id, url); return idbRun('readwrite', function (st) { return st.put(url, photoKey(id)); }); }
   function getPhoto(id) { return idbRun('readonly', function (st) { return st.get(photoKey(id)); }); }
-  function delPhoto(id) { return idbRun('readwrite', function (st) { return st.delete(photoKey(id)); }); }
+  function delPhoto(id) { cloudDelPhoto(id); return idbRun('readwrite', function (st) { return st.delete(photoKey(id)); }); }
 
   function loadPhoto(c, cb) {
     if (photoCache[c.id]) { cb(photoCache[c.id]); return; }
     if (c.photoInline) { photoCache[c.id] = c.photoInline; cb(c.photoInline); return; }
-    getPhoto(c.id).then(function (u) { if (u) photoCache[c.id] = u; cb(u || ''); }, function () { cb(''); });
+    var old = c.pv && flag('pv:' + c.id) !== String(c.pv);
+    var server = function (u) { cloudGetPhoto(c, function (r) { if (r) photoCache[c.id] = r; cb(r || u || ''); }); };
+    getPhoto(c.id).then(function (u) { if (u && !old) { photoCache[c.id] = u; cb(u); } else server(u); }, function () { server(''); });
   }
 
   function compressImage(file) {
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(file), img = new Image();
       img.onload = function () {
-        var max = 1100, w = img.naturalWidth, h = img.naturalHeight, sc = Math.min(1, max / Math.max(w, h));
+        var max = 800, w = img.naturalWidth, h = img.naturalHeight, sc = Math.min(1, max / Math.max(w, h));
         var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
         var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
         var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cw, ch); cx.drawImage(img, 0, 0, cw, ch);
         URL.revokeObjectURL(url);
-        try { res(cv.toDataURL('image/jpeg', 0.86)); } catch (e) { rej(e); }
+        try { res(cv.toDataURL('image/jpeg', 0.8)); } catch (e) { rej(e); }
       };
       img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('load')); };
       img.src = url;
@@ -28721,7 +28723,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
     }
     var url = cdPhoto;
     putPhoto(rec.id, url).then(function () {
-      rec.hasPhoto = true; delete rec.photoInline; photoCache[rec.id] = url; finish();
+      rec.hasPhoto = true; rec.pv = Date.now(); delete rec.photoInline; photoCache[rec.id] = url; finish();
     }, function () {
       rec.hasPhoto = true; rec.photoInline = url; photoCache[rec.id] = url; finish();
     });
@@ -28812,6 +28814,89 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
     renderCoordiAll();
     renderSideMemos();
   };
+
+  /* ---------- 일지 서버 저장 (diaries/{uid}) : 휴대폰과 PC가 같은 내용을 봐요 ---------- */
+  var cloudUid = '', cloudUnsub = null, cloudReady = false, cloudLast = '';
+  function flag(n, v) {
+    try { var k = storageKey() + '#' + n; if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, String(v)); } catch (e) {}
+    return null;
+  }
+  function cloudFs() { var f = window.__gpFS, u = f && f.user(); return f && f.db && u && u.uid === cloudUid ? f : null; }
+  function cloudJson() {
+    return JSON.stringify(Object.assign({}, data, { coordis: data.coordis.map(function (c) {
+      var r = Object.assign({}, c); if (r.hasPhoto) delete r.photoInline; return r;
+    }) }));
+  }
+  function cloudDirty() { flag('dirty', '1'); cloudPush(); }
+  function cloudPush() {
+    var f = cloudFs(); if (!f || !cloudReady) return;
+    var json = cloudJson(), key = storageKey();
+    if (json === cloudLast) { flag('dirty', ''); return; }
+    cloudLast = json;
+    f.setDoc(f.doc(f.db, 'diaries', cloudUid), { json: json, updated: Date.now() })
+      .then(function () { if (storageKey() === key && cloudLast === json) flag('dirty', ''); })
+      .catch(cloudFail);
+  }
+  function cloudFail(err) {
+    console.warn('일지 서버 저장 오류:', err); cloudLast = '';
+    if (!cloudFail.told) { cloudFail.told = true; alert('일지를 서버에 저장하지 못했어요. Firestore 규칙을 확인해 주세요. (이 기기에는 남아 있어요)'); }
+  }
+  function photoRef(f, id) { return f.doc(f.db, 'diaries', cloudUid, 'photos', id); }
+  function cloudPutPhoto(id, url) {
+    var f = cloudFs(); if (!f || !url || url.length > 1000000) return;
+    var key = storageKey() + '#up:' + id;
+    f.setDoc(photoRef(f, id), { url: url }).then(function () { try { localStorage.setItem(key, '1'); } catch (e) {} }).catch(cloudFail);
+  }
+  function cloudDelPhoto(id) { var f = cloudFs(); if (f) f.deleteDoc(photoRef(f, id)).catch(function () {}); }
+  function cloudGetPhoto(c, cb) {
+    var f = cloudFs(); if (!f) { cb(''); return; }
+    var done = false, off = null;
+    off = f.onSnapshot(photoRef(f, c.id), { includeMetadataChanges: true }, function (s) {
+      if (done || (s.metadata.fromCache && navigator.onLine)) return;
+      done = true; setTimeout(function () { off && off(); }, 0);
+      var url = s.exists() ? s.data().url : '';
+      if (url) { idbRun('readwrite', function (st) { return st.put(url, photoKey(c.id)); }).catch(function () {}); flag('pv:' + c.id, c.pv || ''); }
+      cb(url);
+    }, function () { cb(''); });
+  }
+  function uploadOldPhotos() {
+    data.coordis.forEach(function (c) {
+      if (!(c.hasPhoto || c.photoInline) || flag('up:' + c.id)) return;
+      getPhoto(c.id).then(function (u) { cloudPutPhoto(c.id, u || c.photoInline); }, function () { cloudPutPhoto(c.id, c.photoInline); });
+    });
+  }
+  // 처음 맞추거나 못 올린 내용이 있으면 양쪽을 합쳐요 (같은 항목은 이 기기 것 우선)
+  function mergeList(remote, local) {
+    var map = new Map();
+    (remote || []).concat(local || []).forEach(function (x) { map.set(x && x.id ? x.id : JSON.stringify(x), x); });
+    return Array.from(map.values());
+  }
+  function cloudApply(json) {
+    var r; try { r = JSON.parse(json); } catch (e) { return; }
+    var merge = !flag('synced') || flag('dirty'), next = emptyData();
+    ['events', 'memos', 'coordis', 'claimed'].forEach(function (k) { next[k] = merge ? mergeList(r[k], data[k]) : (r[k] || []); });
+    Object.assign(next.extra, r.extra || {});
+    if (merge) Object.keys(data.extra).forEach(function (k) { if (data.extra[k]) next.extra[k] = data.extra[k]; });
+    data = next; photoCache = {};
+    try { localStorage.setItem(storageKey(), JSON.stringify(data)); } catch (e) {}
+    renderProfile(); renderCalendar(); renderDay(); renderUpcoming(); renderMemos(); renderCoordiAll();
+    renderSideMemos(); window.renderHomeAlerts && window.renderHomeAlerts();
+  }
+  function cloudWatch() {
+    var f = window.__gpFS, u = f && f.db && f.user(), id = u ? u.uid : '';
+    if (id === cloudUid) return;
+    if (cloudUnsub) cloudUnsub();
+    cloudUnsub = null; cloudUid = id; cloudReady = false; cloudLast = '';
+    if (!id) return;
+    load();
+    cloudUnsub = f.onSnapshot(f.doc(f.db, 'diaries', id), { includeMetadataChanges: true }, function (s) {
+      if (s.metadata.hasPendingWrites || (s.metadata.fromCache && (navigator.onLine || !s.exists()))) return;
+      load();
+      if (s.exists() && s.data().json !== cloudLast) { cloudLast = s.data().json; cloudApply(cloudLast); }
+      cloudReady = true; flag('synced', '1'); cloudPush(); uploadOldPhotos();
+    }, function (err) { cloudUnsub = null; cloudFail(err); });
+  }
+  setInterval(cloudWatch, 1500);
 
   /* ---------- 사이드바 메모장 (걸즈패스 아래) ---------- */
   function renderSideMemos() {
