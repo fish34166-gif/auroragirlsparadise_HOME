@@ -7742,7 +7742,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     // 내 아바타 설정을 담아 보내고, 받은 설정은 검사한 뒤에 그려요 (남이 보낸 SVG는 그대로 넣지 않아요)
     // 기분에 맞는 눈썹·입 파츠 (두꺼운 눈썹 brow4·5, ^ 입, 송곳니 입은 쓰지 않아요)
 const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1', sleepy: 'brow2', bored: 'brow2', squint: 'brow1' };
-    const FP_MOUTH = { smile: 'smile', excited: 'bowl', angry: 'frown', sad: 'slant', sleepy: 'arc', bored: 'flat', squint: 'bowl' };
+    const FP_MOUTH = { smile: 'smile', excited: 'bowl', angry: 'frown', sad: 'arc', sleepy: 'arc', bored: 'flat', squint: 'bowl' };
     // ---- 분수광장 드레스룸: 광장 전용 옷 (아바타 꾸미기 저장값은 바꾸지 않아요) ----
     let fpFit = {};
     try { fpFit = JSON.parse(localStorage.getItem('gp_fp_fit')) || {}; } catch (_) {}
