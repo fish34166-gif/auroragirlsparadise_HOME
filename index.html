@@ -6944,7 +6944,7 @@ html.gp-summer[data-bg=dawn] .site-header::after{background:radial-gradient(circ
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { increment,
       initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, updateDoc, addDoc, deleteDoc,
-      onSnapshot, query, orderBy, limit, serverTimestamp, collectionGroup, getDocs, where, runTransaction, getDoc
+      onSnapshot, query, orderBy, limit, serverTimestamp, collectionGroup, getDocs, where, runTransaction, getDoc, startAfter, getDocsFromCache, getDocsFromServer
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // 로컬 캐시를 쓰되, 온라인일 때는 서버 확인 전의 예전 데이터를 화면 처리와 저장에 쓰지 않아요
@@ -24274,14 +24274,29 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       songRender();
     };
     window.songWho = k => { songWhoSel = k; songRender(); };
-    let songWatching = false;
-    function songWatch() {
-      if (songWatching || !db) return; songWatching = true;
-      serverSnap(query(collection(db, 'guestbook'), where('roomUid', '==', 'song_rec')), snap => {
+    // 곡 추천은 1시간 안에 다시 열면 이 기기에 저장된 목록을 보여줘요 (읽기 절약)
+    const SONG_TTL = 60 * 60 * 1000, SONG_META = 'gp_song_meta';
+    let songLoading = false;
+    const songMeta = () => { try { return JSON.parse(localStorage.getItem(SONG_META)) || {}; } catch (_) { return {}; } };
+    const songSaveMeta = m => { try { localStorage.setItem(SONG_META, JSON.stringify(m)); } catch (_) {} };
+    async function songLoad() {
+      if (songLoading || !db) return; songLoading = true;
+      const q = query(collection(db, 'guestbook'), where('roomUid', '==', 'song_rec'));
+      try {
+        const meta = songMeta();
+        let snap = null;
+        if (Date.now() - (meta.at || 0) < SONG_TTL) {
+          try { const c = await getDocsFromCache(q); if (c.size >= (meta.n || 0)) snap = c; } catch (_) {}
+        }
+        if (!snap) {
+          try { snap = await getDocsFromServer(q); songSaveMeta({ at: Date.now(), n: snap.size }); }
+          catch (err) { if (navigator.onLine) throw err; snap = await getDocsFromCache(q); }
+        }
         songItems = []; snap.forEach(d => songItems.push({ id: d.id, ...d.data() }));
         songItems.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         songRender();
-      }, err => { songWatching = false; console.warn('곡 추천 불러오기 오류:', err); });
+      } catch (err) { console.warn('곡 추천 불러오기 오류:', err); }
+      finally { songLoading = false; }
     }
     window.songOpen = () => {
       if (!currentUser) { alert('로그인 후 곡을 추천할 수 있어요.'); return; }
@@ -24299,13 +24314,16 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
         await addDoc(collection(db, 'guestbook'), { uid: currentUser.uid, author: myRegisteredIdol?.name || profile.name || currentUser.email, roomUid: 'song_rec', target, song, link, text: val('song-reason'), createdAt: Date.now(), serverTime: serverTimestamp() });
         ['song-target', 'song-title', 'song-link', 'song-reason'].forEach(id => { document.getElementById(id).value = ''; });
         document.getElementById('song-dialog').close();
-        songWatch();
       } catch (err) { document.getElementById('song-dialog').close(); alert('곡 추천 등록 실패: Firestore 규칙과 로그인 상태를 확인해 주세요.'); }
       finally { btn.disabled = false; }
     };
     window.songDelete = async id => {
       if (!(await window.gpConfirm('이 추천을 삭제할까요?'))) return;
-      try { await deleteDoc(doc(db, 'guestbook', id)); } catch (err) { alert('삭제하지 못했어요.'); }
+      try {
+        await deleteDoc(doc(db, 'guestbook', id));
+        songItems = songItems.filter(x => x.id !== id); songRender();
+        const m = songMeta(); if (m.n) songSaveMeta({ at: m.at, n: m.n - 1 });
+      } catch (err) { alert('삭제하지 못했어요.'); }
     };
 
     window.postGuestbook = async () => {
@@ -24345,6 +24363,7 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
       playClick();
       if (isFirebaseReady && db) {
         await deleteDoc(doc(db, 'guestbook', id));
+          window.gpForgetPost?.(id);
       }
     };
 
@@ -24605,34 +24624,71 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
           }, err => { libUnsub = null; console.warn('도서관 책 불러오기 오류:', err); });
         };
 
-        // 방명록은 최신 글부터 30개씩 불러와요
-        let gbLimit = 30, gbUnsub = null;
+        // 방명록은 최신 글부터 30개씩 불러와요. '더 보기'는 이전 30개만 새로 읽어요
+        const GB_PAGE = 30;
+        const gbPages = [], gbKept = new Map();
+        let gbLatest = [], gbOldest = Infinity, gbHasMore = false, gbLoading = false, gbStarted = false;
         const gbMore = document.createElement('button');
         gbMore.type = 'button';
         gbMore.className = 'btn btn-primary';
         gbMore.textContent = '이전 글 더 보기';
         gbMore.style.cssText = 'display:none; margin:12px auto;';
         document.getElementById('gb-list')?.after(gbMore);
-        let replyWatching = false;
-        const watchReplies = () => {
-          if (replyWatching) return; replyWatching = true;
-          serverSnap(query(collection(db, 'guestbook'), where('roomUid', '==', 'gb_reply')), snap => {
-            gbReplies = []; snap.forEach(d => gbReplies.push({ id: d.id, ...d.data() }));
-            gbReplies.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-            renderGuestbookUI(latestGuestbookDocs);
-          }, err => { replyWatching = false; console.warn('답글 불러오기 오류:', err); });
+
+        // 답글은 화면에 나온 글의 것만 읽어요 (한 번에 글 30개까지 묶어서)
+        const replyAsked = new Set(), replyGroups = [];
+        const watchReplies = posts => {
+          const ids = posts.map(p => p.id).filter(id => !replyAsked.has(id));
+          for (let i = 0; i < ids.length; i += 30) {
+            const part = ids.slice(i, i + 30), slot = replyGroups.push([]) - 1;
+            part.forEach(id => replyAsked.add(id));
+            serverSnap(query(collection(db, 'guestbook'), where('parentId', 'in', part)), snap => {
+              const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+              replyGroups[slot] = list;
+              gbReplies = replyGroups.flat().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+              renderGuestbookUI(latestGuestbookDocs);
+            }, err => { part.forEach(id => replyAsked.delete(id)); console.warn('답글 불러오기 오류:', err); });
+          }
+        };
+        const gbShow = () => {
+          const map = new Map(gbKept);
+          [...gbPages.flat(), ...gbLatest].forEach(x => { if (!x.roomUid) map.set(x.id, x); });
+          const items = [...map.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          gbMore.style.display = gbHasMore ? 'block' : 'none';
+          watchReplies(items);
+          renderGuestbookUI(items);
+        };
+        const gbRead = snap => {
+          const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+          list.forEach(x => { gbOldest = Math.min(gbOldest, x.createdAt || 0); });
+          return list;
         };
         const watchGuestbook = () => {
-          watchReplies();
-          if (gbUnsub) gbUnsub();
-          gbUnsub = serverSnap(query(collection(db, 'guestbook'), orderBy('createdAt', 'desc'), limit(gbLimit)), snap => {
-            const items = [];
-            snap.forEach(d => { if (!d.data().roomUid) items.push({ id: d.id, ...d.data() }); });
-            gbMore.style.display = snap.size >= gbLimit ? 'block' : 'none';
-            renderGuestbookUI(items);
-          }, err => console.warn('방명록 불러오기 오류:', err));
+          if (gbStarted) return; gbStarted = true;
+          serverSnap(query(collection(db, 'guestbook'), orderBy('createdAt', 'desc'), limit(GB_PAGE)), snap => {
+            const prev = gbLatest;
+            gbLatest = gbRead(snap);
+            // 새 글에 밀려난 글은 화면에 계속 남겨요 (삭제된 글은 남기지 않아요)
+            if (snap.size >= GB_PAGE) {
+              const ids = new Set(gbLatest.map(x => x.id)), min = Math.min(...gbLatest.map(x => x.createdAt || 0));
+              prev.forEach(x => { if (!x.roomUid && !ids.has(x.id) && (x.createdAt || 0) < min) gbKept.set(x.id, x); });
+            }
+            if (!gbPages.length) gbHasMore = snap.size >= GB_PAGE;
+            gbShow();
+          }, err => { gbStarted = false; console.warn('방명록 불러오기 오류:', err); });
         };
-        gbMore.onclick = () => { gbLimit += 30; watchGuestbook(); };
+        gbMore.onclick = () => {
+          if (gbLoading || !isFinite(gbOldest)) return;
+          gbLoading = true;
+          const slot = gbPages.push([]) - 1;
+          serverSnap(query(collection(db, 'guestbook'), orderBy('createdAt', 'desc'), startAfter(gbOldest), limit(GB_PAGE)), snap => {
+            gbPages[slot] = gbRead(snap);
+            if (slot === gbPages.length - 1) gbHasMore = snap.size >= GB_PAGE;
+            gbLoading = false;
+            gbShow();
+          }, err => { gbPages.splice(slot, 1); gbLoading = false; console.warn('이전 글 불러오기 오류:', err); });
+        };
+        window.gpForgetPost = id => { if (gbKept.delete(id)) gbShow(); };
         // 방명록은 화면에 처음 보일 때부터 구독해요 (읽기 절약)
         const gbList = document.getElementById('gb-list');
         if (gbList && 'IntersectionObserver' in window) {
@@ -24641,9 +24697,8 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
         } else watchGuestbook();
         const songList = document.getElementById('song-list');
         if (songList && 'IntersectionObserver' in window) {
-          const songSeen = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { songSeen.disconnect(); songWatch(); } });
-          songSeen.observe(songList);
-        } else songWatch();
+          new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) songLoad(); }).observe(songList);
+        } else songLoad();
       } else {
         window.__gpRosterLoaded = true;
         renderRosterUI([]);
