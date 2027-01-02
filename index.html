@@ -7778,7 +7778,7 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
         const tabs = group === 'cloth'
           ? [['옷', WR_AV_OUTFITS.map(o => [o.name, of === o.id, { of: o.id }])],
              ['신발', WR_SHOES.map(o => [o.name, sanitizeWrShoes(now.sh) === o.id, { sh: o.id }])]]
-          : WR_ACC_SLOTS.map(sl => [sl.name.replace(/\s*\(.*\)/, ''), WR_ACCESSORIES[sl.id].filter(x => own || !x.xmasOnly).map(x => [x.name, acc[sl.id] === x.id, { acc: { ...acc, [sl.id]: x.id } }])]);
+          : WR_ACC_SLOTS.map(sl => [sl.name.replace(/\s*\(.*\)/, ''), WR_ACCESSORIES[sl.id].filter(x => own || !x.xmasOnly).map(x => [x.name, acc[sl.id] === x.id, { acc: { ...acc, [sl.id]: x.id } }]), sl.id]);
         tab = Math.min(tab, tabs.length - 1);
         const list = tabs[tab][1], pages = Math.max(1, Math.ceil(list.length / PER));
         page = (page + pages) % pages;
@@ -7797,6 +7797,16 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
         list.slice(page * PER, page * PER + PER).forEach(([label, on, patch]) => btn(grid, label, on, 'border-radius:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;', () => wear(patch)));
         arrow('▶', '다음', 1);
         el(panel, 'div', 'text-align:center;font-size:11px;', `${page + 1} / ${pages}`);
+        const slot = group === 'acc' ? tabs[tab][2] : '';
+        if (WR_DECO_POS_SLOTS.includes(slot) && acc[slot] !== 'none') { // 액세서리 위치 조정
+          const row = el(panel, 'div', 'display:flex;gap:5px;justify-content:center;align-items:center;font-size:11.5px;font-weight:700;');
+          el(row, 'span', '', '📍 위치');
+          const p = acc.pos[slot];
+          const put = (x, y) => wear({ acc: { ...acc, pos: { ...acc.pos, [slot]: { x, y } } } });
+          [['←', '왼쪽', -1, 0], ['↑', '위', 0, -1], ['↓', '아래', 0, 1], ['→', '오른쪽', 1, 0]].forEach(([text, label, dx, dy]) =>
+            btn(row, text, false, 'width:32px;height:30px;padding:0;', () => put(p.x + dx, p.y + dy)).setAttribute('aria-label', label + '으로 옮기기'));
+          btn(row, '처음 위치', false, '', () => put(0, 0));
+        }
         if (group === 'acc') colors('ac', now.ac);
         else if (tab === 0 && !WR_NO_TINT_OUTFITS.has(of)) colors(of === 'dress' ? 'dc' : 'oc', of === 'dress' ? now.dc : now.oc, of !== 'dress');
         btn(panel, '↺ 꾸미기에서 정한 모습으로 되돌리기', false, 'align-self:center;', () => wear(null));
