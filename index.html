@@ -8588,12 +8588,30 @@ const ITEMS = { rose: [FLOWER, '#ff4d6d', '장미'], tulip: [FLOWER, '#a78bfa', 
 straw: [CONE, '#ff9cc4', '딸기 콘'], mint: [CONE, '#8fe3c0', '민트 콘'], choco: [CONE, '#8a5a44', '초코 콘'],
 cocoa: [CUP, '#a8704a', '코코아'], ade: [CUP, '#ffb3c8', '딸기에이드'], soda: [CUP, '#8fe3c0', '메론소다'],
 bread: [BREAD, '#f2b968', '식빵'], melon: [BREAD, '#d9f08a', '메론빵'], berry: [BREAD, '#ffb3c8', '딸기빵'] };
+// 빵·카페 음료 상세 도트 (점 하나 = 1칸)
+const LOAF = ['...oooooooo...','..occcccccco..','.occhcccchcco.','.occwwwwwwcco.','..owwwwwwwwo..','..owwswwswwo..','..owwwwwwwwo..','..owwswwwwwo..','..occcccccco..','...oooooooo...'];
+const MELON = ['....oooooo....','..oommlmmmoo..','.ommdmmmmdmmo.','omlmmdmmdmmmmo','omlmmmddmmmmmo','ommmmdmmdmmmmo','ommdmmmmmmdmmo','occcccccccccco','.occccccccccco','..oooooooooo..'];
+const BERRY = ['.....rgr......','....rrgrr.....','....rryrr.....','..oowwrwwwoo..','.owwwwwwwwwwo.','obbwwbbbwwbbbo','obhbbbbbbbbbbo','occcccccccccco','.occccccccccco','..oooooooooo..'];
+const MUG = ['....t...t.....','.....t...t....','....t...t.....','.oooooooooo...','.owwkkwwkko...','.okkkkkkkkoooo','.ohkkkkkkko..o','.ohkkpkpkko..o','.ohkkpppkkooo.','.ohkkkpkkko...','..okkkkkko....','...oooooo.....'];
+const ADE = ['.........rr...','........rr.yy.','.......rr.yyyy','..ooooorrooyo.','..owiwrrwwwo..','..okkkrkiiko..','..ohkikkiiko..','..ohkkkkkkko..','..ohkkiikkko..','...ohkiikko...','...okkkkkko...','....oooooo....'];
+const SODA = ['......rr......','....oorroo....','...owwwwwwo...','..owwwwwwwwo..','..oooooooooo..','..owkkkkkkwo..','..ohkikkkkko..','..ohkkkkikko..','..ohkkikkkko..','...ohkkkkko...','...okkkikko...','....oooooo....'];
+const INK = { o: '#5a3418', c: '#c9823c', h: '#fff4d6', w: '#fff3d4', s: '#e8c98c', m: '#cfe67a', l: '#f1ffc0', d: '#93ab45', b: '#ffb3c8', r: '#ff4d6d', g: '#3f9a5c', y: '#ffd84d', t: '#c9b8ad', p: '#ff6f91', i: '#e8fbff' };
+const FINE = { bread: [LOAF], melon: [MELON], berry: [BERRY], cocoa: [MUG, '#8a4f32'], ade: [ADE, '#ff8fb0'], soda: [SODA, '#5fd6a8'] };
+function fineArt(id, paint) { // paint(색, 가로칸, 세로칸)
+  const [rows, drink] = FINE[id];
+  rows.forEach((row, y) => [...row].forEach((v, x) => { const col = v === 'k' ? drink : INK[v]; if (col) paint(col, x, y); }));
+}
+function fineSvg(id) {
+  let out = '';
+  fineArt(id, (col, x, y) => { out += `<rect x="${x}" y="${y}" width="1.05" height="1.05" fill="${col}"/>`; });
+  return out;
+}
 function setItem(el, id) {
 el.querySelector('.fz-inhand')?.remove();
 const item = Object.hasOwn(ITEMS, id) ? ITEMS[id] : null;
 if (!item) return;
 const colors = { a: item[1], b: '#c98a4a', g: '#3f9a5c', y: '#ffd84d' };
-const art = item[0].map((row, y) => [...row].map((v, x) => colors[v] ? `<rect x="${-17 + x * 2}" y="${-4 + y * 2}" width="2" height="2" fill="${colors[v]}"/>` : '').join('')).join('');
+const art = FINE[id] ? `<g transform="translate(-18 -5)">${fineSvg(id)}</g>` : item[0].map((row, y) => [...row].map((v, x) => colors[v] ? `<rect x="${-17 + x * 2}" y="${-4 + y * 2}" width="2" height="2" fill="${colors[v]}"/>` : '').join('')).join('');
 el.insertAdjacentHTML('beforeend', `<svg class="fz-inhand" viewBox="-32 -56 64 82" shape-rendering="crispEdges" style="position:absolute;left:0;top:0;width:100%;height:100%;">${art}</svg>`);
 }
 const hold = (id) => () => { me.item = id; setItem(who, id); return ITEMS[id][2] + ' 받았어요.'; };
@@ -8642,7 +8660,7 @@ if (shop.name === '꽃집') {
 clerk('#55b56f'); counter(); b('#ffc2da', 110, 55, 8, 7); [[111, 53], [115, 51], [118, 54]].forEach(([x, y], n) => bloom(PAL[n], x, y));
 b('#7cc8f0', 40, 90, 10, 7); r('#7cc8f0', 49, 89, 6, 2);
 } else if (shop.name === '빵집') {
-[26, 46, 66].forEach((y, row) => { b('#8a5a44', 4, y + 9, 46, 2.5); [0, 1, 2].forEach(k => { const x = 12 + k * 15; if (row === 0) { b('#d99a52', x - 6, y + 2, 12, 7); [-3, 0, 3].forEach(d => r('#f7d59a', x + d, y + 3, 1, 3)); } else if (row === 1) { o('#e9d36a', x, y + 4, 6, 5); r('#c9a83c', x - 4, y + 3, 8, .5); r('#c9a83c', x, y, .5, 8); } else { o('#d99a52', x, y + 5, 6, 4); o('#fff0d9', x, y + 3, 4, 2); o('#ff4d6d', x, y + 1, 1.5); } }); });
+[26, 46, 66].forEach((y, row) => { b('#8a5a44', 4, y + 9, 46, 2.5); [0, 1, 2].forEach(k => { const x = 12 + k * 15; fineArt(['bread', 'melon', 'berry'][row], (col, i, j) => r(col, x - 7 + i, y - 1 + j, 1, 1)); }); });
 b('#c96a4a', 134, 10, 24, 30); for (let y = 14; y < 40; y += 5) r('#e8a58c', 134, y, 24, .5); o('#4a2a4a', 146, 30, 8, 7); o('#ff8a3d', 146, 33, 5, 3.5); o('#ffe066', 146, 34, 2.5, 2);
 clerk('#fff'); o('#fff', 130, 35, 6, 3); counter(); b('#dff3ff', 108, 51, 28, 11); [114, 122, 130].forEach(x => { o('#d99a52', x, 58, 3.5, 2.5); o('#f7d59a', x, 57, 2, 1); });
 } else if (shop.name === '아이스크림 가게') {
@@ -9448,7 +9466,7 @@ shotBtn.disabled = false;
         piki: ['피키', '피키님은 바쁜 몸이라고, 키킥!', '아이스크림이 먹고 싶어, 히히!', '장난칠거야, 키킥!'],
         nero: ['네로', '천천히 말해도 돼, 냐.', '오늘도 수고했어, 냐.', '차 한 잔 할래, 냐?'],
         coin: ['코인', '정의의 순찰이다 찍!', '걸즈파라는 내 손바닥 안이야 찍!', '크크, 비밀이다 찍.'],
-        banta: ['반타', '이번 판은 비겼팡.', '서두르지 말고 한 수 쉬어 가팡~', '체크무늬 목도리, 따뜻하팡.']
+        banta: ['반타', '이번 판은 비겼네팡.', '서두르지 말고 한 수 쉬어 가팡~', '체크무늬 목도리, 따뜻하지팡?']
       };
       const pet = document.createElement('img');
       pet.alt = '마스코트';
@@ -9466,8 +9484,25 @@ shotBtn.disabled = false;
         petSay = bubble(MASCOTS[petKey][1 + petLine++ % 3]);
         petSayUntil = Date.now() + 2800;
       };
+      // 가게: [문 x, 문 y, 옆길 x, 살 것들]
+      const ERRANDS = [[111, 66, 45, ['bread', 'melon', 'berry']], [209, 66, 275, ['straw', 'mint', 'choco']], [298, 101, 298, ['cocoa', 'ade', 'soda']]];
+      const petItem = document.createElement('img');
+      petItem.alt = '';
+      petItem.style.cssText = `display:none;position:absolute;width:${14 / VW * 100}%;height:${14 / VH * 100}%;object-fit:contain;pointer-events:none;`;
+      stage.appendChild(petItem);
+      const itemImg = (id) => {
+        let body = fineSvg(id);
+        if (!FINE[id]) ITEMS[id][0].forEach((row, y) => [...row].forEach((v, x) => { const col = { a: ITEMS[id][1], b: '#c98a4a' }[v]; if (col) body += `<rect x="${2 + x * 2}" y="${y * 2}" width="2" height="2" fill="${col}"/>`; }));
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 12">${body}</svg>`);
+      };
       // 다녀가는 길: [초, x, y] (장애물이 없는 길로만 다녀요)
       const mascotPath = (rand) => {
+        if (rand(6) < .5) { // 가게에 들러 간식을 사 가는 마스코트
+          const [dx, dy, sx, goods] = ERRANDS[Math.floor(rand(7) * 3)], out = sx < W / 2 ? -OX + 12 : W + OX - 12;
+          const p = [[0, out, 223], [7, sx, 223], [13, sx, 110], [18, dx, dy], [26, dx, dy], [31, sx, 110], [38, sx, 223], [46, out, 223]];
+          p.item = goods[Math.floor(rand(8) * goods.length)];
+          return p;
+        }
         const left = rand(2) < .5, edge = left ? -OX + 12 : W + OX - 12;
         if (rand(5) < .5) { // 들어왔다가 바로 나가는 마스코트
           const near = left ? 22 : W - 22;
@@ -9483,7 +9518,10 @@ shotBtn.disabled = false;
         const rand = n => { const v = Math.sin(slot * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); };
         const path = mascotPath(rand), i = path.findIndex(k => k[0] > u);
         const here = keys.length && i > 0;
-        pet.style.display = petTag.style.display = here ? '' : 'none';
+        const indoors = here && path.item && u >= 18 && u < 26; // 가게 안
+        pet.style.display = petTag.style.display = here && !indoors ? '' : 'none';
+        petItem.style.display = 'none';
+        if (indoors) { hush(); return; }
         if (!here) { hush(); petKey = ''; return; }
         const key = keys[Math.floor(rand(1) * keys.length)];
         if (key !== petKey) { hush(); petKey = key; pet.src = imgs[key]; petTag.textContent = MASCOTS[key][0]; petLine = Math.floor(Math.random() * 3); }
@@ -9496,6 +9534,14 @@ shotBtn.disabled = false;
         pet.style.zIndex = Math.round(y) + 1000;
         petTag.style.left = (x + OX) / VW * 100 + '%';
         petTag.style.top = (y - 31 - hop + OY) / VH * 100 + '%';
+        const bought = path.item && u >= 26 ? path.item : '';
+                if (bought) {
+          if (petItem.dataset.id !== bought) { petItem.dataset.id = bought; petItem.src = itemImg(bought); }
+          petItem.style.display = '';
+          petItem.style.left = (x + (x1 < x0 ? -19 : 5) + OX) / VW * 100 + '%';
+          petItem.style.top = (y - 15 - hop + OY) / VH * 100 + '%';
+          petItem.style.zIndex = Math.round(y) + 1001;
+        }
         if (petSay && Date.now() > petSayUntil) hush();
         if (petSay) { petSay.style.left = petTag.style.left; petSay.style.top = petTag.style.top; petTag.style.display = 'none'; }
         oval('rgba(74,21,75,.18)', x, y, 9, 2.5);
@@ -30380,7 +30426,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       '다만 트레이닝에 있어서는 봐주지 않을 터이니 각오하려무나. 땡땡이는 용납하지 않는다.',
       '후후, 우리의 무릉도원에 어서 오려무나.'] },
     { k: 'piki', brand: '벨벳테일', name: '피키', color: '#b0005f', bg: '#ffe6f2', lines: [
-      '키킥, 전화했네! 피키가 네 목소리 듣고 싶었거든, 히히!',
+      '키킥, 전화했네! 내 목소리가 듣고 싶었나보지? 히히!',
       '오늘 무대 봤어? 피키가 제일 눈에 띄는 자리에서 봤으니까 다 알아, 키킥!',
       '어제 연습 좀 별로였지? 피키 기대에 못 미치면 심술 부릴 거야, 히히!',
       '저 아이돌 말이야, 피키가 갖고 싶어졌어. 가지고 싶은 건 가져야만 하거든, 키킥…',
@@ -30398,11 +30444,11 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       '오늘의 나는 영웅 모드다 찍! 곤란한 일이 있으면 코인이 구해주겠다 찍!',
       '정의의 사도일까, 악의 지배자일까? 직접 확인해 보라고 찍!'] },
     { k: 'banta', brand: '스테일메이트', name: '반타', color: '#3b3f56', bg: '#eef0f6', lines: [
-      '여보세요팡… 아이돌이구나. 천천히 말해도 된팡.',
-      '오늘 승부는 어땠팡? 못 이겨도 괜찮팡, 안 졌으면 비긴 거팡.',
-      '반타의 풀네임은 「반타블랙 캐슬링 폰 체커보드 앙파상 6세」팡. 길어서 반타도 가끔 까먹는팡.',
-      '목도리가 너무 길어서 또 밟았팡… 이것도 작전이팡. 아마도팡.',
-      '막다른 길 같아도 괜찮팡. 한 수 쉬고 같이 생각해 보팡.'] }
+      '여보세요팡? 아, 아이돌이구나팡. 천천히 말해도 돼팡.',
+      '오늘 승부는 어땠어팡? 못 이겨도 괜찮아팡. 안 졌으면 비긴 거지팡.',
+      '반타의 풀네임은 「반타블랙 캐슬링 폰 체커보드 앙파상 6세」야팡. 길어서 반타도 가끔 까먹어팡.',
+      '목도리가 너무 길어서 또 밟았네팡… 이것도 작전이야팡. 아마도팡.',
+      '막다른 길 같아도 괜찮아팡. 한 수 쉬고 같이 생각해 보자팡.'] }
   ];
   var META = {
     berry: ['츄', '천진난만한 변덕꾸러기. 좋아하는 것도 싫어하는 것도 많지만, 제일 좋아하는 건 담당 아이돌!', '6세'],
@@ -30642,7 +30688,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
   /* ---- 걸즈파라 뉴스 (마스코트 · 모노클 언니 · 모노클 오빠의 시시콜콜한 기사) ---- */
   // ※ 기사 내용은 자유롭게 고치거나 추가할 수 있어요. c: m=마스코트 / s=모노클 언니 / b=모노클 오빠, k: 마스코트 키(선택)
   var NEWS = [
-      { c: 'm', k: 'banta', h: '스테일메이트 마스코트 반타, 체스 대회 전 경기 무승부 달성', b: '반타는 "아무도 안 졌으니 우승이팡"이라며 긴 목도리를 끌고 유유히 퇴장했다.' },
+      { c: 'm', k: 'banta', h: '스테일메이트 마스코트 반타, 체스 대회 전 경기 무승부 달성', b: '반타는 "아무도 안 졌으니 우승이야팡"이라며 긴 목도리를 끌고 유유히 퇴장했다.' },
     { c: 'm', k: 'berry', h: '베리, 쇼트케이크 딸기를 두고 3시간째 고민 중', b: '"먹을까, 아이돌에게 양보할까"를 놓고 고민하던 베리는 끝내 딸기를 반으로 나눠 해결했다. 현장에 있던 관계자는 "눈물이 글썽글썽했다"고 전했다.' },
     { c: 'm', k: 'mumu', h: '무무, 스케이트장 최고 속도 경신… "한 바퀴만 더!"', b: '연습을 땡땡이치고 청춘을 즐기고 왔다고 밝힌 무무는 이날도 스케이트장을 누볐다. 아이돌이 힘들 때 매니저보다 먼저 달려오겠다는 약속도 잊지 않았다.' },
     { c: 'm', k: 'kitsu', h: '키츠, 올해도 「초보 아이돌 놀래키기」 부문 1위 유력', b: '"스테디셀러일 뿐"이라고 말한 키츠는 오늘도 누군가의 뒤를 휙 지나갔다. 피해자 상당수는 "기분 탓인 줄 알았다"고 입을 모았다.' },
@@ -30832,12 +30878,12 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       cheer: ['다음엔 {B} 아이돌도 정의의 사도 팬클럽에 초대하겠다 찍!', '오늘 토크 재밌었다 찍! 또 나와 주겠다 찍!']
     },
     banta: {
-      own: ['스테일메이트 아이돌은 끝까지 포기 안 한팡. 반타의 자랑이팡.', '우리 아이돌 무대는 조용히 보다가 마지막에 심장이 쿵 한팡.'],
-      brag: ['수 읽기는 스테일메이트가 최고팡. 다음 안무까지 다 보인팡.', '우리는 지지 않는 유닛이팡. …이긴다고는 안 했팡.'],
-      snap: ['팡… 그 말은 반칙이팡. 한 턴 동안 말 안 할 거팡.', '너무하팡. 목도리로 돌돌 말아 버릴 거팡.'],
-      praise: ['{B} 아이돌은 정말 좋은 수를 두는팡.', '{B} 아이돌 무대, 반타도 눈을 크게 뜨고 봤팡.'],
-      soften: ['우리 여기서 비긴 걸로 하팡. 아무도 안 진팡.', '미안팡. 목도리 끝자락 빌려줄 테니 화해하팡.'],
-      cheer: ['{B} 아이돌이랑 다음에 체스 한 판 두고 싶팡.', '오늘 토크는 무승부였팡. 또 만나팡.']
+      own: ['스테일메이트 아이돌은 끝까지 포기 안 해팡. 반타의 자랑이야팡.', '우리 아이돌 무대는 조용히 보다 보면 마지막에 심장이 쿵 해팡.'],
+      brag: ['수 읽기는 스테일메이트가 최고지팡. 다음 안무까지 다 보여팡.', '우리는 지지 않는 유닛이야팡. …이긴다고는 안 했어팡.'],
+      snap: ['그 말은 반칙이야팡. 한 턴 동안 말 안 할래팡.', '너무해팡. 목도리로 돌돌 말아 버릴 거야팡.'],
+      praise: ['{B} 아이돌은 정말 좋은 수를 두네팡.', '{B} 아이돌 무대, 반타도 눈 크게 뜨고 봤어팡.'],
+      soften: ['우리 여기서 비긴 걸로 하자팡. 아무도 안 진 거야팡.', '미안해팡. 목도리 끝자락 빌려줄 테니까 화해하자팡.'],
+      cheer: ['{B} 아이돌이랑 다음에 체스 한 판 두고 싶어팡.', '오늘 토크는 무승부네팡. 또 만나자팡.']
     }
   };
   // ---- 3인 수다(시시콜콜한 이야기) ----
@@ -30854,7 +30900,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       chundo: '복숭아 떡이 좋겠구나. 간식은 정성이 담겨야 하는 법이란다.',
       piki: '제일 예쁜 마카롱이지, 키킥! 사진 잘 나오는 걸로 골라야 해, 히히!',
       nero: '허브차랑 쿠키면 돼, 냐. 마음이 차분해지는 맛이 좋아, 냐.',
-      coin: '푸딩이다 찍! 정의의 사도는 푸딩을 먹는다 찍! 확고하다 찍!', banta: '흑임자 우유 푸딩이팡. 검은 거 반, 흰 거 반이라 공평하팡.' } },
+      coin: '푸딩이다 찍! 정의의 사도는 푸딩을 먹는다 찍! 확고하다 찍!', banta: '흑임자 우유 푸딩이 좋아팡. 검은 거 반, 흰 거 반이라 공평하거든팡.' } },
     { t: '비 오는 날엔 뭐 하고 싶어?', say: {
       berry: '우산 쓰고 웅덩이 첨벙첨벙 하고 싶어, 츄! 베리는 장화도 있어, 츄!',
       mumu: '비 와도 달린다 멍! 흠뻑 젖는 것도 청춘이다 왕!',
@@ -30867,7 +30913,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       chundo: '비 오는 날엔 따뜻한 차 한잔이 제격이니라. 차분히 마음을 다스리려무나.',
       piki: '비 오면 머리가 망가지잖아, 키킥! 그래도 우산은 제일 예쁜 걸로 써야지, 히히!',
       nero: '창가에서 마법약 끓이기 딱 좋은 날이야, 냐. 빗소리가 자장가 같아, 냐.',
-      coin: '비 오는 날 등장하는 영웅이 제일 멋있다 찍! 우산이 망토다 찍!', banta: '비 오는 날은 체스 두기 딱 좋팡. 빗소리 들으면서 천천히 두팡.' } },
+      coin: '비 오는 날 등장하는 영웅이 제일 멋있다 찍! 우산이 망토다 찍!', banta: '비 오는 날은 체스 두기 딱 좋아팡. 빗소리 들으면서 천천히 두는 거야팡.' } },
     { t: '요즘 잠은 잘 자?', say: {
       berry: '베리는 자기 직전에 배고파져, 츄! 몰래 간식 먹다가 혼났어, 츄…',
       mumu: '눕자마자 잠든다 멍! 연습하면 푹 잔다 왕!',
@@ -30880,7 +30926,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       chundo: '일찍 자고 일찍 일어나야 훈련에 지장이 없느니라. 아이들도 꼭 지키거라.',
       piki: '피키는 잠도 예쁘게 자야 하거든, 키킥! 미용을 위해 일찍 눕는다고, 히히!',
       nero: '잠이 안 오면 따뜻한 마법약을 마셔, 냐. 아주 조금만 마셔도 푹 잘 수 있어, 냐.',
-      coin: '낮에는 정의의 사도, 밤에는 푹 자는 평범한 마스코트다 찍! 코는 안 곤다 찍!', banta: '잠이 안 오면 머릿속으로 체크무늬 칸을 세팡. 예순네 칸 전에 잠든팡.' } },
+      coin: '낮에는 정의의 사도, 밤에는 푹 자는 평범한 마스코트다 찍! 코는 안 곤다 찍!', banta: '잠이 안 오면 머릿속으로 체크무늬 칸을 세어 봐팡. 예순네 칸 세기 전에 잠들걸팡.' } },
     { t: '어젯밤에 무슨 꿈 꿨어?', say: {
       berry: '쇼트케이크가 산처럼 쌓인 꿈이었어, 츄! 한 입 먹으려는데 깼어, 츄… 억울해, 츄!',
       mumu: '스케이트장이 끝도 없이 길어지는 꿈이었다 멍! 계속 달렸다 왕!',
@@ -30893,7 +30939,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       chundo: '복숭아밭에서 모두가 잔치를 벌이는 꿈이었느니라. 참으로 평화로웠도다.',
       piki: '내가 무대 한가운데서 스포트라이트를 독차지하는 꿈이었어, 키킥! 당연한 꿈이지, 히히!',
       nero: '아이들이 모두 웃고 있는 꿈이었어, 냐. 일어나서도 기분이 좋았어, 냐.',
-      coin: '악의 지배자와 정의의 사도가 합체하는 꿈이었다 찍! …좀 무서웠다 찍.', banta: '체스 말들이랑 다 같이 피크닉 가는 꿈이었팡. 아무도 안 잡아먹혔팡.' } },
+      coin: '악의 지배자와 정의의 사도가 합체하는 꿈이었다 찍! …좀 무서웠다 찍.', banta: '체스 말들이랑 다 같이 피크닉 가는 꿈을 꿨어팡. 아무도 안 잡아먹혔어팡.' } },
     { t: '프리즘스톤 숍에서 사고 싶은 것!', say: {
       berry: '별빛소원 파스텔 원피스! 아니 푸딩 모양 키링! 둘 다 갖고 싶어, 츄!',
       mumu: '에러틴 바시티 재킷이다 멍! 같이 입고 달리면 멋질 거다 왕!',
@@ -30906,7 +30952,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       chundo: '튼튼한 운동화 한 켤레로 족하느니라. 트레이닝에는 신발이 제일 중요하니까.',
       piki: '제일 비싸고 제일 화려한 걸로, 키킥! 가격표는 안 보는 거야, 히히!',
       nero: '허브 향초랑 작은 약병 세트, 냐. 마음이 편안해지는 걸로 고를래, 냐.',
-      coin: '정의의 사도 망토다 찍! …악의 지배자 망토도 하나 사겠다 찍!', banta: '새 체크무늬 목도리팡. 지금 것보다 조금 더 긴 걸로 고를 거팡.' } },
+      coin: '정의의 사도 망토다 찍! …악의 지배자 망토도 하나 사겠다 찍!', banta: '새 체크무늬 목도리를 살래팡. 지금 것보다 조금 더 긴 걸로 고를 거야팡.' } },
     { t: '요즘 빠져 있는 것', say: {
       berry: '요즘엔 구름 모양 마시멜로에 빠졌어, 츄! 동그랗고 말랑해서 좋아, 츄!',
       mumu: '인라인 스케이트 신기술 연습 중이다 멍! 한 바퀴 돌았다 왕!',
@@ -30919,7 +30965,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
       chundo: '붓글씨란다. 마음을 가다듬는 데 이만한 것이 없느니라.',
       piki: '거울 보며 새로운 포즈 연구하기, 키킥! 오늘만 서른 개 만들었어, 히히!',
       nero: '별자리 관찰이야, 냐. 밤하늘 보면 마음이 조용해져, 냐.',
-      coin: '변신 포즈 연구다 찍! 정의의 사도 포즈와 악당 포즈, 양쪽 다 연습한다 찍!', banta: '체스 퍼즐 풀기팡. 한 문제에 하루 종일 걸려도 괜찮팡.' } }
+      coin: '변신 포즈 연구다 찍! 정의의 사도 포즈와 악당 포즈, 양쪽 다 연습한다 찍!', banta: '체스 퍼즐을 풀어팡. 한 문제에 하루 종일 걸려도 괜찮아팡.' } }
   ];
   // {N}: 앞서 말한 마스코트 이름
   var CHAT_REACT = {
@@ -30935,7 +30981,7 @@ if (lhWatch) { lhWatch.disconnect(); lhWatch = null; }
     piki: ['{N}, 그 얘기 나쁘지 않네, 키킥. 피키 다음으로 재밌어, 히히!', '흥, {N}도 꽤 괜찮은 말을 하네, 키킥!', '{N}, 방금 얘기 피키가 기억해 줄게, 키킥!', '그런데 {N}, 피키 얘기도 좀 들어줘야지, 히히!'],
     nero: ['{N}, 그런 생각도 있었구나, 냐. 재미있다, 냐.', '{N}, 천천히 더 이야기해도 돼, 냐. 다 들어줄게, 냐.', '{N} 이야기 듣고 있으니 마음이 편해져, 냐.', '맞아, {N}, 나도 그런 적 있어, 냐.'],
     coin: ['{N}, 그 이야기 마음에 든다 찍! 정의의 사도가 인정한다 찍!', '크크, {N}, 의외로 재밌는 녀석이다 찍!', '{N}, 방금 이야기 좀 더 해보라 찍!', '{N}도 그랬냐 찍? 공감이다 찍!'],
-    banta: ['{N}, 그 얘기 좋은 수였팡.', '{N}, 천천히 더 들려줘도 된팡.', '음… {N} 말도 맞고 다른 말도 맞팡. 비겼팡.', '{N} 얘기 듣느라 목도리 밟은 것도 몰랐팡.']
+    banta: ['{N}, 그 얘기 좋은 수였어팡.', '{N}, 천천히 더 들려줘도 돼팡.', '음… {N} 말도 맞고 다른 말도 맞네팡. 비겼어팡.', '{N} 얘기 듣느라 목도리 밟은 것도 몰랐어팡.']
   };
   /* ---- 모노클 언니 · 오빠 (TV 특별 출연 / 깜짝 방문) ---- */
   function monoGuests() {
