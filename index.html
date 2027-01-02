@@ -24271,8 +24271,30 @@ await Promise.all(found.docs.filter(d => d.data().kind === 'gp_drama').map(d => 
         updateDoc(doc(db, 'idols', it.id), { likeBase: data }).catch(err => { lgTried.delete(tag); console.warn('좋아요 순위 기준값 저장 오류:', err); });
       });
     }
+    // 관리자 접속 시: 기간 중 남은 자유라이브·그랑프리 기록만큼 시작값을 낮춰서, 기준값 저장 전에 얻은 좋아요도 넣어요
+    let lgFill = ''; // '' | 'run' | 'done'
+    async function lgBackfill() {
+      if (lgFill || !isAdminUser || !currentUser || !db || !ruItems.length || Date.now() < LG_START || Date.now() >= LG_END) return;
+      lgFill = 'run';
+      try {
+        const [hist, gp] = await Promise.all([getDocs(collection(db, LIVE_HISTORY_COLLECTION)), getDocs(collection(db, GP_RESULTS_COLLECTION))]);
+        const sum = new Map();
+        const add = (id, n, at) => { at = Number(at) || 0; if (id && at >= LG_START && at < LG_END) sum.set(id, (sum.get(id) || 0) + Math.max(0, Number(n) || 0)); };
+        hist.forEach(d => { const r = d.data(); add(r.ownerUid, r.earned, r.createdAt); });
+        gp.forEach(d => { const r = d.data(); if (r.kind === 'likes') add(d.id.slice(d.id.lastIndexOf('__') + 2), r.amount, r.savedAt); });
+        await Promise.all(ruItems.map(it => {
+          const earned = sum.get(it.id) || 0; if (!earned) return null;
+          const likes = Number(it.likes) || 0;
+          const old = it.likeBase && it.likeBase.key === LG_KEY ? Number(it.likeBase.v) : likes;
+          const v = Math.max(0, Math.min(old, likes - earned)); // 이미 집계된 값보다 줄지 않아요
+          return updateDoc(doc(db, 'idols', it.id), { likeBase: { key: LG_KEY, v } });
+        }));
+        lgFill = 'done';
+        ruRenderWeek();
+      } catch (err) { lgFill = ''; console.warn('좋아요 순위 다시 집계 오류:', err); }
+    }
     function ruRenderWeek() {
-      lgMark(ruItems);
+      if (isAdminUser && lgFill !== 'done') lgBackfill(); else lgMark(ruItems);
       const box = document.getElementById('rankweek-list'); if (!box) return;
       const rows = [];
       ruItems.forEach(it => {
