@@ -7824,7 +7824,7 @@ const FP_BROW = { smile: 'brow2', excited: 'brow2', angry: 'brow3', sad: 'brow1'
       const rtdb = R.getDatabase(getApp());
       const room = R.ref(rtdb, 'fountainPlaza');
       const mine = R.ref(rtdb, 'fountainPlaza/' + uid);
-      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), ...fpFit, j: me.j || 0, dn: me.dn ? 1 : 0, bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
+      const state = () => ({ n: name, x: Math.round(me.x), y: Math.round(me.y), f: !!me.flip, a: JSON.stringify({ ...fpMyLook(), ...fpFit, j: me.j || 0, dn: me.dn ? 1 : 0, ws: me.ws || 0, dq: me.dq || '', dt: me.dt || 0, dw: me.dw || '', dr: me.dr || '', bal: me.bal || '', item: me.item || '', ex: me.ex || '', seat: me.seat || 0, hall: me.hall || null, ans: me.ans || null, chat: me.chat || null, del: me.chatDel || null, g: me.g || null }) });
       const fail = (e) => { console.warn('분수광장 접속 실패:', e); onStatus('접속 실패 · 혼자 산책 중'); };
       let online = false, sent = '', sentAt = 0;
       const offs = [
@@ -8195,6 +8195,7 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
       const stage = who.parentNode;
       const myName = String(myRegisteredIdol?.name || profile.name || '아이돌').slice(0, 20);
       const others = new Map();
+      const coins = [];   // 분수에 던진 동전들
       // 주사위 말판에서 방을 만들고 기다리는 사람 머리 위에 '모집중' 말풍선을 띄워요
       let diceHosts = new Set(), diceWatch = null;
       if (currentUser && isFirebaseReady && db) diceWatch = onSnapshot(query(collection(db, 'dice_rooms'), where('status', '==', 'wait')), snap => {
@@ -8232,10 +8233,22 @@ block('#ffd84d', x - 1.5, y - 28, 3, 4); block('#8fd8f5', x - 7, y + 1, 4, 5); b
         el.style.left = (p.x - 17 + OX) / VW * 100 + '%';
         el.style.top = (p.y - 40 - bob + OY) / VH * 100 + '%';
         // 춤추기: 눌렸다가 쭉 늘어나며 좌우로 또잉또잉 (발끝 기준)
-        const beat = p.dn ? performance.now() / 420 * Math.PI : 0;
+        const beat = p.dn ? Date.now() / 420 * Math.PI : 0;
         const boing = Math.cos(beat * 2) * (p.dn ? 0.11 : 0);
         el.style.transformOrigin = '50% 88%';
-        el.style.transform = (p.dn ? `translateY(${-Math.abs(Math.sin(beat)) * 10}%) rotate(${Math.sin(beat) * 11}deg) scale(${1 + boing}, ${1 - boing}) ` : '') + (p.flip ? 'scaleX(-1)' : '');
+        let pose = (p.dn ? `translateY(${-Math.abs(Math.sin(beat)) * 10}%) rotate(${Math.sin(beat) * 11}deg) scale(${1 + boing}, ${1 - boing}) ` : '') + (p.flip ? 'scaleX(-1)' : '');
+        // 합동 안무: 마주 보고 갸우뚱 6번 → 다 같이 높이 점프하며 빙글!
+        if (p.dn && p.partnerX != null) {
+          const face = p.partnerX < p.x ? -1 : 1, c = Date.now() % 3360;
+          if (c < 2520) {
+            const lean = Math.max(0, Math.sin(beat)) * 16;   // 서로를 향해 기울였다 돌아와요
+            pose = `translateY(${-Math.abs(Math.sin(beat)) * 7}%) rotate(${face * lean}deg) scale(${1 + boing}, ${1 - boing}) scaleX(${face})`;
+          } else {
+            const q = (c - 2520) / 840;
+            pose = `translateY(${-Math.sin(q * Math.PI) * 45}%) scaleX(${face * Math.cos(q * Math.PI * 2)})`;
+          }
+        }
+        el.style.transform = pose;
         el.style.zIndex = Math.round(p.y) + (p.y < 139 ? 0 : 1000);
         tag.style.left = (p.x + OX) / VW * 100 + '%';
         tag.style.top = (p.y - 38 - bob + OY) / VH * 100 + '%';
@@ -8272,6 +8285,10 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
           if (p.j !== undefined && look?.j && look.j !== p.j) p.jumpAt = performance.now();
           p.j = look?.j || 0;
           p.dn = !!look?.dn;
+          p.dq = String(look?.dq || ''); p.dt = Number(look?.dt) || 0; p.dw = String(look?.dw || ''); p.dr = String(look?.dr || '');
+          const ws = Number(look?.ws) || 0;   // 처음 만난 사람의 지난 소원은 다시 보여주지 않아요
+          if (p.ws !== undefined && ws && ws !== p.ws) coins.push({ x: p.tx, y: p.ty, at: performance.now() });
+          p.ws = ws;
           p.hall = look?.hall || null;
           p.ans = look?.ans || null;
           p.chat = look?.chat || null;
@@ -8306,6 +8323,7 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
       danceBtn.style.right = '68px';
       const setDance = (on) => {
         me.dn = on;
+        if (!on) { me.dw = ''; me.dq = ''; me.linked = false; }
         danceBtn.textContent = on ? '그만' : '춤추기';
         danceBtn.title = on ? '춤 멈추기' : '춤추기';
         danceBtn.setAttribute('aria-pressed', on);
@@ -8315,6 +8333,153 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
       danceBtn.onpointerdown = (e) => e.stopPropagation();
       danceBtn.onclick = (e) => { e.stopPropagation(); if (!inside) setDance(!me.dn); danceBtn.blur(); };
       stage.appendChild(danceBtn);
+      // ---- 분수에 소원 빌기: 분수 가까이에서만 버튼이 나와요 ----
+      const FORTUNES = ['뜻밖의 반가운 소식이 찾아올 거예요.', '용기 내어 건넨 인사가 좋은 친구를 만들어요.', '오늘은 웃을 일이 많은 하루예요.', '작은 노력이 반짝 빛나는 날이에요.',
+        '좋아하는 것에 푹 빠져 보세요. 행운이 따라와요.', '서두르지 않으면 더 좋은 결과가 와요.', '분홍색 소품이 행운을 데려와요.', '친구와 함께하면 기쁨이 두 배가 돼요.', '잊고 있던 물건이나 추억을 다시 만날지도 몰라요.', '푹 쉬면 내일의 내가 더 반짝여요.'];
+      const wishBtn = jumpBtn.cloneNode(false);
+      wishBtn.textContent = '소원 빌기';
+      Object.assign(wishBtn.style, { display: 'none', right: '', left: '8px', background: '#bfe9ff' });
+      wishBtn.onpointerdown = (e) => e.stopPropagation();
+      stage.appendChild(wishBtn);
+      const wishCard = document.createElement('div');
+      wishCard.setAttribute('role', 'status');
+      wishCard.style.cssText = 'display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3200;width:min(280px,86%);box-sizing:border-box;padding:10px 12px;border:3px solid #4a154b;border-radius:12px;background:#fff6fb;color:#4a154b;text-align:center;font-size:13px;line-height:1.5;';
+      stage.appendChild(wishCard);
+      let wishTimer = 0;
+      wishBtn.onclick = (e) => {
+        e.stopPropagation(); wishBtn.blur();
+        if (inside || wishBtn.disabled) return;
+        wishBtn.disabled = true;
+        wishCard.style.display = 'none';
+        me.ws = Date.now();
+        coins.push({ x: me.x, y: me.y, at: performance.now() });
+        const day = new Date().toDateString();
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem('gp_fp_wish')); } catch (_) {}
+        if (!saved || saved.day !== day || !FORTUNES[saved.n]) {
+          saved = { day, n: Math.floor(Math.random() * FORTUNES.length) };
+          try { localStorage.setItem('gp_fp_wish', JSON.stringify(saved)); } catch (_) {}
+        }
+        wishTimer = setTimeout(() => {
+          wishBtn.disabled = false;
+          if (closed || inside) return;
+          wishCard.innerHTML = `<b>퐁당! 마음속으로 소원을 빌어 보세요</b><br>오늘의 운세: ${FORTUNES[saved.n]}<br><button type="button" class="btn btn-pink" style="margin-top:6px;padding:4px 14px;font-size:12px;">닫기</button>`;
+          wishCard.querySelector('button').onclick = () => { wishCard.style.display = 'none'; };
+          wishCard.style.display = '';
+        }, 1100);
+      };
+      // 동전이 포물선으로 날아가 퐁당, 물방울이 튀어요
+      const drawCoins = () => {
+        const now = performance.now();
+        for (let i = coins.length - 1; i >= 0; i--) {
+          const c = coins[i], q = (now - c.at) / 800;
+          if (q >= 2) { coins.splice(i, 1); continue; }
+          if (q < 1) {
+            const x = c.x + (160 - c.x) * q, y = (c.y - 18) + (137 - (c.y - 18)) * q - Math.sin(q * Math.PI) * 55;
+            oval('#b8860b', x, y, 3, 3); oval('#ffd84d', x, y, 2, 2); box('#fff', x - 1, y - 1, 1, 1);
+          } else {
+            const r = q - 1;
+            for (let n = 0; n < 14; n++) {
+              const a = n / 14 * Math.PI * 2;
+              box(n % 2 ? '#fff' : '#9fe0ff', 160 + Math.cos(a) * r * 30, 137 + Math.sin(a) * r * 12 - Math.sin(r * Math.PI) * 22, 2, 2);
+            }
+            [[-22, -30], [20, -36], [0, -52]].forEach(([dx, dy], n) => {
+              if ((Math.floor(now / 120) + n) % 2) { box('#ffd84d', 160 + dx - 2, 137 + dy, 5, 1); box('#ffd84d', 160 + dx, 137 + dy - 2, 1, 5); }
+            });
+          }
+        }
+      };
+      // ---- 같이 추기: 신청하고 상대가 수락해야 짝이 돼요 ----
+      const myUid = currentUser?.uid || '';
+      const askBtn = jumpBtn.cloneNode(false);
+      Object.assign(askBtn.style, { display: 'none', bottom: '60px', background: '#d9c7ff' });
+      askBtn.onpointerdown = (e) => e.stopPropagation();
+      stage.appendChild(askBtn);
+      const askCard = document.createElement('div');
+      askCard.setAttribute('role', 'status');
+      askCard.style.cssText = 'display:none;position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:3200;width:min(280px,86%);box-sizing:border-box;padding:8px 10px;border:3px solid #4a154b;border-radius:12px;background:#fff6fb;color:#4a154b;text-align:center;font-size:13px;font-weight:700;';
+      stage.appendChild(askCard);
+      const asked = new Set();   // 이미 본 신청
+      let invite = null, target = null, noticeUntil = 0;
+      const showCard = (text, buttons = []) => {
+        askCard.textContent = text;
+        const row = document.createElement('div');
+        buttons.forEach(([label, cls, run]) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label;
+          b.style.cssText = 'margin:6px 3px 0;padding:4px 14px;font-size:12px;';
+          b.onpointerdown = (e) => e.stopPropagation();
+          b.onclick = (e) => { e.stopPropagation(); run(); };
+          row.appendChild(b);
+        });
+        askCard.appendChild(row);
+        askCard.style.display = '';
+      };
+      const notice = (text) => { invite = null; noticeUntil = Date.now() + 2500; showCard(text); };
+      const pairUp = (id) => { setDance(true); me.dw = id; me.dwAt = Date.now(); me.dq = ''; me.linked = false; };
+      askBtn.onclick = (e) => {
+        e.stopPropagation(); askBtn.blur();
+        if (!target || inside) return;
+        me.dq = target.uid; me.dt = Date.now();
+        notice(`${target.tag.textContent}님에게 같이 추기를 신청했어요.`);
+      };
+      const pairTick = () => {
+        const now = Date.now();
+        // 내가 보낸 신청: 수락 · 거절 · 시간 초과
+        if (me.dq) {
+          const q = others.get(me.dq);
+          if (q && q.dw === myUid) { pairUp(q.uid); askCard.style.display = 'none'; }
+          else if (q && q.dr === myUid + ':' + me.dt) { me.dq = ''; notice(`${q.tag.textContent}님이 지금은 어렵대요.`); }
+          else if (!q || now - me.dt > 15000 || Math.hypot(q.x - me.x, q.y - me.y) > 100) { me.dq = ''; notice('신청이 취소됐어요.'); }
+        }
+        // 짝이 춤을 멈추거나 나가면 풀려요
+        if (me.dw) {
+          const q = others.get(me.dw);
+          if (q && q.dn && q.dw === myUid) me.linked = true;
+          else if (!q || me.linked || now - me.dwAt > 8000) { me.dw = ''; me.linked = false; }
+        }
+        // 나에게 온 신청
+        if (invite && (inside || others.get(invite.uid) !== invite || invite.dq !== myUid)) { invite = null; askCard.style.display = 'none'; }
+        if (!inside && !invite) others.forEach(q => {
+          const key = q.uid + ':' + q.dt;
+          if (invite || q.dq !== myUid || asked.has(key)) return;
+          asked.add(key);
+          invite = q; noticeUntil = 0;
+          showCard(`${q.tag.textContent}님이 같이 추자고 해요!`, [
+            ['수락', 'btn-pink', () => { pairUp(q.uid); invite = null; askCard.style.display = 'none'; }],
+            ['거절', 'btn-soft', () => { me.dr = q.uid + ':' + q.dt; invite = null; askCard.style.display = 'none'; }]
+          ]);
+        });
+        if (!invite && (inside || now > noticeUntil)) askCard.style.display = 'none';
+        // 가까이에 짝 없는 친구가 있을 때만 신청 버튼
+        target = inside || me.dw ? null : [...others.values()]
+          .filter(q => !(q.dn && q.dw) && !q.seat && !q.hall && Math.hypot(q.x - me.x, q.y - me.y) < 60)
+          .sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] || null;
+        askBtn.style.display = target ? '' : 'none';
+        askBtn.disabled = !!me.dq;
+        askBtn.textContent = me.dq ? '신청 중…' : '같이 추기';
+      };
+      // ---- 합동 댄스: 서로 수락한 짝만 함께 춰요 ----
+      const heart = (x, y, c) => { box(c, x - 3, y, 2.5, 2); box(c, x + .5, y, 2.5, 2); box(c, x - 3, y + 2, 6, 1.5); box(c, x - 2, y + 3.5, 4, 1); box(c, x - .5, y + 4.5, 1, 1); };
+      const note = (x, y, c) => { box(c, x, y, 1, 7); box(c, x + 1, y, 3, 1.5); box(c, x - 2, y + 5.5, 3, 2.5); };
+      const groupDance = () => {
+        const dancers = [...(inside ? [] : [me]), ...others.values()].filter(v => v.dn && v.dw);
+        const idOf = v => v === me ? myUid : v.uid;
+        const mateOf = a => dancers.find(b => a !== b && a.dw === idOf(b) && b.dw === idOf(a));
+        const group = dancers.filter(mateOf);
+        const now = Date.now();
+        [me, ...others.values()].forEach(v => { v.partnerX = null; });
+        group.forEach(a => { a.partnerX = mateOf(a).x; });
+        group.forEach((v, i) => {
+          for (let n = 0; n < 3; n++) {
+            const q = (now / 1400 + n / 3 + i * .17) % 1;
+            const x = v.x + Math.sin(q * 6 + n * 2) * 7 + (n - 1) * 9, y = v.y - 40 - q * 26;
+            ctx.globalAlpha = 1 - q * q;
+            if (n % 2) note(x, y, '#7c5cd6'); else heart(x, y, '#ff4f93');
+          }
+        });
+        ctx.globalAlpha = 1;
+      };
       const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
       const onKey = (e) => {
         if (e.key === 'Escape' && e.type === 'keydown') { if (inside) leaveShop(); else close(); return; }
@@ -8334,6 +8499,7 @@ if (gid && gid !== p.gid) { p.gid = gid; p.cafeSay = [greeting(look.g.m, look.g.
       let raf = 0, last = 0;
       const close = () => {
         closed = true;
+        clearTimeout(wishTimer);
         diceWatch?.();
         net?.leave();
         cancelAnimationFrame(raf);
@@ -9209,7 +9375,7 @@ out.width = base.width * 2; out.height = base.height * 2;
 const g = out.getContext('2d');
 const layers = [];
 // 누른 순간의 자세(기울기 · 늘어남 · 좌우반전)를 먼저 모두 기억해요
-        const poses = [...stage.children].filter(c => c !== enterBtn && c !== danceBtn).map(el => {
+        const poses = [...stage.children].filter(c => c !== enterBtn && c !== danceBtn && c !== wishBtn && c !== wishCard && c !== askBtn && c !== askCard).map(el => {
           const cs = getComputedStyle(el), [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
           return { el, m: new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform), ox, oy,
             x: (el.offsetLeft - base.offsetLeft) * k, y: (el.offsetTop - base.offsetTop) * k, w: el.offsetWidth * k, h: el.offsetHeight * k };
@@ -9281,6 +9447,11 @@ shotBtn.disabled = false;
         ctx = top.getContext('2d');
         ctx.clearRect(-OX, -OY, VW, VH);
         fountain(t);
+        pairTick();
+        groupDance();
+        drawCoins();
+        wishBtn.style.display = !inside && ((me.x - 160) / 95) ** 2 + ((me.y - 140) / 62) ** 2 < 1 ? '' : 'none';
+        if (dx || dy || inside) wishCard.style.display = 'none';
         doorCheck(t);
         place(who, myTag, me, bob + jumpY(me));
         others.forEach(p => {
