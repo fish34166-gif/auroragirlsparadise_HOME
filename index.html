@@ -890,7 +890,10 @@
     .wr-visit-picker { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1.5px solid #e9d5ff; }
     .wr-visit-banner.hidden, .wr-visit-picker.hidden { display: none !important; }
     .wr-visit-title { font-size: 12.5px; font-weight: 800; color: #5f27cd; margin-bottom: 8px; }
-    .wr-visit-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .wr-visit-groups { max-height: 46vh; overflow-y: auto; display: grid; gap: 10px; }
+    .wr-visit-group h4 { margin: 0 0 6px; padding: 4px 10px; border-radius: 10px; background: #f3e8ff; color: #5f27cd; font-size: 12.5px; }
+    .wr-visit-group h4 span { float: right; font-size: 11px; color: #8b6a9a; }
+    .wr-visit-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
     .wr-visit-item { cursor: pointer; border: 1.5px solid #f9a8d4; background: #fff7fb; border-radius: 12px; padding: 7px 12px; font-size: 12px; font-weight: 800; color: #4a154b; text-align: left; }
     .wr-visit-item small { display: block; font-size: 10.5px; font-weight: 700; color: #a78bfa; margin-top: 2px; }
     .wr-visit-item:hover { background: #ff7eb3; color: #fff; }
@@ -21545,14 +21548,21 @@ shotBtn.disabled = false;
       wrVisitCandidates = (latestRosterDocs || [])
         .filter(r => r && r.uid !== currentUser?.uid && typeof r.waitingRoomJson === 'string' && r.waitingRoomJson)
         .sort((a, b) => (Number(b.isGod) - Number(a.isGod)) || (Number(b.likes) - Number(a.likes)));
-      const items = wrVisitCandidates.map((r, i) => `
-        <button type="button" class="wr-visit-item" onclick="window.visitWaitingRoom(${i})">
-          🎀 ${wrEsc(r.name || '이름 없음')}
-          <small>${wrEsc(getRank(Number(r.likes) || 0, Boolean(r.isGod)))}</small>
-        </button>`).join('');
+      // 랭크별로 묶어요 (위에서 높은 랭크 순으로 정렬해 두어서 묶음도 그 순서예요)
+      const groups = new Map();
+      wrVisitCandidates.forEach((r, i) => {
+        const rank = getRank(Number(r.likes) || 0, Boolean(r.isGod));
+        if (!groups.has(rank)) groups.set(rank, []);
+        groups.get(rank).push(`<button type="button" class="wr-visit-item" onclick="window.visitWaitingRoom(${i})">🎀 ${wrEsc(r.name || '이름 없음')}</button>`);
+      });
+      const items = [...groups].map(([rank, list]) => `
+        <section class="wr-visit-group">
+          <h4>${wrEsc(rank)} <span>${list.length}곳</span></h4>
+          <div class="wr-visit-list">${list.join('')}</div>
+        </section>`).join('');
       box.innerHTML = `
         <div class="wr-visit-title">👀 방문할 대기실을 골라 보세요 (${wrVisitCandidates.length}곳)</div>
-        ${items ? `<div class="wr-visit-list">${items}</div>` : '<p style="font-size:12px; color:#777; margin:0;">아직 대기실을 공개한 아이돌이 없어요. 다른 아이돌이 대기실을 꾸민 뒤 \'인테리어 저장\'을 누르면 여기에 나타나요!</p>'}`;
+        ${items ? `<div class="wr-visit-groups">${items}</div>` : '<p style="font-size:12px; color:#777; margin:0;">아직 대기실을 공개한 아이돌이 없어요. 다른 아이돌이 대기실을 꾸민 뒤 \'인테리어 저장\'을 누르면 여기에 나타나요!</p>'}`;
       box.classList.remove('hidden');
     };
 
